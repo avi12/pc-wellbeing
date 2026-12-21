@@ -48,7 +48,7 @@
 </script>
 
 {#snippet toggleCard(toggle: Toggle)}
-  <SettingsCard description={toggle.description} header={toggle.header} headerIcon={toggle.glyph}>
+  <SettingsCard description={toggle.description} header={toggle.header} headerIcon={toggle.glyph} isAlignedWithExpanders>
     <Switch automationId={toggle.automationId} automationName={toggle.header} isOn={toggle.isOn} onchange={toggle.onchange} />
   </SettingsCard>
 {/snippet}
