@@ -1,15 +1,20 @@
 <script lang="ts">
   import { shortDuration } from "#src/core/duration.ts";
+  import { YEARS_PER_BLOCK } from "#src/core/usage/calendar/totals.ts";
   import { addMonths, monthStartOf } from "#src/core/usage/calendar/month.ts";
-  import { DAYS_PER_WEEK } from "#src/core/usage/week.ts";
+  import { MONTHS_PER_YEAR } from "#src/core/usage/span/period.ts";
+  import { plainDateOf } from "#src/core/usage/week.ts";
   import type { DayKey } from "#src/core/usage/week.ts";
+  import CalendarHeader from "#src/ui/screen-time/day/calendar/CalendarHeader.svelte";
+  import CalendarLegend from "#src/ui/screen-time/day/calendar/CalendarLegend.svelte";
+  import { dayCellsOf, monthCellsOf, yearCellsOf } from "#src/ui/screen-time/day/calendar/calendar-cells.ts";
+  import { CalendarMode, Slide } from "#src/ui/screen-time/day/calendar/calendar-mode.ts";
+  import DayGrid from "#src/ui/screen-time/day/calendar/DayGrid.svelte";
+  import PickerGrid from "#src/ui/screen-time/day/calendar/PickerGrid.svelte";
   import IconText from "#src/ui/shared/IconText.svelte";
-  import { usageLabel } from "#src/ui/text/amounts.ts";
-  import DayCell from "#src/ui/screen-time/day/calendar/DayCell.svelte";
-  import { DayLook } from "#src/ui/screen-time/day/calendar/day-look.ts";
+  import { dateLabel, monthLabel, shortDateLabel, TODAY_LABEL, yearNumberLabel } from "#src/ui/text/dates.ts";
   import { ActionKind } from "#src/ui/view.ts";
   import type { Act, ViewState } from "#src/ui/view.ts";
-  import { dateLabel, monthLabel, shortDateLabel, weekdayLabel } from "#src/ui/text/dates.ts";
   import { Button, Flyout, FontIcon, Grid, StackPanel, TextBlock } from "winui-svelte/components";
 
   interface Props {
@@ -20,60 +25,190 @@
     select(day: DayKey): void;
   }
 
-  /** The grid row of the first week, under the weekday names */
-  const FIRST_DAY_ROW = 2;
-
   const props: Props = $props();
   let isOpen = $state(false);
+  let mode = $state<CalendarMode>(CalendarMode.DAYS);
+  let slide = $state<Slide>(Slide.NONE);
 
   const month = $derived(props.view.month);
+  const picker = $derived(props.view.yearPicker);
+  const firstYear = $derived(plainDateOf(props.view.firstDay).year);
+  const thisYear = $derived(plainDateOf(props.view.today).year);
   const busiest = $derived(month.days.find(({ day }) => day === month.busiest));
-  const firstWeek = $derived(month.days.slice(0, DAYS_PER_WEEK));
-  const canGoBack = $derived(month.start > monthStartOf(props.view.firstDay));
-  const canGoOn = $derived(month.start < monthStartOf(props.view.today));
+  /** Tells views apart, so each new one slides in */
+  const viewKey = $derived.by(() => {
+    if (mode === CalendarMode.YEARS) {
+      return `${mode} ${picker.blockStart}`;
+    }
 
-  function showMonth(count: number) {
-    return props.act({
-      kind: ActionKind.SHOW_MONTH,
-      monthStart: addMonths({
-        monthStart: month.start,
-        count
-      })
+    if (mode === CalendarMode.MONTHS) {
+      return `${mode} ${picker.year}`;
+    }
+
+    return `${mode} ${month.start}`;
+  });
+
+  function blockLabel(blockStart: number) {
+    return `${yearNumberLabel(blockStart)} – ${yearNumberLabel(blockStart + YEARS_PER_BLOCK - 1)}`;
+  }
+
+  function stepMonth(count: number) {
+    return addMonths({
+      monthStart: month.start,
+      count
     });
   }
 
-  function pick(day: DayKey) {
+  const steps = $derived.by(() => {
+    if (mode === CalendarMode.YEARS) {
+      return {
+        title: blockLabel(picker.blockStart),
+        zoomLabel: null,
+        previousLabel: blockLabel(picker.blockStart - YEARS_PER_BLOCK),
+        nextLabel: blockLabel(picker.blockStart + YEARS_PER_BLOCK),
+        canGoBack: picker.blockStart > firstYear,
+        canGoOn: picker.blockStart + YEARS_PER_BLOCK <= thisYear
+      };
+    }
+
+    if (mode === CalendarMode.MONTHS) {
+      return {
+        title: yearNumberLabel(picker.year),
+        zoomLabel: blockLabel(picker.blockStart),
+        previousLabel: yearNumberLabel(picker.year - 1),
+        nextLabel: yearNumberLabel(picker.year + 1),
+        canGoBack: picker.year > firstYear,
+        canGoOn: picker.year < thisYear
+      };
+    }
+
+    return {
+      title: monthLabel(month.start),
+      zoomLabel: yearNumberLabel(plainDateOf(month.start).year),
+      previousLabel: monthLabel(stepMonth(-1)),
+      nextLabel: monthLabel(stepMonth(1)),
+      canGoBack: month.start > monthStartOf(props.view.firstDay),
+      canGoOn: month.start < monthStartOf(props.view.today)
+    };
+  });
+  const dayCells = $derived(
+    dayCellsOf({
+      month,
+      selected: props.day,
+      today: props.view.today,
+      onpick: pickDay
+    })
+  );
+  const monthCells = $derived(
+    monthCellsOf({
+      picker,
+      shownMonth: month.start,
+      today: props.view.today,
+      onpick: pickMonth
+    })
+  );
+  const yearCells = $derived(
+    yearCellsOf({
+      picker,
+      shownMonth: month.start,
+      today: props.view.today,
+      onpick: pickYear
+    })
+  );
+  const legend = $derived.by(() => {
+    if (mode === CalendarMode.YEARS) {
+      return {
+        longest: Math.max(0, ...picker.years),
+        currentLabel: "This year"
+      };
+    }
+
+    if (mode === CalendarMode.MONTHS) {
+      return {
+        longest: Math.max(0, ...picker.months),
+        currentLabel: "This month"
+      };
+    }
+
+    return {
+      longest: busiest?.milliseconds ?? 0,
+      currentLabel: TODAY_LABEL
+    };
+  });
+
+  function showMonth(monthStart: DayKey) {
+    return props.act({
+      kind: ActionKind.SHOW_MONTH,
+      monthStart
+    });
+  }
+
+  /** The pickers show the year of the calendar's month, so another year is another month: the same one, or the last one there is */
+  function showYear(year: number) {
+    const sameMonth = addMonths({
+      monthStart: month.start,
+      count: (year - picker.year) * MONTHS_PER_YEAR
+    });
+    const thisMonth = monthStartOf(props.view.today);
+    const isAhead = sameMonth > thisMonth;
+    return showMonth(isAhead ? thisMonth : sameMonth);
+  }
+
+  function step(count: number) {
+    const isForward = count > 0;
+    slide = isForward ? Slide.FROM_RIGHT : Slide.FROM_LEFT;
+
+    if (mode === CalendarMode.YEARS) {
+      void showYear(picker.year + count * YEARS_PER_BLOCK);
+      return;
+    }
+
+    if (mode === CalendarMode.MONTHS) {
+      void showYear(picker.year + count);
+      return;
+    }
+
+    void showMonth(stepMonth(count));
+  }
+
+  function zoomOut() {
+    slide = Slide.NONE;
+    const isDays = mode === CalendarMode.DAYS;
+    mode = isDays ? CalendarMode.MONTHS : CalendarMode.YEARS;
+  }
+
+  function pickDay(day: DayKey) {
     isOpen = false;
     props.select(day);
   }
 
-  function lookOf(day: DayKey) {
-    const isPicked = day === props.day;
-    if (isPicked) {
-      return DayLook.PICKED;
-    }
-
-    const isBusiest = day === month.busiest;
-    return isBusiest ? DayLook.BUSIEST : DayLook.PLAIN;
+  function pickMonth(monthStart: DayKey) {
+    slide = Slide.NONE;
+    mode = CalendarMode.DAYS;
+    void showMonth(monthStart);
   }
 
-  /** What a day's cell says to a screen reader */
-  function cellName({ day, milliseconds }: { day: DayKey; milliseconds: number }) {
-    const usage = usageLabel({
-      name: dateLabel(day),
-      milliseconds
-    });
-    const isBusiest = day === month.busiest;
-    return `${usage}${isBusiest ? ", the most this month" : ""}`;
-  }
-
-  function isPickable(day: DayKey) {
-    return day >= props.view.firstDay && day <= props.view.today;
+  function pickYear(year: number) {
+    slide = Slide.NONE;
+    mode = CalendarMode.MONTHS;
+    void showYear(year);
   }
 </script>
 
+{#snippet content()}
+  {#if mode === CalendarMode.YEARS}
+    <PickerGrid cells={yearCells} idPrefix="calendar-year" />
+  {:else if mode === CalendarMode.MONTHS}
+    <PickerGrid cells={monthCells} idPrefix="calendar-month" />
+  {:else}
+    <DayGrid cells={dayCells} days={month.days.map(({ day }) => day)} />
+  {/if}
+{/snippet}
+
 <Button
   class="tabular" automationId="pick-day" onclick={() => {
+    mode = CalendarMode.DAYS;
+    slide = Slide.NONE;
     isOpen = true;
   }}>
   <StackPanel class="opener">
@@ -81,35 +216,22 @@
     <FontIcon class="opener-icon" glyph="Calendar" />
   </StackPanel>
   {#snippet flyout()}
-    <Flyout bind:open={isOpen}>
+    <Flyout placement="BottomEdgeAlignedRight" bind:open={isOpen}>
       <StackPanel class="calendar">
-        <Grid class="month-row">
-          <TextBlock class="month-title">{monthLabel(month.start)}</TextBlock>
-          <StackPanel class="month-steps">
-            <Button automationId="previous-month" automationName="Previous month" isEnabled={canGoBack} onclick={() => showMonth(-1)}><FontIcon class="step-icon" glyph="ChevronLeft" /></Button>
-            <Button automationId="next-month" automationName="Next month" isEnabled={canGoOn} onclick={() => showMonth(1)}><FontIcon class="step-icon" glyph="ChevronRight" /></Button>
-          </StackPanel>
+        <CalendarHeader {...steps} onstep={step} onzoom={zoomOut} />
+        <Grid class="body">
+          {#key viewKey}
+            {#if slide === Slide.FROM_RIGHT}
+              <Grid class="from-right">{@render content()}</Grid>
+            {:else if slide === Slide.FROM_LEFT}
+              <Grid class="from-left">{@render content()}</Grid>
+            {:else}
+              <Grid class="enter">{@render content()}</Grid>
+            {/if}
+          {/key}
         </Grid>
-        <Grid class="days">
-          {#each firstWeek as { day }, iDay (day)}
-            <TextBlock style:grid-column={iDay + 1} class="weekday">{weekdayLabel(day)}</TextBlock>
-          {/each}
-          {#each month.days as cell, iDay (cell.day)}
-            <Grid style:grid-column={(iDay % DAYS_PER_WEEK) + 1} style:grid-row={Math.floor(iDay / DAYS_PER_WEEK) + FIRST_DAY_ROW}>
-              <DayCell
-                name={cellName(cell)}
-                day={cell.day}
-                isEnabled={isPickable(cell.day)}
-                isInMonth={monthStartOf(cell.day) === month.start}
-                isToday={cell.day === props.view.today}
-                look={lookOf(cell.day)}
-                milliseconds={cell.milliseconds}
-                onpick={() => pick(cell.day)}
-              />
-            </Grid>
-          {/each}
-        </Grid>
-        {#if busiest}
+        <CalendarLegend currentLabel={legend.currentLabel} longest={legend.longest} />
+        {#if busiest && mode === CalendarMode.DAYS}
           <IconText glyph="FavoriteStarFill" isQuiet text={`Most time: ${dateLabel(busiest.day)}, ${shortDuration(busiest.milliseconds)}`} />
         {/if}
       </StackPanel>
@@ -130,36 +252,46 @@
 
   .calendar {
     gap: 12px;
+    width: 332px;
   }
 
-  .month-row {
-    grid-template-columns: 1fr auto;
+  /* A step slides the new view in from the side it went to */
+  .from-right {
+    animation: from-right 150ms cubic-bezier(0.16, 1, 0.3, 1) both;
   }
 
-  .month-title {
-    align-self: center;
-    font-size: 20px;
+  .from-left {
+    animation: from-left 150ms cubic-bezier(0.16, 1, 0.3, 1) both;
   }
 
-  .month-steps {
-    flex-direction: row;
-    grid-column: 2;
-    gap: 4px;
+  @keyframes from-right {
+    from {
+      opacity: 0;
+      translate: 16px 0;
+    }
+
+    to {
+      opacity: 1;
+      translate: 0 0;
+    }
   }
 
-  .step-icon {
-    font-size: 12px;
+  @keyframes from-left {
+    from {
+      opacity: 0;
+      translate: -16px 0;
+    }
+
+    to {
+      opacity: 1;
+      translate: 0 0;
+    }
   }
 
-  .days {
-    grid-template-columns: repeat(7, 64px);
-    row-gap: 4px;
-    column-gap: 4px;
-  }
-
-  .weekday {
-    color: var(--text-fill-color-secondary);
-    font-size: 12px;
-    text-align: center;
+  @media (prefers-reduced-motion: reduce) {
+    .from-right,
+    .from-left {
+      animation: none;
+    }
   }
 </style>

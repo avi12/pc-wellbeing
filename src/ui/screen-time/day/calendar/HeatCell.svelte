@@ -1,0 +1,106 @@
+<script lang="ts">
+  import { HEAT_STOPS } from "#src/core/usage/calendar/heat.ts";
+  import type { CalendarCell } from "#src/ui/screen-time/day/calendar/calendar-mode.ts";
+  import { Border, Button, FontIcon, Grid, StackPanel, TextBlock } from "winui-svelte/components";
+
+  interface Props {
+    cell: CalendarCell;
+    automationId: string;
+    width: number;
+    height: number;
+  }
+
+  const props: Props = $props();
+  const cell = $derived(props.cell);
+  // The accent drawn at the cell's heat; no heat draws nothing
+  const fill = $derived(HEAT_STOPS[cell.level - 1] ?? 0);
+  const width = $derived(`${props.width}px`);
+  const height = $derived(`${props.height}px`);
+</script>
+
+{#snippet face()}
+  <Grid style:width style:height class="face">
+    <Border style:opacity={fill} class="heat" />
+    <StackPanel class="words">
+      {#if cell.isHighHeat}
+        <TextBlock class="label on-accent tabular">{cell.label}</TextBlock>
+      {:else}
+        <TextBlock class="label tabular">{cell.label}</TextBlock>
+      {/if}
+      <StackPanel class="markers">
+        {#if cell.isCurrent}
+          <Border class="dot" />
+        {/if}
+        {#if cell.isLongest}
+          <FontIcon class="star" glyph="FavoriteStarFill" />
+        {/if}
+      </StackPanel>
+    </StackPanel>
+  </Grid>
+{/snippet}
+
+{#if cell.isSelected}
+  <Button class="cell selected" automationId={props.automationId} automationName={cell.summary} isEnabled={cell.isEnabled} onclick={cell.onpick} toolTip={cell.summary}>{@render face()}</Button>
+{:else}
+  <Button class="cell" automationId={props.automationId} automationName={cell.summary} isEnabled={cell.isEnabled} onclick={cell.onpick} toolTip={cell.summary}>{@render face()}</Button>
+{/if}
+
+<style>
+  .cell {
+    padding: 0;
+    border-width: 0;
+    background-color: transparent;
+  }
+
+  .selected {
+    border-color: var(--accent-fill-color-default);
+    border-width: 2px;
+  }
+
+  .face {
+    border-radius: 4px;
+  }
+
+  .heat {
+    border-radius: 4px;
+    background-color: var(--accent-fill-color-default);
+    transition: opacity 160ms;
+
+    @media (prefers-reduced-motion: reduce) {
+      transition: none;
+    }
+  }
+
+  .words {
+    gap: 2px;
+    align-self: center;
+    justify-self: center;
+  }
+
+  .label {
+    text-align: center;
+  }
+
+  .on-accent {
+    color: var(--text-on-accent-fill-color-primary);
+  }
+
+  .markers {
+    flex-direction: row;
+    gap: 3px;
+    justify-self: center;
+    height: 6px;
+  }
+
+  .dot {
+    align-self: center;
+    width: 4px;
+    height: 4px;
+    border-radius: 2px;
+    background-color: var(--text-fill-color-primary);
+  }
+
+  .star {
+    font-size: 6px;
+  }
+</style>

@@ -1,5 +1,5 @@
 import type { IsoTime } from "#src/core/duration.ts";
-import { addDays, plainDateOf } from "#src/core/usage/week.ts";
+import { addDays, dayKeyOf, plainDateOf } from "#src/core/usage/week.ts";
 import type { DayKey } from "#src/core/usage/week.ts";
 import { formats } from "#src/ui/text/formats.ts";
 
@@ -51,6 +51,19 @@ export function monthLabel(monthStart: DayKey) {
 /** "2026" */
 export function yearLabel(yearStart: DayKey) {
   return formats().year.format(plainDateOf(yearStart));
+}
+
+/** "2026", from a year's number */
+export function yearNumberLabel(year: number) {
+  return yearLabel(
+    dayKeyOf(
+      Temporal.PlainDate.from({
+        year,
+        month: 1,
+        day: 1
+      })
+    )
+  );
 }
 
 /** "Dec", a month's short name */
