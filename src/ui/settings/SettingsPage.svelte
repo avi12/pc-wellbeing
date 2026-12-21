@@ -1,5 +1,4 @@
 <script lang="ts">
-  import Reveal from "#src/ui/shared/Reveal.svelte";
   import { untrack } from "svelte";
   import { localModelOf } from "#src/core/model-status.ts";
   import { SummarySource } from "#src/core/insights/summary-source.ts";
@@ -92,12 +91,10 @@
         bind:isOn={() => props.view.isAiSummaryOn, setAiSummaries}
       />
       {#snippet items()}
-        <Reveal isShown={isAiOpen}>
-          <SummarySourceCard act={props.act} {localName} source={props.view.summarySource} />
-        </Reveal>
-        <Reveal index={1} isShown={isAiOpen && isLocalPicked}>
+        <SummarySourceCard act={props.act} {localName} source={props.view.summarySource} />
+        {#if isLocalPicked}
           <ModelCard act={props.act} model={props.view.model} />
-        </Reveal>
+        {/if}
       {/snippet}
     </SettingsExpander>
   </StackPanel>
