@@ -6,8 +6,9 @@ import { EventType, offsetMinutesAt, usageEventSchema } from "#src/core/usage/ev
 import type { UsageEvent } from "#src/core/usage/events.ts";
 import { z } from "#src/core/zod.ts";
 
-/** Reports of the past year can still be drawn; older events go */
-const KEPT_MS = 400 * DAY_MS;
+/** Days events are kept: reports of the past year can still be drawn; older events go */
+export const KEPT_DAYS = 400;
+const KEPT_MS = KEPT_DAYS * DAY_MS;
 
 const eventsSchema = z.array(usageEventSchema);
 const measuredSchema = z.object({ until: usageEventSchema.unwrap().shape.timestamp }).optional();

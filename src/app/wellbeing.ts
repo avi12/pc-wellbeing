@@ -86,7 +86,7 @@ export function createWellbeing({
       .toSorted((first, second) => second.milliseconds - first.milliseconds);
   }
 
-  function view() {
+  function readView() {
     const today = dayKeyOf(now());
     return {
       focusRequest,
@@ -108,6 +108,11 @@ export function createWellbeing({
       locale: displayLocale(),
       isAutostartEnabled: autostart.isEnabled()
     } satisfies ViewState;
+  }
+
+  // The day, the month, the week and the app list read many of the same days: one publish loads them once
+  function view() {
+    return history.sharing(readView);
   }
 
   function publish() {

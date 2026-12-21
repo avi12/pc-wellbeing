@@ -1,0 +1,149 @@
+import assert from "node:assert/strict";
+import type { TestContext } from "node:test";
+import { test } from "node:test";
+
+import { createUsageHistory } from "#src/app/usage/usage-history.ts";
+import { DAY_MS, HOUR_MS, MINUTE_MS, timestampSchema } from "#src/core/duration.ts";
+import { EventType } from "#src/core/usage/events.ts";
+import { addDays } from "#src/core/usage/week.ts";
+import { createEventStore } from "#src/host/storage/event-store.ts";
+import type { EventStore } from "#src/host/storage/event-store.ts";
+import { openTestDatabase } from "#test/support/database.ts";
+import { eventAt, MIDNIGHT, momentAt } from "#test/support/events.ts";
+import { WEEK_START } from "#test/support/weeks.ts";
+
+const USED_DAYS = 14;
+const MINUTES_PER_DAY = 24 * 60;
+const USED_FROM_MINUTE = 60;
+const USED_MINUTES = 30;
+/** Today, in the tests: the last day with usage */
+const TODAY_MS = MIDNIGHT + (USED_DAYS - 1) * DAY_MS + 12 * HOUR_MS;
+
+/** Events of half an hour of "a" every day for two weeks from `MIDNIGHT`, and a store that counts its loads */
+function storeWithUsage(context: TestContext) {
+  const store = createEventStore(openTestDatabase(context));
+  for (let day = 0; day < USED_DAYS; day++) {
+    const start = day * MINUTES_PER_DAY + USED_FROM_MINUTE;
+    store.append({
+      events: [
+        eventAt({
+          minutes: start,
+          appId: "a"
+        }),
+        eventAt({
+          minutes: start + USED_MINUTES,
+          type: EventType.PAUSED,
+          appId: "a"
+        })
+      ],
+      measuredUntil: timestampSchema.parse(MIDNIGHT + (start + USED_MINUTES) * MINUTE_MS)
+    });
+  }
+  const counted = {
+    loads: 0
+  };
+  const events: EventStore = {
+    ...store,
+    between(range) {
+      counted.loads++;
+      return store.between(range);
+    }
+  };
+  return {
+    events,
+    counted
+  };
+}
+
+function dayOf(count: number) {
+  return addDays({
+    dayKey: WEEK_START,
+    count
+  });
+}
+
+test("a finished day is worked out once, and reads the same as worked out afresh", context => {
+  const { events, counted } = storeWithUsage(context);
+  let time = momentAt(TODAY_MS);
+  function now() {
+    return time;
+  }
+  const history = createUsageHistory({
+    events,
+    now
+  });
+  const fresh = createUsageHistory({
+    events,
+    now,
+    cachedDays: 0
+  });
+  const range = {
+    from: dayOf(0),
+    to: dayOf(USED_DAYS - 1)
+  };
+
+  const first = history.between(range);
+  const loadsFirst = counted.loads;
+  assert.deepEqual(history.between(range), first);
+  assert.equal(counted.loads - loadsFirst, 1, "only the open days load again");
+  assert.deepEqual(fresh.between(range), first);
+  assert.equal(first.length, USED_DAYS);
+
+  // A new day starts over
+  const beforeMidnight = counted.loads;
+  time = momentAt(TODAY_MS + DAY_MS);
+  history.between(range);
+  assert.equal(counted.loads - beforeMidnight, 2, "the finished days and the open days");
+
+  // So does another time zone
+  const beforeTrip = counted.loads;
+  time = time.withTimeZone("Asia/Tokyo");
+  history.between(range);
+  assert.equal(counted.loads - beforeTrip, 2);
+});
+
+test("no more finished days are kept than asked, the oldest going first", context => {
+  const { events, counted } = storeWithUsage(context);
+  const history = createUsageHistory({
+    events,
+    now: () => momentAt(TODAY_MS),
+    cachedDays: 3
+  });
+  history.between({
+    from: dayOf(0),
+    to: dayOf(USED_DAYS - 1)
+  });
+
+  const beforeNewest = counted.loads;
+  const newest = dayOf(USED_DAYS - 3);
+  history.between({
+    from: newest,
+    to: newest
+  });
+  assert.equal(counted.loads, beforeNewest, "the newest finished day is kept");
+
+  const oldest = dayOf(0);
+  history.between({
+    from: oldest,
+    to: oldest
+  });
+  assert.equal(counted.loads, beforeNewest + 1, "the oldest is gone");
+});
+
+test("a publish loads each range of days once", context => {
+  const { events, counted } = storeWithUsage(context);
+  const history = createUsageHistory({
+    events,
+    now: () => momentAt(TODAY_MS)
+  });
+  const today = dayOf(USED_DAYS - 1);
+  history.sharing(() => {
+    history.day(today);
+    history.between({
+      from: today,
+      to: today
+    });
+    history.day(today);
+  });
+  assert.equal(counted.loads, 1);
+});
