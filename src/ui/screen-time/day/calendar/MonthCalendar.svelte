@@ -216,8 +216,7 @@
     <FontIcon class="opener-icon" glyph="Calendar" />
   </StackPanel>
   {#snippet flyout()}
-    <!-- Drawn inside the window: as its own window the popup got a pale halo round it -->
-    <Flyout placement="BottomEdgeAlignedRight" shouldConstrainToRootBounds={true} bind:open={isOpen}>
+    <Flyout placement="BottomEdgeAlignedRight" bind:open={isOpen}>
       <StackPanel class="calendar">
         <CalendarHeader {...steps} onstep={step} onzoom={zoomOut} />
         <Grid class="body">
