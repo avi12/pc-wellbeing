@@ -37,6 +37,7 @@ export function createWellbeing({
   const apply = createActionHandler({
     parts,
     selection,
+    quit,
     onError
   });
 
@@ -73,11 +74,6 @@ export function createWellbeing({
       publish();
     },
     handle(action: Action) {
-      if (action.kind === ActionKind.QUIT) {
-        quit();
-        return;
-      }
-
       apply(action);
       publish();
     }

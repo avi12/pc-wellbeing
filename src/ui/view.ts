@@ -92,6 +92,11 @@ export const actionSchema = z.discriminatedUnion("kind", [
 
 export type Action = z.infer<typeof actionSchema>;
 
+export type ActionKind = Action["kind"];
+
+/** One kind of action, with its own fields */
+export type ActionOf<Kind extends ActionKind> = Extract<Action, { kind: Kind }>;
+
 /** Sends an action to the host */
 export type Act = (action: Action) => Promise<void>;
 
