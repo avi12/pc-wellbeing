@@ -102,6 +102,14 @@ function zoneOfPeriod({
   return offsetZoneOf(period.offsetMinutes);
 }
 
+/** The start of the hour `time` is in */
+function hourStartOf(time: Temporal.ZonedDateTime) {
+  return time.round({
+    smallestUnit: "hour",
+    roundingMode: "floor"
+  });
+}
+
 /** Where the slice that starts at `timestamp` ends, and its local hour; Temporal only on a day the clock changes */
 function cutOf({
   timestamp,
@@ -139,14 +147,12 @@ function cutOf({
     };
   }
 
+  const nextHour = hourStartOf(time).add({ hours: 1 }).epochMilliseconds;
+  // A half-hour clock change (Lord Howe Island) can floor into the earlier offset and land back on the start
+  const isAheadOfStart = nextHour > timestamp;
   return {
     hour: time.hour,
-    end: time
-      .round({
-        smallestUnit: "hour",
-        roundingMode: "floor"
-      })
-      .add({ hours: 1 }).epochMilliseconds
+    end: isAheadOfStart ? nextHour : hourStartOf(time.add({ hours: 1 })).epochMilliseconds
   };
 }
 

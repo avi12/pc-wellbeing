@@ -217,16 +217,17 @@ test("a day adds up its hours, unlocks and notifications", () => {
 });
 
 const NEW_YORK = "America/New_York";
+const LORD_HOWE = "Australia/Lord_Howe";
 
-/** The hours of a day in New York with one app in front from `from` to `to`, local times of that day */
-function newYorkHours({ day, from, to }: { day: string; from: string; to: string }) {
+/** The hours of a day in `zone` with one app in front from `from` to `to`, local times of that day */
+function zoneHours({ zone = NEW_YORK, day, from, to }: { zone?: string; day: string; from: string; to: string }) {
   const events = [
     eventAtTime({
-      time: `${day}T${from}[${NEW_YORK}]`,
+      time: `${day}T${from}[${zone}]`,
       appId: "a"
     }),
     eventAtTime({
-      time: `${day}T${to}[${NEW_YORK}]`,
+      time: `${day}T${to}[${zone}]`,
       type: PAUSED,
       appId: "a"
     })
@@ -234,7 +235,7 @@ function newYorkHours({ day, from, to }: { day: string; from: string; to: string
   return summarizeDay({
     day: dayKeySchema.parse(day),
     events,
-    timeZone: NEW_YORK,
+    timeZone: zone,
     periods: buildPeriods({
       events,
       until: MIDNIGHT
@@ -244,7 +245,7 @@ function newYorkHours({ day, from, to }: { day: string; from: string; to: string
 
 test("a day that sets the clock forward skips the hour that never was", () => {
   // At 2:00 the clock jumps to 3:00: 1:30 to 3:30 is one hour
-  const day = newYorkHours({
+  const day = zoneHours({
     day: "2026-03-08",
     from: "01:30",
     to: "03:30"
@@ -255,7 +256,7 @@ test("a day that sets the clock forward skips the hour that never was", () => {
 
 test("a day that sets the clock back counts the hour it lives twice", () => {
   // At 2:00 the clock goes back to 1:00: 0:30 to the second 1:30 is two hours
-  const day = newYorkHours({
+  const day = zoneHours({
     day: "2026-11-01",
     from: "00:30",
     to: "01:30-05:00"
@@ -279,4 +280,16 @@ test("a day that sets the clock back counts the hour it lives twice", () => {
     ],
     []
   ]);
+});
+
+test("a day that sets the clock back half an hour ends its hours", () => {
+  // At 2:00 the clock goes back to 1:30: 1:00 to the second 1:45 is 75 minutes, all in hour 1
+  const day = zoneHours({
+    zone: LORD_HOWE,
+    day: "2026-04-05",
+    from: "01:00",
+    to: "01:45+10:30"
+  });
+  assert.equal(day.milliseconds, 75 * MINUTE_MS);
+  assert.deepEqual(day.hours.slice(0, 3), [0, 75 * MINUTE_MS, 0]);
 });
