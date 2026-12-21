@@ -2,9 +2,7 @@ import { sumOf } from "#src/core/duration.ts";
 import type { AppId } from "#src/core/usage/app-id.ts";
 import type { DayKey } from "#src/core/usage/week.ts";
 
-import { EventType } from "./events.ts";
-import type { UsageEvent } from "./events.ts";
-import { appSlicesOf, dayKeyOfEvent, SliceUnit, usageRowsOf } from "./periods.ts";
+import { appSlicesOf, SliceUnit, usageRowsOf } from "./periods.ts";
 import type { UsagePeriod } from "./periods.ts";
 import { longestFirst } from "./week-usage.ts";
 import type { DayApp } from "./week-usage.ts";
@@ -43,12 +41,10 @@ function sumTimes(apps: readonly DayApp[]) {
 export function summarizeDay({
   day,
   periods,
-  events,
   timeZone
 }: {
   day: DayKey;
   periods: readonly UsagePeriod[];
-  events: readonly UsageEvent[];
   timeZone: string;
 }) {
   const hourApps = hourAppsOf({
@@ -58,15 +54,9 @@ export function summarizeDay({
   });
   const hours = hourApps.map(sumTimes);
 
-  function countOf(type: EventType) {
-    return events.filter(event => event.type === type && dayKeyOfEvent(event) === day).length;
-  }
-
   return {
     day,
     milliseconds: sumOf(hours),
-    unlocks: countOf(EventType.UNLOCKED),
-    notifications: countOf(EventType.NOTIFICATION),
     hours,
     /** Each clock hour's apps, in the order of `hours`; an app's opens count in the hour it came to the front */
     hourApps,
@@ -87,5 +77,3 @@ export function summarizeDay({
     )
   };
 }
-
-export type DaySummary = ReturnType<typeof summarizeDay>;

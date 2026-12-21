@@ -1,11 +1,10 @@
 <script lang="ts">
   import "./theme.css";
   import AppsPage from "#src/ui/apps/AppsPage.svelte";
-  import ReportPage from "#src/ui/report/ReportPage.svelte";
   import SettingsPage from "#src/ui/settings/SettingsPage.svelte";
   import { Page, PAGE_DETAILS } from "#src/ui/shell/pages.ts";
   import PageFrame from "#src/ui/shell/PageFrame.svelte";
-  import TodayPage from "#src/ui/today/TodayPage.svelte";
+  import ScreenTimePage from "#src/ui/screen-time/ScreenTimePage.svelte";
   import { VIEW_NAME } from "#src/ui/view.ts";
   import type { Action, ViewState } from "#src/ui/view.ts";
   import { displayLocale } from "#src/ui/text/display-locale.svelte.ts";
@@ -15,8 +14,8 @@
   import { hostState } from "winui-svelte/state";
   import type { HostChannel } from "winui-svelte/state";
 
-  /** Pages that fill the window and scroll only their app list */
-  const LIST_PAGES: ReadonlySet<Page> = new Set([Page.TODAY, Page.APPS]);
+  /** Pages that fill the window and scroll only their own part */
+  const LIST_PAGES: ReadonlySet<Page> = new Set([Page.SCREEN_TIME, Page.APPS]);
 
   interface Props {
     channel: HostChannel;
@@ -30,7 +29,7 @@
     channel,
     name: VIEW_NAME
   });
-  let page = $state<Page>(Page.TODAY);
+  let page = $state<Page>(Page.SCREEN_TIME);
 
   const view = $derived(host.current);
 
@@ -47,6 +46,18 @@
   }
 
   let lastFocusRequest = 0;
+  let lastScreenTimeRequest = 0;
+
+  // A clicked weekly report notice asks for the screen time page, which shows its week
+  $effect(() => {
+    const request = view?.screenTimeRequest ?? 0;
+    const isNewRequest = request !== lastScreenTimeRequest;
+    lastScreenTimeRequest = request;
+
+    if (isNewRequest) {
+      page = Page.SCREEN_TIME;
+    }
+  });
 
   $effect(() => {
     const request = view?.focusRequest ?? 0;
@@ -86,12 +97,10 @@
     {#if view}
       {#key page}
         <PageFrame isScrolling={!LIST_PAGES.has(page)}>
-          {#if page === Page.TODAY}
-            <TodayPage {act} {view} />
+          {#if page === Page.SCREEN_TIME}
+            <ScreenTimePage {act} openSettings={() => (page = Page.SETTINGS)} {view} />
           {:else if page === Page.APPS}
             <AppsPage {act} apps={view.apps} focus={view.focus} />
-          {:else if page === Page.WEEK}
-            <ReportPage {act} openSettings={() => (page = Page.SETTINGS)} {view} />
           {:else}
             <SettingsPage {act} {view} />
           {/if}

@@ -30,7 +30,6 @@ function inFront({ appId, from, to }: { appId: string; from: number; to: number 
 function dayOf(events: ReturnType<typeof inFront>) {
   return summarizeDay({
     day: dayKeySchema.parse("2026-12-07"),
-    events,
     timeZone: TEST_TIME_ZONE,
     periods: buildPeriods({
       events,

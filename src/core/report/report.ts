@@ -1,13 +1,11 @@
 import { FOCUS_CATEGORIES } from "#src/core/categories/category.ts";
 import type { Category } from "#src/core/categories/category.ts";
 import { HOUR_MS, MINUTE_MS, sumOf } from "#src/core/duration.ts";
-import { changeShare } from "#src/core/insights/signals/change.ts";
 import { topCategories } from "#src/core/insights/signals/ranking.ts";
 import { appIdSchema } from "#src/core/usage/app-id.ts";
 import type { AppId } from "#src/core/usage/app-id.ts";
 import { dailyAverage, longestFirst, usageTotalsSchema } from "#src/core/usage/week-usage.ts";
 import type { DayApp, WeekUsage } from "#src/core/usage/week-usage.ts";
-import { DAYS_PER_WEEK } from "#src/core/usage/week.ts";
 import type { z } from "#src/core/zod.ts";
 
 const FOCUS_CATEGORY_COUNT = 2;
@@ -61,22 +59,10 @@ export function buildReport({
         millisecondsBefore: before === null ? null : (before.apps.get(appId)?.milliseconds ?? 0)
       }) satisfies AppFigure
   );
-  const isWholeWeek = week.measuredDays === DAYS_PER_WEEK;
 
   return {
     weekStart: week.weekStart,
     milliseconds: week.milliseconds,
-    average: dailyAverage({
-      week,
-      milliseconds: week.milliseconds
-    }),
-    changeShare:
-      isWholeWeek && before !== null
-        ? changeShare({
-            now: week.milliseconds,
-            before: before.milliseconds
-          })
-        : null,
     categories: charted.map(category => ({
       category,
       average: dailyAverage({

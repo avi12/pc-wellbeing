@@ -177,7 +177,7 @@ test("an app still in front counts until now, and a clock set back counts nothin
   assert.deepEqual(setBack, []);
 });
 
-test("a day adds up its hours, unlocks and notifications", () => {
+test("a day adds up its hours", () => {
   const events = [
     eventAt({
       minutes: 50,
@@ -203,7 +203,6 @@ test("a day adds up its hours, unlocks and notifications", () => {
   ];
   const day = summarizeDay({
     day: dayKeySchema.parse("2026-12-07"),
-    events,
     timeZone: TEST_TIME_ZONE,
     periods: buildPeriods({
       events,
@@ -212,8 +211,6 @@ test("a day adds up its hours, unlocks and notifications", () => {
   });
   assert.equal(day.milliseconds, 30 * MINUTE_MS);
   assert.deepEqual(day.hours.slice(0, 3), [10 * MINUTE_MS, 20 * MINUTE_MS, 0]);
-  assert.equal(day.unlocks, 1);
-  assert.equal(day.notifications, 1);
 });
 
 const NEW_YORK = "America/New_York";
@@ -234,7 +231,6 @@ function zoneHours({ zone = NEW_YORK, day, from, to }: { zone?: string; day: str
   ];
   return summarizeDay({
     day: dayKeySchema.parse(day),
-    events,
     timeZone: zone,
     periods: buildPeriods({
       events,

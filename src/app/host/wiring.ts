@@ -16,6 +16,7 @@ import type { WellbeingParts } from "#src/app/wellbeing/parts.ts";
 import { createWellbeing } from "#src/app/wellbeing/wellbeing.ts";
 import { createWindowSession } from "#src/app/window/window-session.ts";
 import { isoTimeOf } from "#src/core/duration.ts";
+import type { DayKey } from "#src/core/usage/week.ts";
 import { createCopilot } from "#src/host/ai/copilot/copilot.ts";
 import { modelPathsIn } from "#src/host/ai/local/model-assets.ts";
 import { createModelInstaller } from "#src/host/ai/local/model-installer.ts";
@@ -98,7 +99,11 @@ export function wireHost({
     onChange: () => wellbeing.publish()
   });
 
+  // The week of the report the last notice told of, opened when it is clicked; any other notice clears it
+  let reportedWeek: DayKey | null = null;
+
   function notify(notice: TrayNotice) {
+    reportedWeek = null;
     tray.notify({
       ...notice,
       isSilent: true
@@ -129,7 +134,10 @@ export function wireHost({
       })
     }),
     rules,
-    notify,
+    notifyReport({ notice, weekStart }) {
+      notify(notice);
+      reportedWeek = weekStart;
+    },
     onChange: () => wellbeing.publish(),
     onError: logError,
     now
@@ -186,6 +194,13 @@ export function wireHost({
     session,
     wellbeing,
     parts,
+    openNotice() {
+      if (reportedWeek !== null) {
+        wellbeing.showWeek(reportedWeek);
+      }
+
+      session.show();
+    },
     updates,
     quit
   });

@@ -1,7 +1,7 @@
 <script lang="ts">
   import type { Report } from "#src/core/report/report.ts";
-  import { opensCard, timeCard } from "#src/ui/report/app-cards/app-cards.ts";
-  import type { ReportDay } from "#src/ui/report/app-cards/app-cards.ts";
+  import { opensCard, timeCard } from "#src/ui/screen-time/week/app-cards/app-cards.ts";
+  import type { ReportDay } from "#src/ui/screen-time/week/app-cards/app-cards.ts";
   import type { AppsById } from "#src/ui/shared/app-bars.ts";
   import BarCard from "#src/ui/shared/BarCard.svelte";
   import { focusLabel } from "#src/ui/text/report-labels.ts";

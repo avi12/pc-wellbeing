@@ -2,6 +2,7 @@ import type { Focus } from "#src/app/limits/focus.ts";
 import type { WeeklyReports } from "#src/app/report/weekly-reports.ts";
 import type { UsageHistory } from "#src/app/usage/usage-history.ts";
 import type { LocaleName } from "#src/core/display-locale.ts";
+import type { Span } from "#src/core/usage/span/period.ts";
 import type { DayKey, WeekRules } from "#src/core/usage/week.ts";
 import type { ModelInstaller } from "#src/host/ai/local/model-installer.ts";
 import type { AppStore } from "#src/host/storage/app-store.ts";
@@ -26,10 +27,11 @@ export interface WellbeingParts {
   now(): Temporal.ZonedDateTime;
 }
 
-/** The day and month the window looks at, which actions change and the view reads */
+/** The period and calendar month the window looks at, which actions change and the view reads */
 export interface Selection {
-  /** Null is today, whichever day that is by now */
-  pickedDay: DayKey | null;
-  /** The month the calendar shows; null is the picked day's */
+  span: Span;
+  /** A day of the period shown; null is today, whichever day that is by now */
+  anchor: DayKey | null;
+  /** The month the calendar shows; null is the shown day's */
   shownMonth: DayKey | null;
 }

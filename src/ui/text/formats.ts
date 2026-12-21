@@ -24,6 +24,8 @@ function formatsIn(locale: string) {
       month: "long",
       year: "numeric"
     }),
+    year: new Intl.DateTimeFormat(locale, { year: "numeric" }),
+    shortMonth: new Intl.DateTimeFormat(locale, { month: "short" }),
     dayOfMonth: new Intl.DateTimeFormat(locale, { day: "numeric" }),
     // "08:00" on a 24-hour clock, "8 AM" on a 12-hour one
     hour: new Intl.DateTimeFormat(

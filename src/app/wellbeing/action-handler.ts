@@ -1,9 +1,11 @@
 import { monthStartOf } from "#src/core/usage/calendar/month.ts";
+import { isInPeriod, periodOf } from "#src/core/usage/span/period.ts";
 import { dayKeyOf } from "#src/core/usage/week.ts";
 import { ActionKind } from "#src/ui/view.ts";
 import type { Action } from "#src/ui/view.ts";
 
 import type { Selection, WellbeingParts } from "./parts.ts";
+import { weekOfSelection } from "./screen-time-view.ts";
 
 // Quit the host answers itself
 type StateAction = Exclude<Action, { kind: typeof ActionKind.QUIT }>;
@@ -18,7 +20,8 @@ export function createActionHandler({
   selection: Selection;
   onError(error: unknown): void;
 }) {
-  const { apps, weekly, focus, installer, insightsSetting, aiSummaries, summarySource, autostart, now } = parts;
+  const { apps, weekly, focus, installer, insightsSetting, aiSummaries, summarySource, autostart, weekRules, now } =
+    parts;
 
   function runQuietly(work: Promise<void>) {
     work.catch(onError);
@@ -26,20 +29,34 @@ export function createActionHandler({
 
   return (action: StateAction) => {
     switch (action.kind) {
-      case ActionKind.SELECT_DAY: {
-        const isToday = action.day === dayKeyOf(now());
-        selection.pickedDay = isToday ? null : action.day;
+      case ActionKind.SHOW_PERIOD: {
+        // The period that holds today follows today on when the day changes
+        const isCurrent = isInPeriod({
+          period: periodOf({
+            span: action.span,
+            day: action.day,
+            rules: weekRules
+          }),
+          day: dayKeyOf(now())
+        });
+        selection.span = action.span;
+        selection.anchor = isCurrent ? null : action.day;
         selection.shownMonth = null;
         break;
       }
       case ActionKind.SHOW_MONTH:
         selection.shownMonth = monthStartOf(action.monthStart);
         break;
-      case ActionKind.SELECT_WEEK:
-        weekly.select(action.weekStart);
-        break;
       case ActionKind.REWRITE_SUMMARY:
-        runQuietly(weekly.rewriteSummary());
+        runQuietly(
+          weekly.rewriteSummary(
+            weekOfSelection({
+              selection,
+              rules: weekRules,
+              today: dayKeyOf(now())
+            })
+          )
+        );
         break;
       case ActionKind.INSTALL_MODEL:
         runQuietly(weekly.installModel());

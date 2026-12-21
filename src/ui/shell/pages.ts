@@ -2,8 +2,7 @@ import type { FluentGlyphName } from "winui-svelte/components";
 
 /** The window's pages */
 export const Page = {
-  TODAY: "today",
-  WEEK: "week",
+  SCREEN_TIME: "screenTime",
   APPS: "apps",
   SETTINGS: "settings"
 } as const;
@@ -12,12 +11,8 @@ export type Page = (typeof Page)[keyof typeof Page];
 
 /** Each page's name, in the navigation and as its title, and its icon */
 export const PAGE_DETAILS = {
-  [Page.TODAY]: {
-    label: "Today",
-    glyph: "CalendarDay"
-  },
-  [Page.WEEK]: {
-    label: "Weekly insights",
+  [Page.SCREEN_TIME]: {
+    label: "Screen time",
     glyph: "AreaChart"
   },
   [Page.APPS]: {

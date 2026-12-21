@@ -5,8 +5,8 @@
   import type { DayKey } from "#src/core/usage/week.ts";
   import IconText from "#src/ui/shared/IconText.svelte";
   import { usageLabel } from "#src/ui/text/amounts.ts";
-  import DayCell from "#src/ui/today/calendar/DayCell.svelte";
-  import { DayLook } from "#src/ui/today/calendar/day-look.ts";
+  import DayCell from "#src/ui/screen-time/day/calendar/DayCell.svelte";
+  import { DayLook } from "#src/ui/screen-time/day/calendar/day-look.ts";
   import { ActionKind } from "#src/ui/view.ts";
   import type { Act, ViewState } from "#src/ui/view.ts";
   import { dateLabel, monthLabel, shortDateLabel, weekdayLabel } from "#src/ui/text/dates.ts";

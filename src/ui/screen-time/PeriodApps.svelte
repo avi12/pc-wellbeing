@@ -1,0 +1,64 @@
+<script lang="ts">
+  import { shortDuration } from "#src/core/duration.ts";
+  import type { DayApp } from "#src/core/usage/week-usage.ts";
+  import { appBar, longestOf } from "#src/ui/shared/app-bars.ts";
+  import type { AppsById } from "#src/ui/shared/app-bars.ts";
+  import BarCard from "#src/ui/shared/BarCard.svelte";
+  import FilterChip from "#src/ui/shared/FilterChip.svelte";
+  import { noMatchLabel, searchApps } from "#src/ui/shared/search/app-search.ts";
+  import AppSearchBox from "#src/ui/shared/search/AppSearchBox.svelte";
+  import { opensLabel } from "#src/ui/text/amounts.ts";
+  import { StackPanel, TextBlock } from "winui-svelte/components";
+
+  const LISTED_APPS = 12;
+
+  interface Props {
+    apps: readonly DayApp[];
+    appsById: AppsById;
+    /** The bar the list is narrowed to, by name, or null for the whole period */
+    narrowedTo: string | null;
+    onclear(): void;
+  }
+
+  const props: Props = $props();
+  let query = $state("");
+  const allBars = $derived(
+    props.apps.map(({ appId, milliseconds, opens }) =>
+      appBar({
+        appsById: props.appsById,
+        appId,
+        amount: milliseconds,
+        label: `${shortDuration(milliseconds)} · ${opensLabel(opens)}`
+      })
+    )
+  );
+  const bars = $derived(
+    searchApps({
+      apps: allBars,
+      query,
+      limit: LISTED_APPS
+    })
+  );
+  const longest = $derived(longestOf(allBars.map(bar => bar.amount)));
+</script>
+
+<BarCard {bars} caption="Apps" maximum={longest} row={2} title="Where the time went">
+  {#snippet action()}
+    <StackPanel class="filters">
+      {#if props.narrowedTo !== null}
+        <FilterChip automationId="clear-bar" onclear={props.onclear} text={props.narrowedTo} />
+      {/if}
+      <AppSearchBox automationId="period-app-search" bind:query />
+    </StackPanel>
+  {/snippet}
+  {#snippet empty()}
+    <TextBlock class="quiet" automationId="no-period-apps">{noMatchLabel(query)}</TextBlock>
+  {/snippet}
+</BarCard>
+
+<style>
+  .filters {
+    flex-direction: row;
+    gap: 8px;
+  }
+</style>

@@ -61,7 +61,7 @@
       description: "A look back at your week, with a quiet notification when it is ready",
       glyph: "CalendarWeek",
       automationId: "insights",
-      isOn: props.view.weekly.isEnabled,
+      isOn: props.view.isWeeklyReportOn,
       onchange: isEnabled =>
         void props.act({
           kind: ActionKind.SET_INSIGHTS,

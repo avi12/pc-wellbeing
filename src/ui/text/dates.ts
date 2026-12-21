@@ -1,20 +1,11 @@
 import type { IsoTime } from "#src/core/duration.ts";
-import { addDays, DAYS_PER_WEEK, plainDateOf } from "#src/core/usage/week.ts";
+import { addDays, plainDateOf } from "#src/core/usage/week.ts";
 import type { DayKey } from "#src/core/usage/week.ts";
 import { formats } from "#src/ui/text/formats.ts";
-import type { WeekChoice } from "#src/ui/view.ts";
 
-/** "Dec 6 – Dec 12", or "This week so far" */
-export function weekLabel({ weekStart, isCurrent }: WeekChoice) {
-  if (isCurrent) {
-    return "This week so far";
-  }
-
-  const lastDay = addDays({
-    dayKey: weekStart,
-    count: DAYS_PER_WEEK - 1
-  });
-  return `${formats().day.format(plainDateOf(weekStart))} – ${formats().day.format(plainDateOf(lastDay))}`;
+/** "Dec 6 – Dec 12" */
+export function rangeLabel({ first, last }: { first: DayKey; last: DayKey }) {
+  return `${formats().day.format(plainDateOf(first))} – ${formats().day.format(plainDateOf(last))}`;
 }
 
 /** The name of the day it is */
@@ -55,6 +46,16 @@ export function shortDateLabel(day: DayKey) {
 /** "December 2026" */
 export function monthLabel(monthStart: DayKey) {
   return formats().month.format(plainDateOf(monthStart));
+}
+
+/** "2026" */
+export function yearLabel(yearStart: DayKey) {
+  return formats().year.format(plainDateOf(yearStart));
+}
+
+/** "Dec", a month's short name */
+export function shortMonthLabel(monthStart: DayKey) {
+  return formats().shortMonth.format(plainDateOf(monthStart));
 }
 
 /** "21", the day's number in its month */

@@ -1,0 +1,146 @@
+<script lang="ts">
+  import { Span } from "#src/core/usage/span/period.ts";
+  import type { DayKey } from "#src/core/usage/week.ts";
+  import MonthCalendar from "#src/ui/screen-time/day/calendar/MonthCalendar.svelte";
+  import IconText from "#src/ui/shared/IconText.svelte";
+  import { currentLabel, nextLabel, periodLabel, periodTitle, previousLabel, spanName } from "#src/ui/text/periods.ts";
+  import { ActionKind } from "#src/ui/view.ts";
+  import type { Act, ViewState } from "#src/ui/view.ts";
+  import { unboxed } from "winui-svelte";
+  import { Button, Grid, SelectorBar, SelectorBarItem, StackPanel, TextBlock } from "winui-svelte/components";
+
+  interface Props {
+    view: ViewState;
+    act: Act;
+  }
+
+  const props: Props = $props();
+  const screenTime = $derived(props.view.screenTime);
+  const period = $derived(screenTime.period);
+  const isDay = $derived(period.span === Span.DAY);
+
+  function show({ span, day }: { span: Span; day: DayKey }) {
+    return props.act({
+      kind: ActionKind.SHOW_PERIOD,
+      span,
+      day
+    });
+  }
+
+  function showDay(day: DayKey) {
+    return show({
+      span: Span.DAY,
+      day
+    });
+  }
+
+  /** Shows the picked span around the day on screen */
+  function pickSpan(tag: unknown) {
+    const span = Object.values(Span).find(value => value === tag);
+    const isNewSpan = span !== undefined && span !== period.span;
+    if (!isNewSpan) {
+      return;
+    }
+
+    void show({
+      span,
+      day: screenTime.anchor
+    });
+  }
+</script>
+
+<Grid class="header">
+  <TextBlock class="page-title" automationId="period">{periodTitle({
+    period,
+    today: props.view.today,
+    isCurrent: screenTime.isCurrent
+  })}</TextBlock>
+  <StackPanel class="steps">
+    <Button
+      automationId="previous-period"
+      isEnabled={screenTime.canGoBack}
+      onclick={() => {
+        if (screenTime.canGoBack) {
+          void show({
+            span: period.span,
+            day: screenTime.previous.first
+          });
+        }
+      }}
+      toolTip={periodLabel(screenTime.previous)}
+    >
+      <IconText
+        glyph="ChevronLeft" text={previousLabel({
+          span: period.span,
+          isCurrent: screenTime.isCurrent
+        })} />
+    </Button>
+    <Button
+      automationId="current-period"
+      isEnabled={!screenTime.isCurrent}
+      onclick={() => {
+        if (!screenTime.isCurrent) {
+          void show({
+            span: period.span,
+            day: props.view.today
+          });
+        }
+      }}
+    >
+      <IconText glyph="CalendarDay" text={currentLabel(period.span)} />
+    </Button>
+    <Button
+      automationId="next-period"
+      isEnabled={screenTime.canGoOn}
+      onclick={() => {
+        if (screenTime.canGoOn) {
+          void show({
+            span: period.span,
+            day: screenTime.next.first
+          });
+        }
+      }}
+      toolTip={periodLabel(screenTime.next)}
+    >
+      <IconText glyph="ChevronRight" text={nextLabel(period.span)} />
+    </Button>
+    {#if isDay}
+      <MonthCalendar act={props.act} day={period.first} select={showDay} view={props.view} />
+    {/if}
+  </StackPanel>
+  <SelectorBar class="spans" automationId="span" onselectionchanged={sender => pickSpan(unboxed(sender.selectedItem?.tag))}>
+    {#snippet items()}
+      {#each Object.values(Span) as span (span)}
+        <SelectorBarItem automationId={`span-${span}`} isSelected={span === period.span} tag={span} text={spanName(span)} />
+      {/each}
+    {/snippet}
+  </SelectorBar>
+</Grid>
+
+<style>
+  /* The title on its own line; under it the span switch on the left and the steps on the right */
+  .header {
+    grid-template-rows: auto auto;
+    grid-template-columns: 1fr auto;
+    row-gap: 8px;
+  }
+
+  .page-title {
+    grid-column: 1 / span 2;
+  }
+
+  .steps {
+    flex-direction: row;
+    grid-row: 2;
+    grid-column: 2;
+    gap: 8px;
+    align-self: center;
+  }
+
+  .spans {
+    grid-row: 2;
+    grid-column: 1;
+    align-self: center;
+    justify-self: start;
+  }
+</style>

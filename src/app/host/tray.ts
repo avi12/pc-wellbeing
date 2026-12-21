@@ -15,6 +15,7 @@ export function createHostTray({
   wellbeing,
   parts,
   updates,
+  openNotice,
   quit
 }: {
   icon: Parameters<typeof createStandaloneTray>[0]["icon"];
@@ -22,13 +23,15 @@ export function createHostTray({
   wellbeing: Wellbeing;
   parts: WellbeingParts;
   updates: AutoUpdate;
+  /** Opens what a clicked notice told of */
+  openNotice(): void;
   quit(): void;
 }) {
   return createStandaloneTray({
     icon,
     tooltip: PRODUCT_NAME,
     onclick: session.show,
-    onballoonclick: session.show,
+    onballoonclick: openNotice,
     menu: createTrayMenu({
       open: session.show,
       switches: [

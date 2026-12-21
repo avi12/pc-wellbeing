@@ -106,7 +106,6 @@ describe("buildReport", () => {
       report.days[0]?.parts.map(part => part / HOUR_MS),
       [4, 1, 1, 0.5]
     );
-    assert.equal(report.changeShare, null);
   });
 
   it("shows apps of focus categories only, above the minimums", () => {
@@ -126,7 +125,6 @@ describe("buildReport", () => {
         opensPerDay: 30
       }
     ]);
-    assert.equal(report.changeShare, 0);
   });
 
   it("lists each day's apps of the focus categories, the longest first", () => {

@@ -1,6 +1,7 @@
 import { shortDuration } from "#src/core/duration.ts";
 import type { AppFigure } from "#src/core/report/report.ts";
 import { comparedLabel, perDayLabel, timesLabel } from "#src/ui/text/amounts.ts";
+import { REPORT_BEFORE } from "#src/ui/text/periods.ts";
 
 /** "You spent 9h 10m in Discord, 1h 5m more than the week before" */
 export function appTimeSentence({ app, name }: { app: AppFigure; name: string }) {
@@ -17,7 +18,8 @@ export function appTimeSentence({ app, name }: { app: AppFigure; name: string })
   const difference = milliseconds - millisecondsBefore;
   const change = comparedLabel({
     amount: shortDuration(Math.abs(difference)),
-    isMore: difference > 0
+    isMore: difference > 0,
+    before: REPORT_BEFORE
   });
   return `${spent}, ${change}`;
 }

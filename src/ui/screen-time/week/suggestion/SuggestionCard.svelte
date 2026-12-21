@@ -1,6 +1,6 @@
 <script lang="ts">
   import IconText from "#src/ui/shared/IconText.svelte";
-  import { suggestionFor } from "#src/ui/report/suggestion/suggestions.ts";
+  import { suggestionFor } from "#src/ui/screen-time/week/suggestion/suggestions.ts";
   import { Button, StackPanel, TextBlock } from "winui-svelte/components";
   import { launchUri } from "winui-svelte/data-transfer";
   import type { DayKey } from "#src/core/usage/week.ts";

@@ -1,8 +1,5 @@
 import { shortDuration } from "#src/core/duration.ts";
 
-/** What the week is set against in every comparison */
-const WEEK_BEFORE = "the week before";
-
 /** "1 open", "3 opens" */
 function countLabel({ count, unit }: { count: number; unit: string }) {
   const isOne = count === 1;
@@ -42,10 +39,12 @@ export function usageLabel({ name, milliseconds }: { name: string; milliseconds:
   return `${name}: ${shortDuration(milliseconds)}`;
 }
 
-/** "12% more than the week before" */
-export function comparedLabel({ amount, isMore }: { amount: string; isMore: boolean }) {
-  return `${amount} ${isMore ? "more" : "less"} than ${WEEK_BEFORE}`;
+/** "12% more than the week before", set against `before` */
+export function comparedLabel({ amount, isMore, before }: { amount: string; isMore: boolean; before: string }) {
+  return `${amount} ${isMore ? "more" : "less"} than ${before}`;
 }
 
-/** "Same as the week before" */
-export const SAME_AS_BEFORE_LABEL = `Same as ${WEEK_BEFORE}`;
+/** "Same as last week" */
+export function sameAsLabel(before: string) {
+  return `Same as ${before}`;
+}

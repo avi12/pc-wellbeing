@@ -5,6 +5,7 @@ import { addDays, dayKeyOf } from "#src/core/usage/week.ts";
 import type { ViewState } from "#src/ui/view.ts";
 
 import type { Selection, WellbeingParts } from "./parts.ts";
+import { createScreenTimeView } from "./screen-time-view.ts";
 
 const LISTED_DAYS = 28;
 
@@ -12,11 +13,15 @@ const LISTED_DAYS = 28;
 export function createViewBuilder({
   parts,
   selection,
-  focusRequest
+  requests
 }: {
   parts: WellbeingParts;
   selection: Selection;
-  focusRequest: () => number;
+  /** What the host has asked of the window so far, each a count that goes up */
+  requests: () => {
+    focus: number;
+    screenTime: number;
+  };
 }) {
   const {
     apps,
@@ -25,12 +30,20 @@ export function createViewBuilder({
     focus,
     installer,
     aiSummaries,
+    insightsSetting,
     summarySource,
     displayLocale,
     weekRules,
     autostart,
     now
   } = parts;
+
+  const screenTime = createScreenTimeView({
+    history,
+    weekly,
+    rules: weekRules,
+    now
+  });
 
   function listApps() {
     const today = dayKeyOf(now());
@@ -60,19 +73,20 @@ export function createViewBuilder({
 
   function readView() {
     const today = dayKeyOf(now());
-    const day = selection.pickedDay ?? today;
+    const { focus: focusRequest, screenTime: screenTimeRequest } = requests();
     return {
-      focusRequest: focusRequest(),
+      focusRequest,
+      screenTimeRequest,
       today,
       firstDay: history.firstDay() ?? today,
-      day: history.day(day),
+      screenTime: screenTime(selection),
       month: monthViewOf({
         history,
         rules: weekRules,
-        monthStart: selection.shownMonth ?? monthStartOf(day),
+        monthStart: selection.shownMonth ?? monthStartOf(selection.anchor ?? today),
         today
       }),
-      weekly: weekly.view(),
+      isWeeklyReportOn: insightsSetting.isOn(),
       apps: listApps(),
       focus: focus.state(),
       model: installer.state(),
@@ -83,6 +97,6 @@ export function createViewBuilder({
     } satisfies ViewState;
   }
 
-  // The day, the month, the week and the app list read many of the same days: one build loads them once
+  // The period, the one before, the month and the app list read many of the same days: one build loads them once
   return () => history.sharing(readView);
 }

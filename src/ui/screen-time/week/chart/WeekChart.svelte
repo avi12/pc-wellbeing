@@ -2,8 +2,8 @@
   import { shortDuration } from "#src/core/duration.ts";
   import type { Report } from "#src/core/report/report.ts";
   import type { DayKey } from "#src/core/usage/week.ts";
-  import type { ReportDay } from "#src/ui/report/app-cards/app-cards.ts";
-  import SeriesFill from "#src/ui/report/chart/SeriesFill.svelte";
+  import type { ReportDay } from "#src/ui/screen-time/week/app-cards/app-cards.ts";
+  import SeriesFill from "#src/ui/screen-time/week/chart/SeriesFill.svelte";
   import { longestOf } from "#src/ui/shared/app-bars.ts";
   import { perDayLabel, usageLabel } from "#src/ui/text/amounts.ts";
   import { dateLabel, weekdayLabel } from "#src/ui/text/dates.ts";

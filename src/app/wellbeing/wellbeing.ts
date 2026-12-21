@@ -1,3 +1,5 @@
+import { Span } from "#src/core/usage/span/period.ts";
+import type { DayKey } from "#src/core/usage/week.ts";
 import { ActionKind } from "#src/ui/view.ts";
 import type { Action, ViewState } from "#src/ui/view.ts";
 
@@ -19,14 +21,18 @@ export function createWellbeing({
 }) {
   const listeners = new Set<Listener>();
   const selection: Selection = {
-    pickedDay: null,
+    span: Span.DAY,
+    anchor: null,
     shownMonth: null
   };
-  let focusRequest = 0;
+  const requests = {
+    focus: 0,
+    screenTime: 0
+  };
   const view = createViewBuilder({
     parts,
     selection,
-    focusRequest: () => focusRequest
+    requests: () => requests
   });
   const apply = createActionHandler({
     parts,
@@ -53,7 +59,17 @@ export function createWellbeing({
       return () => listeners.delete(listener);
     },
     requestFocus() {
-      focusRequest++;
+      requests.focus++;
+      publish();
+    },
+    /** Puts the screen time page on the week that starts on `weekStart`, as a weekly report's notice asks */
+    showWeek(weekStart: DayKey) {
+      apply({
+        kind: ActionKind.SHOW_PERIOD,
+        span: Span.WEEK,
+        day: weekStart
+      });
+      requests.screenTime++;
       publish();
     },
     handle(action: Action) {

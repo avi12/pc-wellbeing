@@ -22,7 +22,7 @@ export function createWeeklyReports({
   installer,
   writer,
   rules,
-  notify,
+  notifyReport,
   onChange,
   onError,
   now
@@ -33,14 +33,15 @@ export function createWeeklyReports({
   installer: ModelInstaller;
   writer: SummaryWriter;
   rules: WeekRules;
-  notify(notice: TrayNotice): void;
+  /** Tells of a new report; clicking the notice opens its week */
+  notifyReport(report: { notice: TrayNotice; weekStart: DayKey }): void;
   onChange(): void;
   onError(error: unknown): void;
   now(): Temporal.ZonedDateTime;
 }) {
-  let selectedWeek = reports.all().at(0)?.weekStart ?? currentWeek();
   let isWriting = false;
-  let hasWriteFailed = false;
+  // The week whose summary the user asked for and could not get
+  let failedWeek: DayKey | null = null;
 
   function currentWeek() {
     return weekStartOf({
@@ -69,29 +70,29 @@ export function createWeeklyReports({
 
   async function write(signals: readonly Signal[]) {
     isWriting = true;
-    hasWriteFailed = false;
     onChange();
     try {
       return await writer.write(signals);
-    } catch (error) {
-      hasWriteFailed = true;
-      throw error;
     } finally {
       isWriting = false;
       onChange();
     }
   }
 
-  async function rewriteSummary() {
-    const weekStart = selectedWeek;
+  async function rewriteSummary(weekStart: DayKey) {
     const canWrite = reports.find(weekStart) !== undefined && !isWriting && writer.canWrite();
     if (!canWrite) {
       return;
     }
 
+    failedWeek = null;
+    const summary = await write(reader.signals(weekStart)).catch((error: unknown) => {
+      failedWeek = weekStart;
+      throw error;
+    });
     reports.save({
       weekStart,
-      summary: await write(reader.signals(weekStart))
+      summary
     });
     onChange();
   }
@@ -107,13 +108,15 @@ export function createWeeklyReports({
       write
     },
     onReport({ weekStart, milliseconds, shouldNotify }) {
-      selectedWeek = weekStart;
       onChange();
 
       if (shouldNotify) {
-        notify({
-          title: "Your weekly insights",
-          body: `You spent ${shortDuration(milliseconds)} on your PC last week`
+        notifyReport({
+          notice: {
+            title: "Your weekly insights",
+            body: `You spent ${shortDuration(milliseconds)} on your PC last week`
+          },
+          weekStart
         });
       }
     },
@@ -123,36 +126,27 @@ export function createWeeklyReports({
   return {
     job,
     rewriteSummary,
-    select(weekStart: DayKey) {
-      selectedWeek = weekStart;
-      hasWriteFailed = false;
-    },
     /** Downloads the model, then writes the summary that was waiting for it */
     async installModel() {
       const isReady = await installer.install();
-      const isSummaryMissing = reports.find(selectedWeek)?.summary === null;
+      const latestWeek = reports.all().at(0)?.weekStart;
+      if (latestWeek === undefined) {
+        return;
+      }
+
+      const isSummaryMissing = reports.find(latestWeek)?.summary === null;
       if (isReady && isSummaryMissing) {
-        await rewriteSummary();
+        await rewriteSummary(latestWeek);
       }
     },
-    view() {
-      const thisWeek = currentWeek();
+    /** The report of the week that starts on `weekStart` */
+    view(weekStart: DayKey) {
       return {
-        weeks: [
-          {
-            weekStart: thisWeek,
-            isCurrent: true
-          },
-          ...reports.all().map(({ weekStart }) => ({
-            weekStart,
-            isCurrent: false
-          }))
-        ],
-        report: reader.report(selectedWeek),
-        summary: reports.find(selectedWeek)?.summary ?? null,
-        isCurrentWeek: selectedWeek === thisWeek,
+        report: reader.report(weekStart),
+        summary: reports.find(weekStart)?.summary ?? null,
+        isCurrentWeek: weekStart === currentWeek(),
         isWriting,
-        hasWriteFailed,
+        hasWriteFailed: failedWeek === weekStart,
         nextReportTime: isoTimeOf(nextReportTime()),
         isEnabled: setting.isOn()
       };
