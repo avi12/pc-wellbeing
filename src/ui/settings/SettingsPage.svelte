@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { rowSlide } from "#src/ui/shared/motion.ts";
+  import Reveal from "#src/ui/shared/Reveal.svelte";
   import { untrack } from "svelte";
   import { localModelOf } from "#src/core/model-status.ts";
   import { SummarySource } from "#src/core/insights/summary-source.ts";
@@ -92,12 +92,12 @@
         bind:isOn={() => props.view.isAiSummaryOn, setAiSummaries}
       />
       {#snippet items()}
-        <SummarySourceCard act={props.act} {localName} source={props.view.summarySource} />
-        {#if isLocalPicked}
-          <border transition:rowSlide>
-            <ModelCard act={props.act} model={props.view.model} />
-          </border>
-        {/if}
+        <Reveal isShown={isAiOpen}>
+          <SummarySourceCard act={props.act} {localName} source={props.view.summarySource} />
+        </Reveal>
+        <Reveal index={1} isShown={isAiOpen && isLocalPicked}>
+          <ModelCard act={props.act} model={props.view.model} />
+        </Reveal>
       {/snippet}
     </SettingsExpander>
   </StackPanel>
