@@ -3,7 +3,7 @@
   "version": "0.1.0",
   "private": true,
   "description": "Digital wellbeing for Windows: screen time, app timers, focus mode and weekly insights, all on the device",
-  "license": "Apache-2.0",
+  "license": "GPL-3.0-or-later",
   "os": [
     "win32"
   ],
