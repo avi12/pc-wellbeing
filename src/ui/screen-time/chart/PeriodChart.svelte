@@ -6,21 +6,21 @@
   import WeekChart from "#src/ui/screen-time/week/chart/WeekChart.svelte";
   import { longestOf } from "#src/ui/shared/app-bars.ts";
   import { usageLabel } from "#src/ui/text/amounts.ts";
-  import { dayOfMonthLabel, shortMonthLabel } from "#src/ui/text/dates.ts";
-  import { barName } from "#src/ui/text/periods.ts";
+  import { barLabel, periodLabel } from "#src/ui/text/periods.ts";
   import type { ScreenTimeView } from "#src/ui/view.ts";
 
-  // A month's days and a year's months fill the same width as a day's hours
-  const MONTH_LOOK = {
+  // A month of days and a year of months fill the same width as a day's hours: narrow bars, unless a span's are wide
+  const NARROW_LOOK = {
     width: 25,
     barWidth: 16,
     labelEvery: 5
   };
-  const YEAR_LOOK = {
+  const WIDE_LOOK = {
     width: 66,
     barWidth: 40,
     labelEvery: 1
   };
+  const WIDE_BARS: readonly Span[] = [Span.MONTH, Span.YEAR];
 
   interface Props {
     screenTime: ScreenTimeView;
@@ -31,16 +31,14 @@
 
   const props: Props = $props();
   const screenTime = $derived(props.screenTime);
-  const span = $derived(screenTime.period.span);
+  const barSpan = $derived(screenTime.bars.at(0)?.span ?? Span.DAY);
+  const isWide = $derived(WIDE_BARS.includes(barSpan));
   const longest = $derived(longestOf(screenTime.bars.map(bar => bar.milliseconds)));
   const bars = $derived(
     screenTime.bars.map(bar => ({
       share: bar.milliseconds / longest,
       summary: usageLabel({
-        name: barName({
-          span,
-          first: bar.first
-        }),
+        name: periodLabel(bar),
         milliseconds: bar.milliseconds
       })
     }))
@@ -64,16 +62,12 @@
   });
 
   function labelOf(iBar: number) {
-    const first = screenTime.bars[iBar]?.first;
-    if (first === undefined) {
+    const bar = screenTime.bars[iBar];
+    if (bar === undefined) {
       return "";
     }
 
-    if (span === Span.YEAR) {
-      return shortMonthLabel(first);
-    }
-
-    return dayOfMonthLabel(first);
+    return barLabel(bar);
   }
 </script>
 
@@ -85,8 +79,8 @@
     report={screenTime.weekly.report}
     selectedDay={pickedDay}
   />
-{:else if span === Span.YEAR}
-  <BarChart {bars} idPrefix="month" {labelOf} onpick={props.onpick} picked={props.picked} {...YEAR_LOOK} />
+{:else if isWide}
+  <BarChart {bars} idPrefix={barSpan} {labelOf} onpick={props.onpick} picked={props.picked} {...WIDE_LOOK} />
 {:else}
-  <BarChart {bars} idPrefix="day" {labelOf} onpick={props.onpick} picked={props.picked} {...MONTH_LOOK} />
+  <BarChart {bars} idPrefix={barSpan} {labelOf} onpick={props.onpick} picked={props.picked} {...NARROW_LOOK} />
 {/if}

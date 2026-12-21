@@ -1,6 +1,6 @@
 <script lang="ts">
   import { shortDuration } from "#src/core/duration.ts";
-  import { Span } from "#src/core/usage/span/spans.ts";
+  import { SPANS } from "#src/core/usage/span/spans.ts";
   import Figure from "#src/ui/screen-time/figures/Figure.svelte";
   import type { ScreenTimeView } from "#src/ui/view.ts";
   import { StackPanel } from "winui-svelte/components";
@@ -12,7 +12,7 @@
   const props: Props = $props();
   const screenTime = $derived(props.screenTime);
   const changes = $derived(screenTime.changes);
-  const isDay = $derived(screenTime.period.span === Span.DAY);
+  const hasAverage = $derived(SPANS[screenTime.period.span].hasAverage);
 </script>
 
 <StackPanel class="figures">
@@ -26,7 +26,7 @@
     period={screenTime.period}
     value={shortDuration(screenTime.figures.milliseconds)}
   />
-  {#if !isDay}
+  {#if hasAverage}
     <Figure
       automationId="average"
       change={changes?.average ?? null}

@@ -1,15 +1,17 @@
 import { MINUTE_MS, shortDuration } from "#src/core/duration.ts";
 import { directionOf } from "#src/core/insights/signals/change.ts";
 import type { FigureChanges } from "#src/core/usage/span/period-summary.ts";
-import { Span } from "#src/core/usage/span/spans.ts";
 import type { Period } from "#src/core/usage/span/period.ts";
+import { ChangeMeasure, Span, SPANS } from "#src/core/usage/span/spans.ts";
 import type { DayKey } from "#src/core/usage/week.ts";
 import { comparedLabel, sameAsLabel } from "#src/ui/text/amounts.ts";
 import {
   dateLabel,
   dayLabel,
+  dayOfMonthLabel,
   monthLabel,
   rangeLabel,
+  shortMonthLabel,
   TODAY_LABEL,
   yearLabel,
   YESTERDAY_LABEL
@@ -17,41 +19,95 @@ import {
 
 const PERCENT = 100;
 
-/** Each span's words: its name on the switch, its unit, the current one, and the one before it */
+/** What a period's title is worked out from */
+interface TitleSource {
+  period: Period;
+  today: DayKey;
+  isCurrent: boolean;
+}
+
+/** Each span's words: adding a span is an entry here beside its entry in `SPANS` */
+interface SpanWords {
+  /** Its name on the span switch */
+  readonly name: string;
+  /** "week", as in "Next week" and "the week before" */
+  readonly unit: string;
+  /** The period that holds today: "This week" */
+  readonly current: string;
+  /** The period before the current one: "last week" */
+  readonly lastOne: string;
+  /** What Previous reads from the current period, when it has a name of its own: "Yesterday" */
+  readonly previousFromCurrent: string | null;
+  /** A period by its dates: "Dec 7 – Dec 13" */
+  label(period: Period): string;
+  /** A period as a chart's bar is labelled under it: "21", "Dec" */
+  shortLabel(first: DayKey): string;
+  /** The page's title for a period */
+  title(source: TitleSource): string;
+}
+
+const THIS_WEEK = "This week";
+
+function yearsLabel({ first, last }: Period) {
+  return `${yearLabel(first)} – ${yearLabel(last)}`;
+}
+
 const SPAN_WORDS = {
   [Span.DAY]: {
     name: "Day",
     unit: "day",
     current: TODAY_LABEL,
-    lastOne: "yesterday"
+    lastOne: "yesterday",
+    previousFromCurrent: YESTERDAY_LABEL,
+    label: ({ first }) => dateLabel(first),
+    shortLabel: dayOfMonthLabel,
+    title: ({ period, today }) =>
+      dayLabel({
+        day: period.first,
+        today
+      })
   },
   [Span.WEEK]: {
     name: "Week",
     unit: "week",
-    current: "This week",
-    lastOne: "last week"
+    current: THIS_WEEK,
+    lastOne: "last week",
+    previousFromCurrent: null,
+    label: rangeLabel,
+    shortLabel: dayOfMonthLabel,
+    title: ({ period, isCurrent }) => (isCurrent ? THIS_WEEK : rangeLabel(period))
   },
   [Span.MONTH]: {
     name: "Month",
     unit: "month",
     current: "This month",
-    lastOne: "last month"
+    lastOne: "last month",
+    previousFromCurrent: null,
+    label: ({ first }) => monthLabel(first),
+    shortLabel: shortMonthLabel,
+    title: ({ period }) => monthLabel(period.first)
   },
   [Span.YEAR]: {
     name: "Year",
     unit: "year",
     current: "This year",
-    lastOne: "last year"
+    lastOne: "last year",
+    previousFromCurrent: null,
+    label: ({ first }) => yearLabel(first),
+    shortLabel: yearLabel,
+    title: ({ period }) => yearLabel(period.first)
+  },
+  [Span.YEAR_BLOCK]: {
+    name: "Years",
+    unit: "block of years",
+    current: "These years",
+    lastOne: "the years before",
+    previousFromCurrent: null,
+    label: yearsLabel,
+    shortLabel: yearLabel,
+    title: ({ period }) => yearsLabel(period)
   }
-} as const satisfies Record<
-  Span,
-  {
-    name: string;
-    unit: string;
-    current: string;
-    lastOne: string;
-  }
->;
+} as const satisfies Record<Span, SpanWords>;
 
 /** "Day", the span's name on the switch */
 export function spanName(span: Span) {
@@ -80,12 +136,13 @@ export const REPORT_BEFORE = beforeName({
 
 /** "Previous week", or "Yesterday" from today */
 export function previousLabel({ span, isCurrent }: { span: Span; isCurrent: boolean }) {
-  const isToday = isCurrent && span === Span.DAY;
-  if (isToday) {
-    return YESTERDAY_LABEL;
+  const { previousFromCurrent, unit } = SPAN_WORDS[span];
+  const hasOwnName = isCurrent && previousFromCurrent !== null;
+  if (hasOwnName) {
+    return previousFromCurrent;
   }
 
-  return `Previous ${SPAN_WORDS[span].unit}`;
+  return `Previous ${unit}`;
 }
 
 /** "Next week" */
@@ -93,38 +150,22 @@ export function nextLabel(span: Span) {
   return `Next ${SPAN_WORDS[span].unit}`;
 }
 
-/** "Friday, 18 Dec", "Dec 7 – Dec 13", "December 2026" or "2026": a period by its dates */
+/** "Friday, 18 Dec", "Dec 7 – Dec 13", "December 2026" or "2026": a period, or a chart's bar, by its dates */
 export function periodLabel(period: Period) {
-  switch (period.span) {
-    case Span.DAY:
-      return dateLabel(period.first);
-    case Span.WEEK:
-      return rangeLabel(period);
-    case Span.MONTH:
-      return monthLabel(period.first);
-    case Span.YEAR:
-      return yearLabel(period.first);
-  }
+  return SPAN_WORDS[period.span].label(period);
+}
+
+/** "21" or "Dec": a chart's bar as labelled under it */
+export function barLabel(bar: Period) {
+  return SPAN_WORDS[bar.span].shortLabel(bar.first);
 }
 
 /** The page's title: "Today", "Yesterday" and "This week" by name, any other period by its dates */
-export function periodTitle({ period, today, isCurrent }: { period: Period; today: DayKey; isCurrent: boolean }) {
-  const isCurrentWeek = isCurrent && period.span === Span.WEEK;
-  if (isCurrentWeek) {
-    return currentLabel(Span.WEEK);
-  }
-
-  if (period.span === Span.DAY) {
-    return dayLabel({
-      day: period.first,
-      today
-    });
-  }
-
-  return periodLabel(period);
+export function periodTitle(source: TitleSource) {
+  return SPAN_WORDS[source.period.span].title(source);
 }
 
-/** One figure's change, as a day tells it (by how much) or a longer period (by what share) */
+/** One figure's change, by how much or by what share as its span sets against the one before */
 function changeAmount({
   change,
   span,
@@ -135,7 +176,8 @@ function changeAmount({
   isTime: boolean;
 }) {
   const size = Math.abs(change.difference);
-  if (span === Span.DAY) {
+  const isByDifference = SPANS[span].changeBy === ChangeMeasure.DIFFERENCE;
+  if (isByDifference) {
     const isSame = isTime ? size < MINUTE_MS : size === 0;
     return {
       isSame,
@@ -153,7 +195,6 @@ function changeAmount({
     amount: `${percent}%`
   };
 }
-
 /** "30m more than yesterday", "12% less than last week" or "Same as last month", with which way it went; null with nothing to set it against */
 export function figureChangeOf({
   change,
@@ -194,13 +235,4 @@ export function figureChangeOf({
     }),
     direction: directionOf(change.difference)
   };
-}
-
-/** A bar of a period's chart by name: a year's bars are months, the others days */
-export function barName({ span, first }: { span: Span; first: DayKey }) {
-  if (span === Span.YEAR) {
-    return monthLabel(first);
-  }
-
-  return dateLabel(first);
 }

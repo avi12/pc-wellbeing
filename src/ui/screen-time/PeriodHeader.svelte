@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { Span } from "#src/core/usage/span/spans.ts";
+  import { BROWSABLE_SPANS, hasExtra, Span, SpanExtra } from "#src/core/usage/span/spans.ts";
   import type { DayKey } from "#src/core/usage/week.ts";
   import MonthCalendar from "#src/ui/screen-time/day/calendar/MonthCalendar.svelte";
   import IconText from "#src/ui/shared/IconText.svelte";
@@ -17,7 +17,12 @@
   const props: Props = $props();
   const screenTime = $derived(props.view.screenTime);
   const period = $derived(screenTime.period);
-  const isDay = $derived(period.span === Span.DAY);
+  const hasCalendar = $derived(
+    hasExtra({
+      span: period.span,
+      extra: SpanExtra.CALENDAR
+    })
+  );
 
   function show({ span, day }: { span: Span; day: DayKey }) {
     return props.act({
@@ -36,7 +41,7 @@
 
   /** Shows the picked span around the day on screen */
   function pickSpan(tag: unknown) {
-    const span = Object.values(Span).find(value => value === tag);
+    const span = BROWSABLE_SPANS.find(value => value === tag);
     const isNewSpan = span !== undefined && span !== period.span;
     if (!isNewSpan) {
       return;
@@ -104,13 +109,13 @@
     >
       <IconText glyph="ChevronRight" text={nextLabel(period.span)} />
     </Button>
-    {#if isDay}
+    {#if hasCalendar}
       <MonthCalendar act={props.act} day={period.first} select={showDay} view={props.view} />
     {/if}
   </StackPanel>
   <SelectorBar class="spans" automationId="span" onselectionchanged={sender => pickSpan(unboxed(sender.selectedItem?.tag))}>
     {#snippet items()}
-      {#each Object.values(Span) as span (span)}
+      {#each BROWSABLE_SPANS as span (span)}
         <SelectorBarItem automationId={`span-${span}`} isSelected={span === period.span} tag={span} text={spanName(span)} />
       {/each}
     {/snippet}

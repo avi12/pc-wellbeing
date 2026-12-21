@@ -6,7 +6,7 @@
   import PeriodHeader from "#src/ui/screen-time/PeriodHeader.svelte";
   import WeekExtras from "#src/ui/screen-time/week/WeekExtras.svelte";
   import { appsByIdOf } from "#src/ui/shared/app-bars.ts";
-  import { barName } from "#src/ui/text/periods.ts";
+  import { periodLabel } from "#src/ui/text/periods.ts";
   import type { Act, ViewState } from "#src/ui/view.ts";
   import { Grid, ScrollViewer, StackPanel } from "winui-svelte/components";
 
@@ -60,10 +60,7 @@
       return null;
     }
 
-    return barName({
-      span: period.span,
-      first: bar.first
-    });
+    return periodLabel(bar);
   });
 
   /** Narrows the app list to a bar, or back to the whole period when it is picked again */
