@@ -41,6 +41,12 @@ export function createSummaryWriter({
     return reply === null ? null : parseSummary(reply.replaceAll(EMPHASIS, ""));
   }
 
+  /** How each writer writes; null when it gives nothing and the next one is tried */
+  const writers = {
+    [SummarySource.COPILOT]: askCopilot,
+    [SummarySource.LOCAL]: local
+  } satisfies Record<SummarySource, (signals: readonly Signal[]) => Promise<Summary | null>>;
+
   return {
     /** Whether any writer can be tried; without one the report goes without words */
     canWrite() {
@@ -48,17 +54,9 @@ export function createSummaryWriter({
     },
     async write(signals: readonly Signal[]) {
       for (const writer of sources()) {
-        switch (writer) {
-          case SummarySource.COPILOT: {
-            const summary = await askCopilot(signals);
-            if (summary !== null) {
-              return summary;
-            }
-
-            break;
-          }
-          case SummarySource.LOCAL:
-            return local(signals);
+        const summary = await writers[writer](signals);
+        if (summary !== null) {
+          return summary;
         }
       }
       throw new Error("Copilot gave no summary and no model is on this PC");

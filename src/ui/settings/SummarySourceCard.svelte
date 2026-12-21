@@ -4,16 +4,10 @@
   import { ActionKind } from "#src/ui/view.ts";
   import type { Act } from "#src/ui/view.ts";
   import { ComboBox, ComboBoxItem, Image, StackPanel, TextBlock } from "winui-svelte/components";
-  import { GEMMA_LOGO } from "#src/ui/settings/gemma-logo.ts";
+  import { SUMMARY_SOURCE_LOOKS } from "#src/ui/settings/summary-sources.ts";
   import { SettingsCard } from "winui-svelte/settings";
 
   const SOURCES = Object.values(SummarySource);
-  // Copilot's logo ships with Windows, so it is read from there rather than bundled
-  const COPILOT_LOGO = "C:\\Windows\\SystemApps\\MicrosoftWindows.Client.CBS_cw5n1h2txyewy\\Assets\\copilot.png";
-  const LOGOS = {
-    [SummarySource.LOCAL]: new TextEncoder().encode(GEMMA_LOGO),
-    [SummarySource.COPILOT]: COPILOT_LOGO
-  } satisfies Record<SummarySource, string | Uint8Array>;
 
   interface Props {
     source: SummarySource;
@@ -23,14 +17,6 @@
   }
 
   const props: Props = $props();
-  const labels = $derived({
-    [SummarySource.LOCAL]: `${props.localName}, on this PC`,
-    [SummarySource.COPILOT]: "Microsoft Copilot"
-  } satisfies Record<SummarySource, string>);
-  const descriptions = $derived({
-    [SummarySource.LOCAL]: "Written on this PC, so your usage is sent nowhere",
-    [SummarySource.COPILOT]: "Written by your Microsoft account's Copilot, so the week's figures go to Microsoft"
-  } satisfies Record<SummarySource, string>);
 
   function pick(iSource: number) {
     const source = newPickAt({
@@ -50,7 +36,7 @@
   }
 </script>
 
-<SettingsCard description={descriptions[props.source]} header="Written by" headerIcon="Edit">
+<SettingsCard description={SUMMARY_SOURCE_LOOKS[props.source].description} header="Written by" headerIcon="Edit">
   <ComboBox
     class="source"
     automationId="summary-source"
@@ -58,10 +44,11 @@
     bind:selectedIndex={() => SOURCES.indexOf(props.source), pick}
   >
     {#each SOURCES as source (source)}
-      <ComboBoxItem automationName={labels[source]}>
+      {@const look = SUMMARY_SOURCE_LOOKS[source]}
+      <ComboBoxItem automationName={look.label(props.localName)}>
         <StackPanel class="choice">
-          <Image class="logo" source={LOGOS[source]} />
-          <TextBlock>{labels[source]}</TextBlock>
+          <Image class="logo" source={look.logo} />
+          <TextBlock>{look.label(props.localName)}</TextBlock>
         </StackPanel>
       </ComboBoxItem>
     {/each}
