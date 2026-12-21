@@ -3,7 +3,7 @@ import { balloons, createStandaloneTray, themedIcon } from "winui-svelte/tray/st
 import type { AutoUpdate } from "#src/app/update/auto-update.ts";
 import type { WellbeingParts } from "#src/app/wellbeing/parts.ts";
 import type { Wellbeing } from "#src/app/wellbeing/wellbeing.ts";
-import { createTrayMenu } from "#src/app/window/tray-menu.ts";
+import { createTrayMenu, TrayItemId } from "#src/app/window/tray-menu.ts";
 import type { WindowSession } from "#src/app/window/window-session.ts";
 import { PRODUCT_NAME } from "#src/core/product.ts";
 import { ActionKind } from "#src/ui/view.ts";
@@ -36,7 +36,7 @@ export function createHostTray({
       open: session.show,
       switches: [
         {
-          id: "focus",
+          id: TrayItemId.FOCUS,
           label: "Focus mode",
           isOn: parts.focus.isOn,
           toggle: () =>
@@ -46,7 +46,7 @@ export function createHostTray({
             })
         },
         {
-          id: "insights",
+          id: TrayItemId.INSIGHTS,
           label: "Make a report every week",
           isOn: parts.insightsSetting.isOn,
           toggle: () =>
@@ -56,7 +56,7 @@ export function createHostTray({
             })
         },
         {
-          id: "startup",
+          id: TrayItemId.STARTUP,
           label: "Start with Windows",
           isOn: parts.autostart.isEnabled,
           toggle: () =>

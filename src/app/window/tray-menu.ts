@@ -6,7 +6,7 @@ const SEPARATOR = MenuItemKind.SEPARATOR;
 
 /** A tray line with a check mark */
 export interface TraySwitch {
-  readonly id: string;
+  readonly id: TrayItemId;
   readonly label: string;
   isOn(): boolean;
   toggle(): void;
@@ -17,6 +17,20 @@ export interface TrayUpdate {
   isReady(): boolean;
   restart(): void;
 }
+
+/** The tray menu's items, by the id the menu keeps them under */
+export const TrayItemId = {
+  OPEN: "open",
+  SWITCHES: "switches",
+  FOCUS: "focus",
+  INSIGHTS: "insights",
+  STARTUP: "startup",
+  END: "end",
+  UPDATE: "update",
+  QUIT: "quit"
+} as const;
+
+export type TrayItemId = (typeof TrayItemId)[keyof typeof TrayItemId];
 
 /** Open (the double click's row, so bold), the switches, Restart to update while one waits, Quit */
 export function createTrayMenu({
@@ -33,14 +47,14 @@ export function createTrayMenu({
   return defineMenu([
     {
       kind: MenuItemKind.COMMAND,
-      id: "open",
+      id: TrayItemId.OPEN,
       label: `Open ${PRODUCT_NAME}`,
       isBold: true,
       onselect: open
     },
     {
       kind: SEPARATOR,
-      id: "switches"
+      id: TrayItemId.SWITCHES
     },
     ...switches.map(({ id, label, isOn, toggle }) => ({
       kind: MenuItemKind.CHECK,
@@ -51,18 +65,18 @@ export function createTrayMenu({
     })),
     {
       kind: SEPARATOR,
-      id: "end"
+      id: TrayItemId.END
     },
     {
       kind: MenuItemKind.COMMAND,
-      id: "update",
+      id: TrayItemId.UPDATE,
       label: "Restart to update",
       isVisible: () => update.isReady(),
       onselect: update.restart
     },
     {
       kind: MenuItemKind.COMMAND,
-      id: "quit",
+      id: TrayItemId.QUIT,
       label: "Quit",
       onselect: quit
     }
