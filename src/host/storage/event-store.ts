@@ -1,4 +1,4 @@
-import type { DatabaseSync } from "node:sqlite";
+import type { DatabaseSync, SQLOutputValue } from "node:sqlite";
 
 import { DAY_MS } from "#src/core/duration.ts";
 import type { Timestamp } from "#src/core/duration.ts";
@@ -11,6 +11,44 @@ export const KEPT_DAYS = 400;
 const KEPT_MS = KEPT_DAYS * DAY_MS;
 
 const eventsSchema = z.array(usageEventSchema);
+const EVENT_TYPES = new Set<unknown>(Object.values(EventType));
+
+/** An event as read back with its row id, the order it was written in */
+type StoredEvent = UsageEvent & { readonly id: number };
+
+/**
+ * A row of our own STRICT events table, which already holds every column to its type and every app to a saved
+ * app: only what STRICT cannot promise is checked, so a read parses nothing per row. Writes still pass zod
+ */
+function isStoredEvent(row: Record<string, SQLOutputValue>): row is Record<string, SQLOutputValue> & StoredEvent {
+  const { id, type, timestamp, offsetMinutes, appId } = row;
+  const isApp = appId === null || typeof appId === "string";
+  return (
+    typeof id === "number" &&
+    EVENT_TYPES.has(type) &&
+    typeof timestamp === "number" &&
+    timestamp >= 0 &&
+    typeof offsetMinutes === "number" &&
+    isApp
+  );
+}
+
+/** The events of rows read in time order, put back in the order they were written; nearly sorted, so cheap */
+function eventsOfRows(rows: Record<string, SQLOutputValue>[]) {
+  const isTrusted = rows.every(row => isStoredEvent(row));
+  if (!isTrusted) {
+    return eventsSchema.parse(rows);
+  }
+
+  return rows
+    .toSorted((first, second) => first.id - second.id)
+    .map(({ type, timestamp, offsetMinutes, appId }) => ({
+      type,
+      timestamp,
+      offsetMinutes,
+      appId
+    }));
+}
 const measuredSchema = z.object({ until: usageEventSchema.unwrap().shape.timestamp }).optional();
 
 /** The events, as they happened: the one record all times, opens and counts are worked out from */
@@ -23,9 +61,9 @@ export function createEventStore(database: DatabaseSync) {
     "INSERT INTO measured (id, until) VALUES (1, :until) ON CONFLICT (id) DO UPDATE SET until = excluded.until"
   );
   const selectMeasured = database.prepare("SELECT until FROM measured");
-  // By id and not by time: the order things happened in survives a clock that was set back
+  // In the order of the time index, which saves sqlite a sort; `eventsOfRows` puts them back in written order
   const selectBetween = database.prepare(
-    `SELECT ${columns} FROM events WHERE timestamp >= :from AND timestamp < :to ORDER BY id`
+    `SELECT id, ${columns} FROM events WHERE timestamp >= :from AND timestamp < :to ORDER BY timestamp, id`
   );
   const selectFirst = database.prepare(`SELECT ${columns} FROM events ORDER BY id LIMIT 1`);
   const selectLastFront = database.prepare(
@@ -55,7 +93,7 @@ export function createEventStore(database: DatabaseSync) {
   return {
     append,
     between({ from, to }: { from: Timestamp; to: Timestamp }) {
-      return eventsSchema.parse(
+      return eventsOfRows(
         selectBetween.all({
           from,
           to

@@ -39,3 +39,48 @@ test("an app that was in front when the app died ends at the last save, not at t
   });
   assert.equal(history.day(dayKeySchema.parse("2026-12-07")).milliseconds, 20 * MINUTE_MS);
 });
+
+test("events read back in the order they were written, even after the clock was set back", context => {
+  const events = createEventStore(openTestDatabase(context));
+  const written = [
+    eventAt({
+      minutes: 60,
+      appId: "a"
+    }),
+    // The clock went back half an hour
+    eventAt({
+      minutes: 30,
+      type: EventType.PAUSED,
+      appId: "a"
+    }),
+    eventAt({
+      minutes: 45,
+      type: EventType.UNLOCKED
+    })
+  ];
+  events.append({
+    events: written,
+    measuredUntil: timestampSchema.parse(MIDNIGHT + HOUR_MS)
+  });
+
+  assert.deepEqual(
+    events.between({
+      from: MIDNIGHT,
+      to: timestampSchema.parse(MIDNIGHT + 24 * HOUR_MS)
+    }),
+    written
+  );
+});
+
+test("a row no event could be is refused, not read", context => {
+  const database = openTestDatabase(context);
+  const events = createEventStore(database);
+  database.exec(`INSERT INTO events (type, timestamp, offset_minutes, app_id) VALUES (99, ${MIDNIGHT}, 0, NULL)`);
+
+  assert.throws(() =>
+    events.between({
+      from: MIDNIGHT,
+      to: timestampSchema.parse(MIDNIGHT + HOUR_MS)
+    })
+  );
+});
