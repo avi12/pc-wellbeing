@@ -69,32 +69,34 @@ function topCategory({ category, share, average }: { category: Category; share: 
   return `${category} (${percent(share)} of all time, ${durationInWords(average)} a day)`;
 }
 
+/** How each kind of signal is told to the model */
+const SENTENCES: { [Kind in SignalKind]: (signal: Signal<Kind>) => string } = {
+  [SignalKind.SCREEN_TIME_CHANGE]: signal =>
+    `Screen time was ${durationInWords(signal.dailyDelta)} a day ${higherOrLower(signal.direction)} than last week (${percent(signal.share)}), averaging ${durationInWords(signal.average)} a day${driverClause(signal.driver)}`,
+  [SignalKind.SCREEN_TIME_STEADY]: signal =>
+    `Screen time averaged ${durationInWords(signal.average)} a day, about the same as last week`,
+  [SignalKind.START_VERSUS_END]: signal =>
+    `The last three days of the week had ${durationInWords(signal.dailyDelta)} a day ${higherOrLower(signal.direction)} screen time than the first three (${percent(signal.share)})${driverClause(signal.driver)}`,
+  [SignalKind.CATEGORY_TIME_CHANGE]: signal =>
+    `Time in ${signal.category} apps (${rankClause({
+      rank: signal.rank,
+      measure: "time"
+    })}) was ${durationInWords(signal.dailyDelta)} a day ${higherOrLower(signal.direction)} than last week (${categoryChangeClause(signal)}), averaging ${durationInWords(signal.average)} a day`,
+  [SignalKind.CATEGORY_OPENS_CHANGE]: signal =>
+    `Apps in ${signal.category} (${rankClause({
+      rank: signal.rank,
+      measure: "opens"
+    })}) were opened ${signal.delta} times ${DIRECTION_WORDS[signal.direction].counted} than last week (${categoryChangeClause(signal)}), ${signal.opens} times in all`,
+  [SignalKind.WEEKEND_VERSUS_WEEKDAYS]: signal =>
+    `Weekend days had ${durationInWords(signal.dailyDelta)} ${higherOrLower(signal.direction)} screen time than weekdays (${percent(signal.share)})${driverClause(signal.driver)}`,
+  [SignalKind.DAILY_OUTLIER]: signal =>
+    `Screen time ${DIRECTION_WORDS[signal.direction].jumped} to ${durationInWords(signal.milliseconds)} on ${weekdayName(signal.weekday)}, ${percent(signal.share)} ${DIRECTION_WORDS[signal.direction].side} the week's average${driverClause(signal.driver)}`,
+  [SignalKind.RISING_STREAK]: signal =>
+    `Screen time rose for ${signal.dayCount} days, from ${weekdayName(signal.firstWeekday)} to ${weekdayName(signal.lastWeekday)}, by ${percent(signal.share)} in total`,
+  [SignalKind.TOP_CATEGORIES]: signal => `Most used categories: ${signal.categories.map(topCategory).join(", ")}`
+};
+
 /** One signal as a line of the prompt; the model sees these sentences and never the raw usage */
-export function sentenceOf(signal: Signal) {
-  switch (signal.kind) {
-    case SignalKind.SCREEN_TIME_CHANGE:
-      return `Screen time was ${durationInWords(signal.dailyDelta)} a day ${higherOrLower(signal.direction)} than last week (${percent(signal.share)}), averaging ${durationInWords(signal.average)} a day${driverClause(signal.driver)}`;
-    case SignalKind.SCREEN_TIME_STEADY:
-      return `Screen time averaged ${durationInWords(signal.average)} a day, about the same as last week`;
-    case SignalKind.START_VERSUS_END:
-      return `The last three days of the week had ${durationInWords(signal.dailyDelta)} a day ${higherOrLower(signal.direction)} screen time than the first three (${percent(signal.share)})${driverClause(signal.driver)}`;
-    case SignalKind.CATEGORY_TIME_CHANGE:
-      return `Time in ${signal.category} apps (${rankClause({
-        rank: signal.rank,
-        measure: "time"
-      })}) was ${durationInWords(signal.dailyDelta)} a day ${higherOrLower(signal.direction)} than last week (${categoryChangeClause(signal)}), averaging ${durationInWords(signal.average)} a day`;
-    case SignalKind.CATEGORY_OPENS_CHANGE:
-      return `Apps in ${signal.category} (${rankClause({
-        rank: signal.rank,
-        measure: "opens"
-      })}) were opened ${signal.delta} times ${DIRECTION_WORDS[signal.direction].counted} than last week (${categoryChangeClause(signal)}), ${signal.opens} times in all`;
-    case SignalKind.WEEKEND_VERSUS_WEEKDAYS:
-      return `Weekend days had ${durationInWords(signal.dailyDelta)} ${higherOrLower(signal.direction)} screen time than weekdays (${percent(signal.share)})${driverClause(signal.driver)}`;
-    case SignalKind.DAILY_OUTLIER:
-      return `Screen time ${DIRECTION_WORDS[signal.direction].jumped} to ${durationInWords(signal.milliseconds)} on ${weekdayName(signal.weekday)}, ${percent(signal.share)} ${DIRECTION_WORDS[signal.direction].side} the week's average${driverClause(signal.driver)}`;
-    case SignalKind.RISING_STREAK:
-      return `Screen time rose for ${signal.dayCount} days, from ${weekdayName(signal.firstWeekday)} to ${weekdayName(signal.lastWeekday)}, by ${percent(signal.share)} in total`;
-    case SignalKind.TOP_CATEGORIES:
-      return `Most used categories: ${signal.categories.map(topCategory).join(", ")}`;
-  }
+export function sentenceOf<Kind extends SignalKind>(signal: Signal<Kind>) {
+  return SENTENCES[signal.kind](signal);
 }

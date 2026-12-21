@@ -3,6 +3,7 @@ import type { Weekday } from "#src/core/usage/week.ts";
 
 import type { Direction } from "./change.ts";
 
+/** The kinds of noteworthy fact a week can have */
 export const SignalKind = {
   SCREEN_TIME_CHANGE: "screenTimeChange",
   SCREEN_TIME_STEADY: "screenTimeSteady",
@@ -14,6 +15,8 @@ export const SignalKind = {
   RISING_STREAK: "risingStreak",
   TOP_CATEGORIES: "topCategories"
 } as const;
+
+export type SignalKind = (typeof SignalKind)[keyof typeof SignalKind];
 
 /** The category behind most of a change */
 export interface Driver {
@@ -36,21 +39,14 @@ interface DrivenChange extends Change {
 }
 
 interface ScreenTimeChange extends DrivenChange {
-  readonly kind: typeof SignalKind.SCREEN_TIME_CHANGE;
   readonly average: number;
 }
 
 interface ScreenTimeSteady {
-  readonly kind: typeof SignalKind.SCREEN_TIME_STEADY;
   readonly average: number;
 }
 
-interface StartVersusEnd extends DrivenChange {
-  readonly kind: typeof SignalKind.START_VERSUS_END;
-}
-
 interface CategoryTimeChange extends Change {
-  readonly kind: typeof SignalKind.CATEGORY_TIME_CHANGE;
   readonly category: Category;
   readonly average: number;
   /** Place among this week's top categories; null outside them */
@@ -58,7 +54,6 @@ interface CategoryTimeChange extends Change {
 }
 
 interface CategoryOpensChange {
-  readonly kind: typeof SignalKind.CATEGORY_OPENS_CHANGE;
   readonly category: Category;
   readonly direction: Direction;
   readonly delta: number;
@@ -67,18 +62,12 @@ interface CategoryOpensChange {
   readonly rank: number | null;
 }
 
-interface WeekendVersusWeekdays extends DrivenChange {
-  readonly kind: typeof SignalKind.WEEKEND_VERSUS_WEEKDAYS;
-}
-
 interface DailyOutlier extends DrivenChange {
-  readonly kind: typeof SignalKind.DAILY_OUTLIER;
   readonly weekday: Weekday;
   readonly milliseconds: number;
 }
 
 interface RisingStreak {
-  readonly kind: typeof SignalKind.RISING_STREAK;
   readonly firstWeekday: Weekday;
   readonly lastWeekday: Weekday;
   readonly dayCount: number;
@@ -86,7 +75,6 @@ interface RisingStreak {
 }
 
 interface TopCategories {
-  readonly kind: typeof SignalKind.TOP_CATEGORIES;
   readonly categories: readonly {
     readonly category: Category;
     readonly share: number;
@@ -94,14 +82,20 @@ interface TopCategories {
   }[];
 }
 
-/** One noteworthy fact of a week */
-export type Signal =
-  | ScreenTimeChange
-  | ScreenTimeSteady
-  | StartVersusEnd
-  | CategoryTimeChange
-  | CategoryOpensChange
-  | WeekendVersusWeekdays
-  | DailyOutlier
-  | RisingStreak
-  | TopCategories;
+/** What each kind of signal carries beside its kind */
+interface SignalFields {
+  [SignalKind.SCREEN_TIME_CHANGE]: ScreenTimeChange;
+  [SignalKind.SCREEN_TIME_STEADY]: ScreenTimeSteady;
+  [SignalKind.START_VERSUS_END]: DrivenChange;
+  [SignalKind.CATEGORY_TIME_CHANGE]: CategoryTimeChange;
+  [SignalKind.CATEGORY_OPENS_CHANGE]: CategoryOpensChange;
+  [SignalKind.WEEKEND_VERSUS_WEEKDAYS]: DrivenChange;
+  [SignalKind.DAILY_OUTLIER]: DailyOutlier;
+  [SignalKind.RISING_STREAK]: RisingStreak;
+  [SignalKind.TOP_CATEGORIES]: TopCategories;
+}
+
+/** One noteworthy fact of a week; `Signal<Kind>` is one kind of it */
+export type Signal<Kind extends SignalKind = SignalKind> = {
+  [Each in Kind]: { readonly kind: Each } & SignalFields[Each];
+}[Kind];

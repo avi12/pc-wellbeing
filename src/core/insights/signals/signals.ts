@@ -38,18 +38,25 @@ function listTopCategories(week: WeekUsage) {
       ];
 }
 
-/** Whether a signal can be one busy or quiet weekend, told another way */
-function isWeekendStory({ signal, rules }: { signal: Signal; rules: WeekRules }) {
-  switch (signal.kind) {
-    case SignalKind.WEEKEND_VERSUS_WEEKDAYS:
-      return true;
-    case SignalKind.DAILY_OUTLIER:
-      return rules.weekendDays.includes(signal.weekday);
-    case SignalKind.START_VERSUS_END:
-      return rules.firstDay === MONDAY;
-    default:
-      return false;
-  }
+function isNever() {
+  return false;
+}
+
+/** Whether a signal of each kind can be one busy or quiet weekend, told another way */
+const WEEKEND_STORIES: { [Kind in SignalKind]: (story: { signal: Signal<Kind>; rules: WeekRules }) => boolean } = {
+  [SignalKind.SCREEN_TIME_CHANGE]: isNever,
+  [SignalKind.SCREEN_TIME_STEADY]: isNever,
+  [SignalKind.START_VERSUS_END]: ({ rules }) => rules.firstDay === MONDAY,
+  [SignalKind.CATEGORY_TIME_CHANGE]: isNever,
+  [SignalKind.CATEGORY_OPENS_CHANGE]: isNever,
+  [SignalKind.WEEKEND_VERSUS_WEEKDAYS]: () => true,
+  [SignalKind.DAILY_OUTLIER]: ({ signal, rules }) => rules.weekendDays.includes(signal.weekday),
+  [SignalKind.RISING_STREAK]: isNever,
+  [SignalKind.TOP_CATEGORIES]: isNever
+};
+
+function isWeekendStory<Kind extends SignalKind>(story: { signal: Signal<Kind>; rules: WeekRules }) {
+  return WEEKEND_STORIES[story.signal.kind](story);
 }
 
 /** Keeps only the strongest of the signals that tell of the same weekend */
