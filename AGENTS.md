@@ -13,7 +13,7 @@ Digital wellbeing for Windows, modelled on Android's Digital Wellbeing: screen t
 
 Two processes:
 
-- **Host** (`entrypoints/background.ts` -> `src/app/host.ts`): runs all day in the tray. It tracks the foreground app, writes events to sqlite, guards app timers and focus mode, schedules the weekly report, and publishes one `ViewState` to the window.
+- **Host** (`entrypoints/background.ts` -> `src/app/host/host.ts`): runs all day in the tray. It tracks the foreground app, writes events to sqlite, guards app timers and focus mode, schedules the weekly report, and publishes one `ViewState` to the window.
 - **Window** (`src/window/*` -> `src/ui/App.svelte`): exists only while the window is open. It renders `ViewState` and sends `Action`s back over stdio (`src/ui/view.ts` holds both schemas).
 
 ## Where code goes

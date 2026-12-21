@@ -107,3 +107,6 @@ export function createAutoUpdate({
     }
   };
 }
+
+/** The update check and the hand-over to a newer version */
+export type AutoUpdate = ReturnType<typeof createAutoUpdate>;

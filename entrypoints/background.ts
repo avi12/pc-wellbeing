@@ -2,7 +2,7 @@ import { claimInstance, createPipeSource } from "winui-svelte/app";
 import { onDevSwap } from "winui-svelte/dev/runtime";
 import { defineBackground } from "winui-svelte/entrypoints";
 
-import { startHost } from "#src/app/host.ts";
+import { startHost } from "#src/app/host/host.ts";
 import { instanceKeyOf, parseLaunchOptions } from "#src/app/launch-options.ts";
 import { runInstallSteps } from "#src/app/update/install-steps.ts";
 

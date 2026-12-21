@@ -1,7 +1,7 @@
 import { spawn } from "node:child_process";
 import type { ChildProcess } from "node:child_process";
 
-import type { Wellbeing } from "#src/app/wellbeing.ts";
+import type { Wellbeing } from "#src/app/wellbeing/wellbeing.ts";
 import type { ProcessId } from "#src/host/tracking/front-window.ts";
 
 import { createWindowLink } from "./window-link.ts";
@@ -61,3 +61,6 @@ export function createWindowSession({
     }
   };
 }
+
+/** The window process, started and stopped as the user opens and closes it */
+export type WindowSession = ReturnType<typeof createWindowSession>;
