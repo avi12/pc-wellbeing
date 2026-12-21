@@ -1,7 +1,8 @@
 import { crc32, deflateSync } from "node:zlib";
 
+import { DWORD_BYTES } from "#src/host/system/win32.ts";
+
 const PNG_SIGNATURE = Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]);
-const DWORD_BYTES = 4;
 const HEADER_BYTES = 13;
 const BIT_DEPTH_AT = 8;
 const COLOR_TYPE_AT = 9;

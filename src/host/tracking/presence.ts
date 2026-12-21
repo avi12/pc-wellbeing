@@ -1,11 +1,11 @@
 import { bindDll, withMemory } from "winui-svelte/win32";
 
 import { MINUTE_MS } from "#src/core/duration.ts";
+import { DWORD_BYTES } from "#src/host/system/win32.ts";
 
 /** With no key or mouse for this long, only a playing video or a game keeps the time running */
 const IDLE_LIMIT_MS = 3 * MINUTE_MS;
 const LAST_INPUT_BYTES = 8;
-const DWORD_BYTES = 4;
 const TICK_RANGE = 2 ** 32;
 const SYSTEM_EXECUTION_STATE = 16;
 const DISPLAY_REQUIRED = 2;

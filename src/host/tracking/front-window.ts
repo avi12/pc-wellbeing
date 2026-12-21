@@ -2,12 +2,10 @@ import { bindDll, withMemory } from "winui-svelte/win32";
 
 import { executablePathSchema } from "#src/core/usage/app-id.ts";
 import { z } from "#src/core/zod.ts";
+import { DWORD_BYTES, WIDE_CHAR_BYTES, WIN32_FALSE } from "#src/host/system/win32.ts";
 
 const PROCESS_QUERY_LIMITED_INFORMATION = 0x10_00;
 const NO_HANDLE = 0n;
-const FALSE = 0;
-const DWORD_BYTES = 4;
-const WIDE_BYTES = 2;
 const CLASS_NAME_CHARACTERS = 256;
 const PATH_CHARACTERS = 1024;
 
@@ -71,24 +69,24 @@ export function createFrontWindowReader() {
 
   function classNameOf(handle: bigint) {
     return withMemory({
-      size: CLASS_NAME_CHARACTERS * WIDE_BYTES,
-      alignment: WIDE_BYTES,
+      size: CLASS_NAME_CHARACTERS * WIDE_CHAR_BYTES,
+      alignment: WIDE_CHAR_BYTES,
       use(out) {
         const length = user.className(handle, out, CLASS_NAME_CHARACTERS);
-        return length === 0 ? "" : out.readBytes(0, length * WIDE_BYTES).toString("utf16le");
+        return length === 0 ? "" : out.readBytes(0, length * WIDE_CHAR_BYTES).toString("utf16le");
       }
     });
   }
 
   function imagePathOf(processId: number) {
-    const process = kernel.openProcess(PROCESS_QUERY_LIMITED_INFORMATION, FALSE, processId);
+    const process = kernel.openProcess(PROCESS_QUERY_LIMITED_INFORMATION, WIN32_FALSE, processId);
     if (process === NO_HANDLE) {
       return "";
     }
 
     try {
       return withMemory({
-        size: DWORD_BYTES + PATH_CHARACTERS * WIDE_BYTES,
+        size: DWORD_BYTES + PATH_CHARACTERS * WIDE_CHAR_BYTES,
         alignment: DWORD_BYTES,
         use: out =>
           withMemory({
@@ -96,8 +94,8 @@ export function createFrontWindowReader() {
             alignment: DWORD_BYTES,
             use(length) {
               length.writeU32(0, PATH_CHARACTERS);
-              const isRead = kernel.imagePath(process, 0, out, length) !== FALSE;
-              return isRead ? out.readBytes(0, length.readU32(0) * WIDE_BYTES).toString("utf16le") : "";
+              const isRead = kernel.imagePath(process, 0, out, length) !== WIN32_FALSE;
+              return isRead ? out.readBytes(0, length.readU32(0) * WIDE_CHAR_BYTES).toString("utf16le") : "";
             }
           })
       });

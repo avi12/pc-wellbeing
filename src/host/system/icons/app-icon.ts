@@ -1,14 +1,12 @@
 import { bindDll, withMemory } from "winui-svelte/win32";
 
 import type { ExecutablePath } from "#src/core/usage/app-id.ts";
+import { DWORD_BYTES, POINTER_BYTES, WIN32_FALSE } from "#src/host/system/win32.ts";
 
 import { PIXEL_BYTES, pngOf } from "./image-files.ts";
 
 const ICON_SIZE = 48;
 const NO_HANDLE = 0n;
-const FALSE = 0;
-const POINTER_BYTES = 8;
-const DWORD_BYTES = 4;
 const ICON_INFO_BYTES = 32;
 const MASK_AT = 16;
 const COLOR_AT = 24;
@@ -93,7 +91,7 @@ export function createAppIconReader() {
       size: ICON_INFO_BYTES,
       alignment: POINTER_BYTES,
       use(info) {
-        if (user.iconInfo(icon, info) === FALSE) {
+        if (user.iconInfo(icon, info) === WIN32_FALSE) {
           return null;
         }
 

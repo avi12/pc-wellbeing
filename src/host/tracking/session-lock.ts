@@ -1,11 +1,10 @@
 import { bindDll, withMemory } from "winui-svelte/win32";
 
+import { DWORD_BYTES, POINTER_BYTES, WIN32_FALSE } from "#src/host/system/win32.ts";
+
 const THIS_SERVER = 0n;
 const THIS_SESSION = 0xff_ff_ff_ff;
 const SESSION_INFO_EX = 25;
-const POINTER_BYTES = 8;
-const DWORD_BYTES = 4;
-const FALSE = 0;
 
 // WTSINFOEXW: the level, then a union aligned to 8 bytes that starts with the session's id, state and flags
 const FLAGS_OFFSET = 16;
@@ -48,7 +47,8 @@ export function createLockReader() {
           size: DWORD_BYTES,
           alignment: DWORD_BYTES,
           use(sizeOut) {
-            const isRead = sessions.query(THIS_SERVER, THIS_SESSION, SESSION_INFO_EX, addressOut, sizeOut) !== FALSE;
+            const isRead =
+              sessions.query(THIS_SERVER, THIS_SESSION, SESSION_INFO_EX, addressOut, sizeOut) !== WIN32_FALSE;
             if (!isRead) {
               return false;
             }

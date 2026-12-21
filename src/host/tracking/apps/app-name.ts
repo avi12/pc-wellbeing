@@ -3,12 +3,10 @@ import path from "node:path";
 import { bindDll, withMemory } from "winui-svelte/win32";
 
 import type { ExecutablePath } from "#src/core/usage/app-id.ts";
+import { DWORD_BYTES, WIDE_CHAR_BYTES, WIN32_FALSE } from "#src/host/system/win32.ts";
 
-const DWORD_BYTES = 4;
-const WIDE_BYTES = 2;
 const KEY = Buffer.from("FileDescription\0", "utf16le");
 const TERMINATOR = "\0";
-const FALSE = 0;
 
 /**
  * The description in a version resource: after the key comes padding to four
@@ -45,8 +43,8 @@ export function createAppNameReader() {
             size,
             alignment: DWORD_BYTES,
             use(out) {
-              const isRead = version.read(executablePath, 0, size, out) !== FALSE;
-              return isRead ? descriptionIn(out.readBytes(0, size - (size % WIDE_BYTES))) : "";
+              const isRead = version.read(executablePath, 0, size, out) !== WIN32_FALSE;
+              return isRead ? descriptionIn(out.readBytes(0, size - (size % WIDE_CHAR_BYTES))) : "";
             }
           });
     return description === "" ? path.win32.basename(executablePath, ".exe") : description;
