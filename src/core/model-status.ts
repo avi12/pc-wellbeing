@@ -1,12 +1,41 @@
 import { localModelSchema } from "#src/core/local-models.ts";
 import { z } from "#src/core/zod.ts";
 
+/** Where the model download stands */
 export const ModelStatus = {
   MISSING: "missing",
   DOWNLOADING: "downloading",
   READY: "ready",
   FAILED: "failed"
 } as const;
+
+export type ModelStatus = (typeof ModelStatus)[keyof typeof ModelStatus];
+
+/** What each status allows: writing with the model, and following a running download */
+export const MODEL_STATUSES = {
+  [ModelStatus.MISSING]: {
+    canWrite: false,
+    isDownloading: false
+  },
+  [ModelStatus.DOWNLOADING]: {
+    canWrite: false,
+    isDownloading: true
+  },
+  [ModelStatus.READY]: {
+    canWrite: true,
+    isDownloading: false
+  },
+  [ModelStatus.FAILED]: {
+    canWrite: false,
+    isDownloading: false
+  }
+} as const satisfies Record<
+  ModelStatus,
+  {
+    canWrite: boolean;
+    isDownloading: boolean;
+  }
+>;
 
 const MAX_PERCENT = 100;
 

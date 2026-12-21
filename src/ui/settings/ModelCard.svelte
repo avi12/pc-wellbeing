@@ -1,7 +1,8 @@
 <script lang="ts">
   import { sizeLabelOf } from "#src/core/local-models.ts";
-  import { isUpdateOffered, localModelOf, ModelStatus } from "#src/core/model-status.ts";
+  import { isUpdateOffered, localModelOf, MODEL_STATUSES } from "#src/core/model-status.ts";
   import type { ModelState } from "#src/core/model-status.ts";
+  import { installLabelOf, modelDescriptionOf } from "#src/ui/text/kinds/model-status-words.ts";
   import { ActionKind } from "#src/ui/view.ts";
   import type { Act } from "#src/ui/view.ts";
   import { Button, ProgressBar, StackPanel, TextBlock } from "winui-svelte/components";
@@ -19,16 +20,13 @@
   const isUpdate = $derived(isUpdateOffered(props.model));
   const hasFailed = $derived(props.model.message !== null);
   const isUpdateFailed = $derived(isUpdate && hasFailed);
+  const status = $derived(MODEL_STATUSES[props.model.status]);
   const installLabel = $derived.by(() => {
     if (isUpdate) {
       return `Update to ${latestName}`;
     }
 
-    if (props.model.status === ModelStatus.FAILED) {
-      return "Try again";
-    }
-
-    return "Download";
+    return installLabelOf(props.model.status);
   });
   const description = $derived.by(() => {
     if (isUpdateFailed) {
@@ -39,22 +37,23 @@
       return `${latestName} is out. Downloads it once, ${size}, to take the place of ${shown.name}, which writes until then`;
     }
 
-    switch (props.model.status) {
-      case ModelStatus.READY:
-        return `${shown.description}. Writes the summary on this PC, so nothing about your usage is sent anywhere`;
-      case ModelStatus.FAILED:
-        return `The download stopped: ${props.model.message}`;
-      default:
-        return `Downloads ${latestName} once, ${size}. It then runs on this PC, so your usage is sent nowhere`;
-    }
+    return modelDescriptionOf({
+      status: props.model.status,
+      facts: {
+        shown,
+        latestName,
+        size,
+        message: props.model.message
+      }
+    });
   });
-  const isReadyAsIs = $derived(props.model.status === ModelStatus.READY && !isUpdate);
+  const isReadyAsIs = $derived(status.canWrite && !isUpdate);
 </script>
 
 <SettingsCard {description} header={shown.name} headerIcon="Download">
   {#if isReadyAsIs}
     <TextBlock class="quiet">Ready</TextBlock>
-  {:else if props.model.status === ModelStatus.DOWNLOADING}
+  {:else if status.isDownloading}
     <StackPanel class="download">
       <ProgressBar class="progress" automationName="Download" value={props.model.percent} />
       <TextBlock class="quiet percent tabular">{props.model.percent}%</TextBlock>

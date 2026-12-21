@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { ModelStatus } from "#src/core/model-status.ts";
+  import { MODEL_STATUSES } from "#src/core/model-status.ts";
   import type { ModelState } from "#src/core/model-status.ts";
   import SummaryWords from "#src/ui/screen-time/week/SummaryWords.svelte";
   import IconText from "#src/ui/shared/IconText.svelte";
@@ -21,7 +21,7 @@
 
   const props: Props = $props();
   const weekly = $derived(props.weekly);
-  const isModelReady = $derived(props.model.status === ModelStatus.READY);
+  const isModelReady = $derived(MODEL_STATUSES[props.model.status].canWrite);
   const hasSummary = $derived(weekly.summary !== null);
   const writeLabel = $derived.by(() => (hasSummary ? "Write it again" : "Write a summary"));
   const pill = $derived.by(() => {
