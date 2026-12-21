@@ -1,6 +1,7 @@
 <script lang="ts">
   import { SummarySource } from "#src/core/insights/summary-source.ts";
-  import { ModelStatus } from "#src/core/model-status.ts";
+  import { sizeLabelOf } from "#src/core/local-models.ts";
+  import { isUpdateOffered, localModelOf, ModelStatus } from "#src/core/model-status.ts";
   import type { ModelState } from "#src/core/model-status.ts";
   import { ActionKind } from "#src/ui/view.ts";
   import type { Act } from "#src/ui/view.ts";
@@ -9,32 +10,61 @@
 
   interface Props {
     model: ModelState;
-    /** Who writes the summary: with Copilot, Gemma 4 only stands in for it */
+    /** Who writes the summary: with Copilot, the model on this PC only stands in for it */
     source: SummarySource;
     act: Act;
   }
 
   const props: Props = $props();
-  const installLabel = $derived(props.model.status === ModelStatus.FAILED ? "Try again" : "Download");
+  const shown = $derived(localModelOf(props.model));
+  const latestName = $derived(props.model.latest.name);
+  const size = $derived(sizeLabelOf(props.model.latest.bytes));
+  const isUpdate = $derived(isUpdateOffered(props.model));
+  const hasFailed = $derived(props.model.message !== null);
+  const isUpdateFailed = $derived(isUpdate && hasFailed);
+  const installLabel = $derived.by(() => {
+    if (isUpdate) {
+      return `Update to ${latestName}`;
+    }
+
+    if (props.model.status === ModelStatus.FAILED) {
+      return "Try again";
+    }
+
+    return "Download";
+  });
   const isStandIn = $derived(props.source === SummarySource.COPILOT);
   const description = $derived.by(() => {
+    if (isUpdateFailed) {
+      return `The update stopped: ${props.model.message}`;
+    }
+
+    if (isUpdate) {
+      return `${latestName} is out. Downloads it once, ${size}, to take the place of ${shown.name}, which writes until then`;
+    }
+
     switch (props.model.status) {
       case ModelStatus.READY:
-        return isStandIn
-          ? "Writes the summary when Copilot can't, on this PC"
-          : "Writes the summary on this PC. Nothing about your usage is sent anywhere";
+        if (isStandIn) {
+          return `${shown.description}. Writes the summary when Copilot can't, on this PC`;
+        }
+
+        return `${shown.description}. Writes the summary on this PC, so nothing about your usage is sent anywhere`;
       case ModelStatus.FAILED:
         return `The download stopped: ${props.model.message}`;
       default:
-        return isStandIn
-          ? "Downloads Gemma 4 once, 3.4 GB, to write the summary on this PC when Copilot can't"
-          : "Downloads Gemma 4 once, 3.4 GB. It then runs on this PC, so your usage is sent nowhere";
+        if (isStandIn) {
+          return `Downloads ${latestName} once, ${size}, to write the summary on this PC when Copilot can't`;
+        }
+
+        return `Downloads ${latestName} once, ${size}. It then runs on this PC, so your usage is sent nowhere`;
     }
   });
+  const isReadyAsIs = $derived(props.model.status === ModelStatus.READY && !isUpdate);
 </script>
 
-<SettingsCard {description} header="Gemma 4" headerIcon="Download">
-  {#if props.model.status === ModelStatus.READY}
+<SettingsCard {description} header={shown.name} headerIcon="Download">
+  {#if isReadyAsIs}
     <TextBlock class="quiet">Ready</TextBlock>
   {:else if props.model.status === ModelStatus.DOWNLOADING}
     <StackPanel class="download">

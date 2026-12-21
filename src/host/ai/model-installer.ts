@@ -4,14 +4,15 @@ import { mkdir, rename, rm } from "node:fs/promises";
 import path from "node:path";
 import { promisify } from "node:util";
 
+import { CURRENT_LOCAL_MODEL, installedModelIn, LOCAL_MODELS } from "#src/core/local-models.ts";
 import { ModelStatus, percentSchema } from "#src/core/model-status.ts";
 import type { ModelState } from "#src/core/model-status.ts";
 
 import { downloadVerified } from "./download.ts";
-import { MODEL, RUNNER } from "./model-assets.ts";
+import { RUNNER } from "./model-assets.ts";
 import type { ModelPaths } from "./model-assets.ts";
 
-const TOTAL_BYTES = RUNNER.bytes + MODEL.bytes;
+const TOTAL_BYTES = RUNNER.bytes + CURRENT_LOCAL_MODEL.bytes;
 const PERCENT = 100;
 
 async function unpackRunner(paths: ModelPaths) {
@@ -27,14 +28,42 @@ async function unpackRunner(paths: ModelPaths) {
   await rm(paths.runnerArchive, { force: true });
 }
 
-/** Brings the model to the PC when the user asks for it, and tells how far it is */
+/** Deletes the catalog's other models, and what is left of their downloads, once the current one is in place */
+async function removeOlderModels(paths: ModelPaths) {
+  for (const model of LOCAL_MODELS) {
+    if (model.id === CURRENT_LOCAL_MODEL.id) {
+      continue;
+    }
+
+    const file = paths.modelFileOf(model);
+    await rm(file, { force: true });
+    await rm(`${file}.partial`, { force: true });
+  }
+}
+
+/**
+ * Brings the current model to the PC when the user asks for it, and tells how
+ * far it is. An older model keeps writing until the current one is verified
+ */
 export function createModelInstaller({ paths, onChange }: { paths: ModelPaths; onChange(): void }) {
   let controller: AbortController | null = null;
   let percent = percentSchema.parse(0);
   let message: string | null = null;
 
+  /** The newest model of the catalog that can run on this PC, or null when none can */
+  function installed() {
+    if (!existsSync(paths.server)) {
+      return null;
+    }
+
+    return installedModelIn({
+      catalog: LOCAL_MODELS,
+      isPresent: model => existsSync(paths.modelFileOf(model))
+    });
+  }
+
   function isReady() {
-    return existsSync(paths.server) && existsSync(paths.model);
+    return installed() !== null;
   }
 
   function showProgress(received: number) {
@@ -59,35 +88,46 @@ export function createModelInstaller({ paths, onChange }: { paths: ModelPaths; o
       await unpackRunner(paths);
     }
 
-    if (!existsSync(paths.model)) {
+    const target = paths.modelFileOf(CURRENT_LOCAL_MODEL);
+    if (!existsSync(target)) {
       await downloadVerified({
-        file: MODEL,
-        target: paths.model,
+        file: CURRENT_LOCAL_MODEL,
+        target,
         onProgress: received => showProgress(RUNNER.bytes + received),
         signal
       });
     }
+
+    await removeOlderModels(paths);
   }
 
   return {
+    installed,
     isReady,
+    /** Where the model stands; a failed update leaves the older one ready, with the failure in `message` */
     state() {
+      const model = installed();
       if (controller !== null) {
         return {
           status: ModelStatus.DOWNLOADING,
           percent,
-          message: null
+          message: null,
+          installed: model,
+          latest: CURRENT_LOCAL_MODEL
         } satisfies ModelState;
       }
 
       const missing = message === null ? ModelStatus.MISSING : ModelStatus.FAILED;
+      const isInstalled = model !== null;
       return {
-        status: isReady() ? ModelStatus.READY : missing,
+        status: isInstalled ? ModelStatus.READY : missing,
         percent,
-        message
+        message,
+        installed: model,
+        latest: CURRENT_LOCAL_MODEL
       } satisfies ModelState;
     },
-    /** Resolves to whether the model is ready; a failure is in `state` */
+    /** Resolves to whether a model is ready; a failure is in `state` */
     async install() {
       if (controller !== null) {
         return false;

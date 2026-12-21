@@ -12,26 +12,27 @@ const EMPHASIS = /\*{1,2}|_{2}/gu;
 
 /**
  * Writes a week's summary with the chosen writer: Copilot first when it is
- * chosen, then Gemma on this PC when Copilot gives nothing
+ * chosen, then the model on this PC when Copilot gives nothing
  */
 export function createSummaryWriter({
   setting,
   source,
-  isGemmaReady,
-  gemma,
+  isLocalModelReady,
+  local,
   copilot
 }: {
   setting: SettingsStore["aiSummaries"];
   source: SettingsStore["summarySource"];
-  isGemmaReady(): boolean;
-  gemma(signals: readonly Signal[]): Promise<Summary>;
+  isLocalModelReady(): boolean;
+  /** Writes with the model on this PC */
+  local(signals: readonly Signal[]): Promise<Summary>;
   copilot: Copilot;
 }) {
   function sources() {
     return sourcesToTry({
       isOn: setting.isOn(),
       chosen: source.get(),
-      isGemmaReady: isGemmaReady()
+      isLocalModelReady: isLocalModelReady()
     });
   }
 
@@ -56,11 +57,11 @@ export function createSummaryWriter({
 
             break;
           }
-          case SummarySource.GEMMA:
-            return gemma(signals);
+          case SummarySource.LOCAL:
+            return local(signals);
         }
       }
-      throw new Error("Copilot gave no summary and Gemma 4 is not on this PC");
+      throw new Error("Copilot gave no summary and no model is on this PC");
     }
   };
 }

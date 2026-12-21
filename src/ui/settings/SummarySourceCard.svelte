@@ -6,22 +6,23 @@
   import { SettingsCard } from "winui-svelte/settings";
 
   const SOURCES = Object.values(SummarySource);
-  const LABELS = {
-    [SummarySource.GEMMA]: "Gemma 4, on this PC",
-    [SummarySource.COPILOT]: "Microsoft Copilot"
-  } as const satisfies Record<SummarySource, string>;
-  const DESCRIPTIONS = {
-    [SummarySource.GEMMA]: "Gemma 4 writes the summary on this PC, so your usage is sent nowhere",
-    [SummarySource.COPILOT]:
-      "Copilot writes it as the Microsoft account Windows is signed in to: the week's figures go to Microsoft, and each summary leaves a chat in your Copilot history. When Copilot can't answer, Gemma 4 writes it, if it is on this PC"
-  } as const satisfies Record<SummarySource, string>;
 
   interface Props {
     source: SummarySource;
+    /** The product name of the model on this PC, such as "Gemma 4" */
+    localName: string;
     act: Act;
   }
 
   const props: Props = $props();
+  const labels = $derived({
+    [SummarySource.LOCAL]: `${props.localName}, on this PC`,
+    [SummarySource.COPILOT]: "Microsoft Copilot"
+  } satisfies Record<SummarySource, string>);
+  const descriptions = $derived({
+    [SummarySource.LOCAL]: `${props.localName} writes the summary on this PC, so your usage is sent nowhere`,
+    [SummarySource.COPILOT]: `Copilot writes it as the Microsoft account Windows is signed in to: the week's figures go to Microsoft, and each summary leaves a chat in your Copilot history. When Copilot can't answer, ${props.localName} writes it, if it is on this PC`
+  } satisfies Record<SummarySource, string>);
 
   function pick(index: number) {
     const source = SOURCES[index];
@@ -35,7 +36,7 @@
   }
 </script>
 
-<SettingsCard description={DESCRIPTIONS[props.source]} header="Written by" headerIcon="Edit">
+<SettingsCard description={descriptions[props.source]} header="Written by" headerIcon="Edit">
   <ComboBox
     class="source"
     automationId="summary-source"
@@ -43,7 +44,7 @@
     bind:selectedIndex={() => SOURCES.indexOf(props.source), pick}
   >
     {#each SOURCES as source (source)}
-      <ComboBoxItem content={LABELS[source]} />
+      <ComboBoxItem content={labels[source]} />
     {/each}
   </ComboBox>
 </SettingsCard>

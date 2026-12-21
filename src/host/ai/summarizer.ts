@@ -9,6 +9,7 @@ import { MINUTE_MS } from "#src/core/duration.ts";
 import { buildPrompt } from "#src/core/insights/prompt.ts";
 import type { Signal } from "#src/core/insights/signal.ts";
 import { parseSummary } from "#src/core/insights/summary.ts";
+import type { LocalModel } from "#src/core/local-models.ts";
 import { z } from "#src/core/zod.ts";
 
 import type { ModelPaths } from "./model-assets.ts";
@@ -95,15 +96,20 @@ async function ask({ url, key, prompt, signal }: { url: string; key: string; pro
  * started for one summary and stopped after it, so between reports it takes
  * no memory; it listens on this PC only
  */
-export function createSummarizer(paths: ModelPaths) {
+export function createSummarizer({ paths, installed }: { paths: ModelPaths; installed(): LocalModel | null }) {
   return async function summarize(signals: readonly Signal[]) {
+    const model = installed();
+    if (model === null) {
+      throw new Error("no model is on this PC");
+    }
+
     const port = await freePort();
     const url = `http://${LOCALHOST}:${port}`;
     const key = randomBytes(KEY_BYTES).toString("hex");
     const signal = AbortSignal.timeout(TIME_LIMIT_MS);
     const server = spawn(
       paths.server,
-      ["-m", paths.model, "--host", LOCALHOST, "--port", String(port), "-c", CONTEXT_TOKENS, "--no-webui"],
+      ["-m", paths.modelFileOf(model), "--host", LOCALHOST, "--port", String(port), "-c", CONTEXT_TOKENS, "--no-webui"],
       {
         stdio: "ignore",
         windowsHide: true,

@@ -1,7 +1,7 @@
 import type { DatabaseSync } from "node:sqlite";
 
 import { timestampSchema } from "#src/core/duration.ts";
-import { SummarySource, summarySourceSchema } from "#src/core/insights/summary-source.ts";
+import { storedSummarySourceSchema, SummarySource } from "#src/core/insights/summary-source.ts";
 import { z } from "#src/core/zod.ts";
 
 const SettingName = {
@@ -73,8 +73,8 @@ export function createSettingsStore(database: DatabaseSync) {
     }),
     summarySource: createValue({
       name: SettingName.SUMMARY_SOURCE,
-      schema: summarySourceSchema,
-      atFirst: SummarySource.GEMMA
+      schema: storedSummarySourceSchema,
+      atFirst: SummarySource.LOCAL
     }),
     copilotPause: createValue({
       name: SettingName.COPILOT_PAUSE,

@@ -112,8 +112,11 @@ export function startHost({
     writer: createSummaryWriter({
       setting: settings.aiSummaries,
       source: settings.summarySource,
-      isGemmaReady: installer.isReady,
-      gemma: createSummarizer(modelPaths),
+      isLocalModelReady: installer.isReady,
+      local: createSummarizer({
+        paths: modelPaths,
+        installed: installer.installed
+      }),
       copilot: createCopilot({
         pause: settings.copilotPause,
         now

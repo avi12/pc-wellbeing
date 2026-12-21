@@ -3,39 +3,39 @@ import { test } from "node:test";
 
 import { sourcesToTry, SummarySource } from "#src/core/insights/summary-source.ts";
 
-test("Copilot goes first when chosen, with Gemma behind it when it is on this PC", () => {
+test("Copilot goes first when chosen, with the local model behind it when it is on this PC", () => {
   assert.deepEqual(
     sourcesToTry({
       isOn: true,
       chosen: SummarySource.COPILOT,
-      isGemmaReady: true
+      isLocalModelReady: true
     }),
-    [SummarySource.COPILOT, SummarySource.GEMMA]
+    [SummarySource.COPILOT, SummarySource.LOCAL]
   );
   assert.deepEqual(
     sourcesToTry({
       isOn: true,
       chosen: SummarySource.COPILOT,
-      isGemmaReady: false
+      isLocalModelReady: false
     }),
     [SummarySource.COPILOT]
   );
 });
 
-test("Gemma alone writes when chosen, and nothing does without it", () => {
+test("the local model alone writes when chosen, and nothing does without it", () => {
   assert.deepEqual(
     sourcesToTry({
       isOn: true,
-      chosen: SummarySource.GEMMA,
-      isGemmaReady: true
+      chosen: SummarySource.LOCAL,
+      isLocalModelReady: true
     }),
-    [SummarySource.GEMMA]
+    [SummarySource.LOCAL]
   );
   assert.deepEqual(
     sourcesToTry({
       isOn: true,
-      chosen: SummarySource.GEMMA,
-      isGemmaReady: false
+      chosen: SummarySource.LOCAL,
+      isLocalModelReady: false
     }),
     []
   );
@@ -47,7 +47,7 @@ test("nothing writes while AI summaries are off, whatever is chosen", () => {
       sourcesToTry({
         isOn: false,
         chosen,
-        isGemmaReady: true
+        isLocalModelReady: true
       }),
       []
     );

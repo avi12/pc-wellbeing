@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { localModelOf } from "#src/core/model-status.ts";
   import { PRODUCT_NAME } from "#src/core/product.ts";
   import ModelCard from "#src/ui/settings/ModelCard.svelte";
   import SummarySourceCard from "#src/ui/settings/SummarySourceCard.svelte";
@@ -14,6 +15,7 @@
   }
 
   const props: Props = $props();
+  const localName = $derived(localModelOf(props.view.model).name);
 
   async function quit() {
     await props.act({ kind: ActionKind.QUIT });
@@ -67,7 +69,7 @@
       />
     </SettingsCard>
     {#if props.view.isAiSummaryOn}
-      <SummarySourceCard act={props.act} source={props.view.summarySource} />
+      <SummarySourceCard act={props.act} {localName} source={props.view.summarySource} />
       <ModelCard act={props.act} model={props.view.model} source={props.view.summarySource} />
     {/if}
   </StackPanel>

@@ -6,12 +6,20 @@ import type { SummarySource as Source } from "#src/core/insights/summary-source.
 import { summarySchema } from "#src/core/insights/summary.ts";
 import { createSummaryWriter } from "#src/host/ai/summary-writer.ts";
 
-const GEMMA_SUMMARY = summarySchema.parse({
-  headline: "From Gemma",
+const LOCAL_SUMMARY = summarySchema.parse({
+  headline: "From the local model",
   text: "Written on this PC."
 });
 
-function writerWith({ chosen, reply, isGemmaReady }: { chosen: Source; reply: string | null; isGemmaReady: boolean }) {
+function writerWith({
+  chosen,
+  reply,
+  isLocalModelReady
+}: {
+  chosen: Source;
+  reply: string | null;
+  isLocalModelReady: boolean;
+}) {
   const asked: string[] = [];
   const writer = createSummaryWriter({
     setting: {
@@ -22,10 +30,10 @@ function writerWith({ chosen, reply, isGemmaReady }: { chosen: Source; reply: st
       get: () => chosen,
       set() {}
     },
-    isGemmaReady: () => isGemmaReady,
-    async gemma() {
-      asked.push(SummarySource.GEMMA);
-      return GEMMA_SUMMARY;
+    isLocalModelReady: () => isLocalModelReady,
+    async local() {
+      asked.push(SummarySource.LOCAL);
+      return LOCAL_SUMMARY;
     },
     copilot: {
       async ask() {
@@ -44,7 +52,7 @@ test("Copilot's answer is the summary when it gives one", async () => {
   const { writer, asked } = writerWith({
     chosen: SummarySource.COPILOT,
     reply: "**A steady week**####Little changed.",
-    isGemmaReady: true
+    isLocalModelReady: true
   });
   assert.deepEqual(await writer.write([]), {
     headline: "A steady week",
@@ -53,29 +61,29 @@ test("Copilot's answer is the summary when it gives one", async () => {
   assert.deepEqual(asked, [SummarySource.COPILOT]);
 });
 
-test("Gemma writes when Copilot gives nothing", async () => {
+test("the local model writes when Copilot gives nothing", async () => {
   const { writer, asked } = writerWith({
     chosen: SummarySource.COPILOT,
     reply: null,
-    isGemmaReady: true
+    isLocalModelReady: true
   });
-  assert.equal(await writer.write([]), GEMMA_SUMMARY);
-  assert.deepEqual(asked, [SummarySource.COPILOT, SummarySource.GEMMA]);
+  assert.equal(await writer.write([]), LOCAL_SUMMARY);
+  assert.deepEqual(asked, [SummarySource.COPILOT, SummarySource.LOCAL]);
 });
 
-test("without Gemma, a Copilot that gives nothing fails the write, and Gemma alone can't write", async () => {
+test("without a local model, a Copilot that gives nothing fails the write, and the local choice can't write", async () => {
   const { writer } = writerWith({
     chosen: SummarySource.COPILOT,
     reply: "no separator here",
-    isGemmaReady: false
+    isLocalModelReady: false
   });
   assert.ok(writer.canWrite());
   await assert.rejects(writer.write([]));
 
-  const { writer: gemmaOnly } = writerWith({
-    chosen: SummarySource.GEMMA,
+  const { writer: localOnly } = writerWith({
+    chosen: SummarySource.LOCAL,
     reply: null,
-    isGemmaReady: false
+    isLocalModelReady: false
   });
-  assert.ok(!gemmaOnly.canWrite());
+  assert.ok(!localOnly.canWrite());
 });
