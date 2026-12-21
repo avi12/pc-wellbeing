@@ -15,7 +15,8 @@ export type Span = (typeof Span)[keyof typeof Span];
 
 export const spanSchema = z.enum(Span);
 
-const MONTHS_PER_YEAR = 12;
+/** Months in a year, as every calendar here counts them */
+export const MONTHS_PER_YEAR = 12;
 
 /** The Temporal unit one step of each span moves by */
 const STEP_UNITS = {

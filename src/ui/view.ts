@@ -1,4 +1,4 @@
-import type { MonthView } from "#src/app/usage/month-view.ts";
+import type { MonthView, YearPicker } from "#src/app/usage/month-view.ts";
 import type { ScreenTimeView } from "#src/app/wellbeing/screen-time-view.ts";
 import { categorySchema } from "#src/core/categories/category.ts";
 import type { LocaleName } from "#src/core/display-locale.ts";
@@ -141,6 +141,8 @@ export interface ViewState {
   readonly screenTime: ScreenTimeView;
   /** The calendar's month: its days with their screen time, and the busiest */
   readonly month: MonthView;
+  /** The calendar's month and year pickers */
+  readonly yearPicker: YearPicker;
   readonly isWeeklyReportOn: boolean;
   readonly apps: readonly AppView[];
   readonly focus: FocusView;

@@ -1,9 +1,9 @@
+import { MONTHS_PER_YEAR } from "#src/core/usage/span/period.ts";
 import type { UsageRow } from "#src/core/usage/week-usage.ts";
 import { plainDateOf } from "#src/core/usage/week.ts";
 
 /** Years the year picker shows at once, in a block that starts on a multiple of it */
 export const YEARS_PER_BLOCK = 12;
-const MONTHS_PER_YEAR = 12;
 
 /** The first year of the block that holds `year` */
 export function yearBlockStartOf(year: number) {

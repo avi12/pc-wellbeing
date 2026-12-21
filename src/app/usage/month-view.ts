@@ -1,4 +1,6 @@
 import { busiestDay, monthEndOf, monthGrid } from "#src/core/usage/calendar/month.ts";
+import { monthTotalsOf, yearBlockStartOf, YEARS_PER_BLOCK, yearTotalsOf } from "#src/core/usage/calendar/totals.ts";
+import { dayKeyOf } from "#src/core/usage/week.ts";
 import type { DayKey, WeekRules } from "#src/core/usage/week.ts";
 
 import type { UsageHistory } from "./usage-history.ts";
@@ -42,3 +44,56 @@ export function monthViewOf({
 }
 
 export type MonthView = ReturnType<typeof monthViewOf>;
+
+/** The calendar's month and year pickers: each month of the shown month's year, and each year of its block */
+export function yearPickerOf({
+  history,
+  year,
+  firstDay,
+  today
+}: {
+  history: UsageHistory;
+  year: number;
+  firstDay: DayKey;
+  today: DayKey;
+}) {
+  const blockStart = yearBlockStartOf(year);
+  const blockFirst = dayKeyOf(
+    Temporal.PlainDate.from({
+      year: blockStart,
+      month: 1,
+      day: 1
+    })
+  );
+  const blockLast = dayKeyOf(
+    Temporal.PlainDate.from({
+      year: blockStart + YEARS_PER_BLOCK,
+      month: 1,
+      day: 1
+    }).subtract({ days: 1 })
+  );
+  // Only measured days are read: the others hold nothing
+  const from = firstDay > blockFirst ? firstDay : blockFirst;
+  const to = today < blockLast ? today : blockLast;
+  const isAnyMeasured = from <= to;
+  const rows = isAnyMeasured
+    ? history.between({
+        from,
+        to
+      })
+    : [];
+  return {
+    year,
+    blockStart,
+    months: monthTotalsOf({
+      rows,
+      year
+    }),
+    years: yearTotalsOf({
+      rows,
+      blockStart
+    })
+  };
+}
+
+export type YearPicker = ReturnType<typeof yearPickerOf>;

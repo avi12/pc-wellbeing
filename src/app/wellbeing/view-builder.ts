@@ -1,7 +1,7 @@
-import { monthViewOf } from "#src/app/usage/month-view.ts";
+import { monthViewOf, yearPickerOf } from "#src/app/usage/month-view.ts";
 import type { AppId } from "#src/core/usage/app-id.ts";
 import { monthStartOf } from "#src/core/usage/calendar/month.ts";
-import { addDays, dayKeyOf } from "#src/core/usage/week.ts";
+import { addDays, dayKeyOf, plainDateOf } from "#src/core/usage/week.ts";
 import type { ViewState } from "#src/ui/view.ts";
 
 import type { Selection, WellbeingParts } from "./parts.ts";
@@ -74,16 +74,24 @@ export function createViewBuilder({
   function readView() {
     const today = dayKeyOf(now());
     const { focus: focusRequest, screenTime: screenTimeRequest } = requests();
+    const firstDay = history.firstDay() ?? today;
+    const shownMonth = selection.shownMonth ?? monthStartOf(selection.anchor ?? today);
     return {
       focusRequest,
       screenTimeRequest,
       today,
-      firstDay: history.firstDay() ?? today,
+      firstDay,
       screenTime: screenTime(selection),
       month: monthViewOf({
         history,
         rules: weekRules,
-        monthStart: selection.shownMonth ?? monthStartOf(selection.anchor ?? today),
+        monthStart: shownMonth,
+        today
+      }),
+      yearPicker: yearPickerOf({
+        history,
+        year: plainDateOf(shownMonth).year,
+        firstDay,
         today
       }),
       isWeeklyReportOn: insightsSetting.isOn(),
@@ -97,6 +105,6 @@ export function createViewBuilder({
     } satisfies ViewState;
   }
 
-  // The period, the one before, the month and the app list read many of the same days: one build loads them once
+  // The period, the one before, the calendar and the app list read many of the same days: one build loads them once
   return () => history.sharing(readView);
 }
