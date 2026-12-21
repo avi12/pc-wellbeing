@@ -2,6 +2,7 @@ import { MINUTE_MS } from "#src/core/duration.ts";
 
 import type { AppRules } from "./app-rules.ts";
 
+/** What there is to tell the user about the app in front */
 export const NoticeKind = {
   LIMIT_NEAR: "limitNear",
   LIMIT_REACHED: "limitReached",
@@ -9,17 +10,20 @@ export const NoticeKind = {
   REMINDER: "reminder"
 } as const;
 
-/** Something to tell the user about the app in front */
-export type Notice =
-  | {
-      readonly kind: typeof NoticeKind.LIMIT_NEAR;
-      readonly remaining: number;
-    }
-  | { readonly kind: typeof NoticeKind.LIMIT_REACHED | typeof NoticeKind.FOCUS }
-  | {
-      readonly kind: typeof NoticeKind.REMINDER;
-      readonly milliseconds: number;
-    };
+export type NoticeKind = (typeof NoticeKind)[keyof typeof NoticeKind];
+
+/** What each kind of notice carries beside its kind */
+interface NoticeFields {
+  [NoticeKind.LIMIT_NEAR]: { readonly remaining: number };
+  [NoticeKind.LIMIT_REACHED]: object;
+  [NoticeKind.FOCUS]: object;
+  [NoticeKind.REMINDER]: { readonly milliseconds: number };
+}
+
+/** Something to tell the user about the app in front; `Notice<Kind>` is one kind of it */
+export type Notice<Kind extends NoticeKind = NoticeKind> = {
+  [Each in Kind]: { readonly kind: Each } & NoticeFields[Each];
+}[Kind];
 
 /** When Android warns before an app timer runs out */
 const WARNINGS_MS: readonly number[] = [5 * MINUTE_MS, MINUTE_MS];
