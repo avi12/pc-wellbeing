@@ -4,6 +4,7 @@ import type { SettingsStore } from "#src/host/storage/settings-store.ts";
 
 import { isPaused, pauseEnd } from "./allowance.ts";
 import { ChatError } from "./frame.ts";
+import type { ChatFailure } from "./frame.ts";
 import { chat, HUB } from "./hub.ts";
 import { createTokenSource } from "./token.ts";
 
@@ -18,6 +19,32 @@ const CHAT_TIME_LIMIT_MS = 2 * MINUTE_MS;
 /** Asks Copilot one prompt at a time: the reply's text, or null when there is none */
 export function createCopilot({ pause, now }: { pause: SettingsStore["copilotPause"]; now(): Temporal.ZonedDateTime }) {
   const tokens = createTokenSource(() => now().epochMilliseconds);
+
+  function leaveAsIs() {
+    // Nothing to change: the next call tries again
+  }
+
+  /** What each failure leaves behind for the next call */
+  const recoveries: { [Error in ChatError]: (failure: ChatFailure<Error>) => void } = {
+    [ChatError.ALLOWANCE_SPENT]({ resetAt }) {
+      pause.set(
+        timestampSchema.parse(
+          pauseEnd({
+            now: now().epochMilliseconds,
+            resetAt
+          })
+        )
+      );
+    },
+    // The hub turns away a stale token before the socket opens
+    [ChatError.UNREACHED]: () => tokens.forget(),
+    [ChatError.UNANSWERED]: leaveAsIs,
+    [ChatError.FAILED]: leaveAsIs
+  };
+
+  function recover<Error extends ChatError>(failure: ChatFailure<Error>) {
+    recoveries[failure.error](failure);
+  }
 
   return {
     async ask(prompt: string) {
@@ -47,22 +74,7 @@ export function createCopilot({ pause, now }: { pause: SettingsStore["copilotPau
         return result.text;
       }
 
-      switch (result.error) {
-        case ChatError.ALLOWANCE_SPENT:
-          pause.set(
-            timestampSchema.parse(
-              pauseEnd({
-                now: now().epochMilliseconds,
-                resetAt: result.resetAt
-              })
-            )
-          );
-          break;
-        case ChatError.UNREACHED:
-          // The hub turns away a stale token before the socket opens
-          tokens.forget();
-          break;
-      }
+      recover(result);
       return null;
     }
   };

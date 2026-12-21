@@ -116,16 +116,23 @@ export const ChatError = {
   FAILED: "failed"
 } as const;
 
-type ChatError = (typeof ChatError)[keyof typeof ChatError];
+export type ChatError = (typeof ChatError)[keyof typeof ChatError];
+
+/** What each chat error carries beside its kind */
+interface ChatErrorFields {
+  [ChatError.UNREACHED]: object;
+  [ChatError.ALLOWANCE_SPENT]: { readonly resetAt: string | undefined };
+  [ChatError.UNANSWERED]: object;
+  [ChatError.FAILED]: object;
+}
+
+/** Why a chat gave no reply; `ChatFailure<Error>` is one kind of it */
+export type ChatFailure<Error extends ChatError = ChatError> = {
+  [Each in Error]: { readonly error: Each } & ChatErrorFields[Each];
+}[Error];
 
 /** How a chat ended: the reply's text, or why there is none */
-export type ChatResult =
-  | { readonly text: string }
-  | {
-      readonly error: typeof ChatError.ALLOWANCE_SPENT;
-      readonly resetAt: string | undefined;
-    }
-  | { readonly error: Exclude<ChatError, typeof ChatError.ALLOWANCE_SPENT> };
+export type ChatResult = { readonly text: string } | ChatFailure;
 
 /** The reply in a finished `chat` call (SignalR's type 2 message), or why there isn't one */
 export function replyOf(frame: Frame) {
