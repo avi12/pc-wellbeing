@@ -147,3 +147,54 @@ test("a publish loads each range of days once", context => {
   });
   assert.equal(counted.loads, 1);
 });
+
+test("unlocks and notifications count on the local day they happened", context => {
+  const store = createEventStore(openTestDatabase(context));
+  const lateEvening = 23 * 60 + 30;
+  store.append({
+    events: [
+      eventAt({
+        minutes: 10,
+        type: EventType.UNLOCKED
+      }),
+      eventAt({
+        minutes: 20,
+        type: EventType.NOTIFICATION
+      }),
+      // Half past eleven at night in UTC, already the next day two hours ahead
+      eventAt({
+        minutes: lateEvening,
+        type: EventType.UNLOCKED,
+        offsetMinutes: 120
+      })
+    ],
+    measuredUntil: timestampSchema.parse(MIDNIGHT + lateEvening * MINUTE_MS)
+  });
+  const history = createUsageHistory({
+    events: store,
+    now: () => momentAt(TODAY_MS)
+  });
+  const counts = history.countsBetween({
+    from: dayOf(0),
+    to: dayOf(USED_DAYS - 1)
+  });
+  assert.deepEqual(counts, [
+    {
+      day: dayOf(0),
+      unlocks: 1,
+      notifications: 1
+    },
+    {
+      day: dayOf(1),
+      unlocks: 1,
+      notifications: 0
+    }
+  ]);
+  assert.deepEqual(
+    history.countsBetween({
+      from: dayOf(1),
+      to: dayOf(1)
+    }),
+    counts.slice(1)
+  );
+});

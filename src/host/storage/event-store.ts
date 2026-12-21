@@ -1,9 +1,10 @@
 import type { DatabaseSync, SQLOutputValue } from "node:sqlite";
 
-import { DAY_MS } from "#src/core/duration.ts";
+import { DAY_MS, MINUTE_MS, SECOND_MS } from "#src/core/duration.ts";
 import type { Timestamp } from "#src/core/duration.ts";
 import { EventType, offsetMinutesAt, usageEventSchema } from "#src/core/usage/events.ts";
 import type { UsageEvent } from "#src/core/usage/events.ts";
+import { dayCountsSchema } from "#src/core/usage/span/period-summary.ts";
 import { z } from "#src/core/zod.ts";
 
 /** Days events are kept: reports of the past year can still be drawn; older events go */
@@ -11,6 +12,8 @@ export const KEPT_DAYS = 400;
 const KEPT_MS = KEPT_DAYS * DAY_MS;
 
 const eventsSchema = z.array(usageEventSchema);
+const dayCountsListSchema = z.array(dayCountsSchema);
+const SECONDS_PER_MINUTE = MINUTE_MS / SECOND_MS;
 const EVENT_TYPES = new Set<unknown>(Object.values(EventType));
 
 /** An event as read back with its row id, the order it was written in */
@@ -65,6 +68,13 @@ export function createEventStore(database: DatabaseSync) {
   const selectBetween = database.prepare(
     `SELECT id, ${columns} FROM events WHERE timestamp >= :from AND timestamp < :to ORDER BY timestamp, id`
   );
+  // A day as `dayKeyOfEvent` has it: the date where the event happened, by its own offset
+  const selectDayCounts = database.prepare(
+    `SELECT date(timestamp / ${SECOND_MS} + offset_minutes * ${SECONDS_PER_MINUTE}, 'unixepoch') AS day,
+      SUM(type = ${EventType.UNLOCKED}) AS unlocks, SUM(type = ${EventType.NOTIFICATION}) AS notifications
+      FROM events WHERE timestamp >= :from AND timestamp < :to AND type IN (${EventType.UNLOCKED}, ${EventType.NOTIFICATION})
+      GROUP BY day ORDER BY day`
+  );
   const selectFirst = database.prepare(`SELECT ${columns} FROM events ORDER BY id LIMIT 1`);
   const selectLastFront = database.prepare(
     `SELECT ${columns} FROM events WHERE type IN (${EventType.RESUMED}, ${EventType.PAUSED}) ORDER BY id DESC LIMIT 1`
@@ -95,6 +105,15 @@ export function createEventStore(database: DatabaseSync) {
     between({ from, to }: { from: Timestamp; to: Timestamp }) {
       return eventsOfRows(
         selectBetween.all({
+          from,
+          to
+        })
+      );
+    },
+    /** Unlocks and notifications per local day, of the events between two moments; only days with any are listed */
+    countsBetween({ from, to }: { from: Timestamp; to: Timestamp }) {
+      return dayCountsListSchema.parse(
+        selectDayCounts.all({
           from,
           to
         })
