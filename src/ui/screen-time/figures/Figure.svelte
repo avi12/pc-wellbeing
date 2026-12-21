@@ -1,4 +1,5 @@
 <script lang="ts">
+  import type { Snippet } from "svelte";
   import { automationIdOf } from "#src/ui/shared/automation-id.ts";
   import { CHANGE_SUFFIX } from "#src/ui/screen-time/automation-ids.ts";
   import { Direction } from "#src/core/insights/signals/change.ts";
@@ -17,7 +18,7 @@
 
   interface Props {
     /** The figure as it reads, such as "2h 10m" */
-    value: string;
+    children: Snippet;
     label: string;
     glyph: FluentGlyphName;
     automationId: string;
@@ -46,7 +47,7 @@
 </script>
 
 <StackPanel class="figure-box">
-  <TextBlock class="figure tabular" automationId={props.automationId}>{props.value}</TextBlock>
+  <TextBlock class="figure tabular" automationId={props.automationId}>{@render props.children()}</TextBlock>
   <IconText glyph={props.glyph} isQuiet text={props.label} />
   {#if changed}
     <StackPanel class="change" automationId={automationIdOf({ prefix: props.automationId, key: CHANGE_SUFFIX })}>

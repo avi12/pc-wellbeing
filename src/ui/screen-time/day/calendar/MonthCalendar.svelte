@@ -73,7 +73,7 @@
   const busiest = $derived(month.days.find(({ day }) => day === month.busiest));
   /** Tells views apart, so each new one slides in */
   const viewKey = $derived(`${mode} ${details.key(shown)}`);
-  const steps = $derived(details.steps(shown));
+  const { title, ...steps } = $derived(details.steps(shown));
   const dayCells = $derived(
     dayCellsOf({
       month,
@@ -171,7 +171,7 @@
   {#snippet flyout()}
     <Flyout onopened={dropFrameShadow} placement="BottomEdgeAlignedRight" bind:open={isOpen}>
       <StackPanel class="calendar" {@attach control<DependencyObject>(holdCalendarPanel)}>
-        <CalendarHeader {...steps} onstep={step} onzoom={zoomOut} />
+        <CalendarHeader {...steps} onstep={step} onzoom={zoomOut}>{title}</CalendarHeader>
         <Grid class="body">
           {#key viewKey}
             {#if slide === Slide.FROM_RIGHT}

@@ -1,10 +1,12 @@
 <script lang="ts">
+  import type { Snippet } from "svelte";
   import { Glyph } from "#src/ui/shared/glyphs.ts";
   import { CalendarId } from "#src/ui/screen-time/day/calendar/calendar-mode.ts";
   import { Button, FontIcon, Grid, StackPanel, TextBlock } from "winui-svelte/components";
 
   interface Props {
-    title: string;
+    /** The title, which zooms out when it can */
+    children: Snippet;
     /** What the title zooms out to, or null when it cannot zoom out further */
     zoomLabel: string | null;
     previousLabel: string;
@@ -31,12 +33,12 @@
   {#if canZoom}
     <Button class="title-button" automationId={CalendarId.TITLE} onclick={props.onzoom} toolTip={props.zoomLabel ?? ""}>
       <StackPanel class="title-words">
-        <TextBlock class="title">{props.title}</TextBlock>
+        <TextBlock class="title">{@render props.children()}</TextBlock>
         <FontIcon class="zoom-icon" glyph={Glyph.ZOOM_OUT} />
       </StackPanel>
     </Button>
   {:else}
-    <TextBlock class="title title-text" automationId={CalendarId.TITLE}>{props.title}</TextBlock>
+    <TextBlock class="title title-text" automationId={CalendarId.TITLE}>{@render props.children()}</TextBlock>
   {/if}
   <Button
     style:grid-column={3} automationId={CalendarId.NEXT} automationName={props.nextLabel} isEnabled={props.canGoOn} onclick={() => {

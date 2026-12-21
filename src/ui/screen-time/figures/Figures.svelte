@@ -26,8 +26,7 @@
     isTime
     label="screen time"
     period={screenTime.period}
-    value={shortDuration(screenTime.figures.milliseconds)}
-  />
+  >{shortDuration(screenTime.figures.milliseconds)}</Figure>
   {#if hasAverage}
     <Figure
       automationId={FigureId.AVERAGE}
@@ -37,8 +36,7 @@
       isTime
       label="a day on average"
       period={screenTime.period}
-      value={shortDuration(screenTime.figures.average)}
-    />
+    >{shortDuration(screenTime.figures.average)}</Figure>
   {/if}
   <Figure
     automationId={FigureId.UNLOCKS}
@@ -48,8 +46,7 @@
     isTime={false}
     label="unlocks"
     period={screenTime.period}
-    value={String(screenTime.figures.unlocks)}
-  />
+  >{screenTime.figures.unlocks}</Figure>
   <Figure
     automationId={FigureId.NOTIFICATIONS}
     change={changes?.notifications ?? null}
@@ -58,8 +55,7 @@
     isTime={false}
     label="notifications"
     period={screenTime.period}
-    value={String(screenTime.figures.notifications)}
-  />
+  >{screenTime.figures.notifications}</Figure>
 </StackPanel>
 
 <style>
