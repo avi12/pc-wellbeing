@@ -1,0 +1,77 @@
+import type { Category } from "#src/core/categories/category.ts";
+import { durationInWords } from "#src/core/duration.ts";
+import type { Weekday } from "#src/core/usage/week.ts";
+import { WEEKDAY_NAMES } from "#src/core/usage/weekday-names.ts";
+
+import { Direction } from "./change.ts";
+import { SignalKind } from "./signal.ts";
+import type { Driver, Signal } from "./signal.ts";
+
+const PERCENT = 100;
+
+/** A share as the model reads it; past double, how much past says nothing more */
+function percent(share: number) {
+  const rounded = Math.round(Math.abs(share) * PERCENT);
+  return rounded > PERCENT ? ">100%" : `${rounded}%`;
+}
+
+function higherOrLower(direction: Direction) {
+  return direction === Direction.UP ? "higher" : "lower";
+}
+
+function weekdayName(weekday: Weekday) {
+  return WEEKDAY_NAMES[weekday] ?? "";
+}
+
+function driverClause(driver: Driver | null) {
+  if (driver === null) {
+    return "";
+  }
+
+  const { category, dailyDelta, share } = driver;
+  const sign = dailyDelta < 0 ? "-" : "+";
+  const change = share === null ? "none before" : `${sign}${percent(share)}`;
+  return `; main reason: ${category} apps (${sign}${durationInWords(Math.abs(dailyDelta))} a day, ${change})`;
+}
+
+function rankClause({ rank, measure }: { rank: number | null; measure: string }) {
+  return rank === null ? `not in this week's top 3 by ${measure}` : `number ${rank} this week by ${measure}`;
+}
+
+function categoryChangeClause({ share, direction }: { share: number; direction: Direction }) {
+  return Number.isFinite(share) ? `${percent(share)} ${higherOrLower(direction)}` : "none last week";
+}
+
+function topCategory({ category, share, average }: { category: Category; share: number; average: number }) {
+  return `${category} (${percent(share)} of all time, ${durationInWords(average)} a day)`;
+}
+
+/** One signal as a line of the prompt; the model sees these sentences and never the raw usage */
+export function sentenceOf(signal: Signal) {
+  switch (signal.kind) {
+    case SignalKind.SCREEN_TIME_CHANGE:
+      return `Screen time was ${durationInWords(signal.dailyDelta)} a day ${higherOrLower(signal.direction)} than last week (${percent(signal.share)}), averaging ${durationInWords(signal.average)} a day${driverClause(signal.driver)}`;
+    case SignalKind.SCREEN_TIME_STEADY:
+      return `Screen time averaged ${durationInWords(signal.average)} a day, about the same as last week`;
+    case SignalKind.START_VERSUS_END:
+      return `The last three days of the week had ${durationInWords(signal.dailyDelta)} a day ${higherOrLower(signal.direction)} screen time than the first three (${percent(signal.share)})${driverClause(signal.driver)}`;
+    case SignalKind.CATEGORY_TIME_CHANGE:
+      return `Time in ${signal.category} apps (${rankClause({
+        rank: signal.rank,
+        measure: "time"
+      })}) was ${durationInWords(signal.dailyDelta)} a day ${higherOrLower(signal.direction)} than last week (${categoryChangeClause(signal)}), averaging ${durationInWords(signal.average)} a day`;
+    case SignalKind.CATEGORY_OPENS_CHANGE:
+      return `Apps in ${signal.category} (${rankClause({
+        rank: signal.rank,
+        measure: "opens"
+      })}) were opened ${signal.delta} times ${signal.direction === Direction.UP ? "more" : "less"} than last week (${categoryChangeClause(signal)}), ${signal.opens} times in all`;
+    case SignalKind.WEEKEND_VERSUS_WEEKDAYS:
+      return `Weekend days had ${durationInWords(signal.dailyDelta)} ${higherOrLower(signal.direction)} screen time than weekdays (${percent(signal.share)})${driverClause(signal.driver)}`;
+    case SignalKind.DAILY_OUTLIER:
+      return `Screen time ${signal.direction === Direction.UP ? "spiked" : "dipped"} to ${durationInWords(signal.milliseconds)} on ${weekdayName(signal.weekday)}, ${percent(signal.share)} ${signal.direction === Direction.UP ? "above" : "below"} the week's average${driverClause(signal.driver)}`;
+    case SignalKind.RISING_STREAK:
+      return `Screen time rose for ${signal.dayCount} days, from ${weekdayName(signal.firstWeekday)} to ${weekdayName(signal.lastWeekday)}, by ${percent(signal.share)} in total`;
+    case SignalKind.TOP_CATEGORIES:
+      return `Most used categories: ${signal.categories.map(topCategory).join(", ")}`;
+  }
+}
