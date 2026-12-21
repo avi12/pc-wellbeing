@@ -79,12 +79,15 @@
     align-self: center;
   }
 
+  /* The scroll bar sits in the card's right padding, so it never covers the amounts */
   .bars {
     grid-row: 3;
+    margin-right: -16px;
   }
 
   .bar-list {
     gap: 16px;
+    padding-right: 16px;
   }
 
   .bar {
