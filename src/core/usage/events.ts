@@ -17,6 +17,54 @@ export const EventType = {
 
 export type EventType = (typeof EventType)[keyof typeof EventType];
 
+/** What each event means: whether it changes the app in front, whether it brings one there, and the daily count it adds to */
+export const EVENT_TYPES = {
+  [EventType.RESUMED]: {
+    isFrontChange: true,
+    opensApp: true,
+    countedAs: null
+  },
+  [EventType.PAUSED]: {
+    isFrontChange: true,
+    opensApp: false,
+    countedAs: null
+  },
+  [EventType.NOTIFICATION]: {
+    isFrontChange: false,
+    opensApp: false,
+    countedAs: "notifications"
+  },
+  [EventType.UNLOCKED]: {
+    isFrontChange: false,
+    opensApp: false,
+    countedAs: "unlocks"
+  }
+} as const satisfies Record<
+  EventType,
+  {
+    isFrontChange: boolean;
+    opensApp: boolean;
+    /** The field of a day's counts it adds one to, or null */
+    countedAs: string | null;
+  }
+>;
+
+/** The events that change the app in front */
+export const FRONT_TYPES = Object.values(EventType).filter(type => EVENT_TYPES[type].isFrontChange);
+
+/** The events counted per day, each with the field it adds to */
+export const COUNTED_TYPES = Object.values(EventType).flatMap(type => {
+  const { countedAs } = EVENT_TYPES[type];
+  return countedAs === null
+    ? []
+    : [
+        {
+          type,
+          countedAs
+        }
+      ];
+});
+
 /** One thing that happened, at a moment and in the time zone of that moment, so an old day stays the day it was after a trip */
 export const usageEventSchema = z
   .object({

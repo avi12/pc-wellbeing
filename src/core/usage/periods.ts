@@ -8,7 +8,7 @@ import { z } from "#src/core/zod.ts";
 
 import { createLocalDays, steadyHourEndOf, steadyHourOf } from "./calendar/local-days.ts";
 import type { LocalDay, LocalDays } from "./calendar/local-days.ts";
-import { EventType, localTimeOf, offsetMinutesOf, offsetZoneOf, usageEventSchema } from "./events.ts";
+import { EVENT_TYPES, localTimeOf, offsetMinutesOf, offsetZoneOf, usageEventSchema } from "./events.ts";
 import type { UsageEvent } from "./events.ts";
 import type { UsageRow } from "./week-usage.ts";
 
@@ -48,14 +48,14 @@ export function buildPeriods({ events, until }: { events: readonly UsageEvent[];
   }
 
   for (const { type, timestamp, offsetMinutes, appId } of events) {
-    const isFrontChange = type === EventType.RESUMED || type === EventType.PAUSED;
+    const { isFrontChange, opensApp } = EVENT_TYPES[type];
     if (!isFrontChange) {
       continue;
     }
 
     close(timestamp);
 
-    const isOpening = type === EventType.RESUMED && appId !== null;
+    const isOpening = opensApp && appId !== null;
     if (isOpening) {
       open = {
         appId,

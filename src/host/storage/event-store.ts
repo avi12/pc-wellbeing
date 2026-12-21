@@ -2,7 +2,14 @@ import type { DatabaseSync, SQLOutputValue } from "node:sqlite";
 
 import { DAY_MS, MINUTE_MS, SECOND_MS } from "#src/core/duration.ts";
 import type { Timestamp } from "#src/core/duration.ts";
-import { EventType, offsetMinutesAt, usageEventSchema } from "#src/core/usage/events.ts";
+import {
+  COUNTED_TYPES,
+  EVENT_TYPES,
+  EventType,
+  FRONT_TYPES,
+  offsetMinutesAt,
+  usageEventSchema
+} from "#src/core/usage/events.ts";
 import type { UsageEvent } from "#src/core/usage/events.ts";
 import { dayCountsSchema } from "#src/core/usage/span/period-summary.ts";
 import { z } from "#src/core/zod.ts";
@@ -14,7 +21,7 @@ const KEPT_MS = KEPT_DAYS * DAY_MS;
 const eventsSchema = z.array(usageEventSchema);
 const dayCountsListSchema = z.array(dayCountsSchema);
 const SECONDS_PER_MINUTE = MINUTE_MS / SECOND_MS;
-const EVENT_TYPES = new Set<unknown>(Object.values(EventType));
+const KNOWN_TYPES = new Set<unknown>(Object.values(EventType));
 
 /** An event as read back with its row id, the order it was written in */
 type StoredEvent = UsageEvent & { readonly id: number };
@@ -28,7 +35,7 @@ function isStoredEvent(row: Record<string, SQLOutputValue>): row is Record<strin
   const isApp = appId === null || typeof appId === "string";
   return (
     typeof id === "number" &&
-    EVENT_TYPES.has(type) &&
+    KNOWN_TYPES.has(type) &&
     typeof timestamp === "number" &&
     timestamp >= 0 &&
     typeof offsetMinutes === "number" &&
@@ -71,13 +78,13 @@ export function createEventStore(database: DatabaseSync) {
   // A day as `dayKeyOfEvent` has it: the date where the event happened, by its own offset
   const selectDayCounts = database.prepare(
     `SELECT date(timestamp / ${SECOND_MS} + offset_minutes * ${SECONDS_PER_MINUTE}, 'unixepoch') AS day,
-      SUM(type = ${EventType.UNLOCKED}) AS unlocks, SUM(type = ${EventType.NOTIFICATION}) AS notifications
-      FROM events WHERE timestamp >= :from AND timestamp < :to AND type IN (${EventType.UNLOCKED}, ${EventType.NOTIFICATION})
+      ${COUNTED_TYPES.map(({ type, countedAs }) => `SUM(type = ${type}) AS ${countedAs}`).join(", ")}
+      FROM events WHERE timestamp >= :from AND timestamp < :to AND type IN (${COUNTED_TYPES.map(({ type }) => type).join(", ")})
       GROUP BY day ORDER BY day`
   );
   const selectFirst = database.prepare(`SELECT ${columns} FROM events ORDER BY id LIMIT 1`);
   const selectLastFront = database.prepare(
-    `SELECT ${columns} FROM events WHERE type IN (${EventType.RESUMED}, ${EventType.PAUSED}) ORDER BY id DESC LIMIT 1`
+    `SELECT ${columns} FROM events WHERE type IN (${FRONT_TYPES.join(", ")}) ORDER BY id DESC LIMIT 1`
   );
   const deleteBefore = database.prepare("DELETE FROM events WHERE timestamp < :before");
 
@@ -126,7 +133,7 @@ export function createEventStore(database: DatabaseSync) {
     closeOpenApp() {
       const last = usageEventSchema.optional().parse(selectLastFront.get());
       const measuredUntil = measuredSchema.parse(selectMeasured.get())?.until;
-      const isClosed = last?.type !== EventType.RESUMED || measuredUntil === undefined;
+      const isClosed = last === undefined || !EVENT_TYPES[last.type].opensApp || measuredUntil === undefined;
       if (isClosed) {
         return;
       }
