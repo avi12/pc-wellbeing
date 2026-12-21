@@ -3,16 +3,17 @@
   import { newPickAt } from "#src/ui/shared/pick.ts";
   import { ActionKind } from "#src/ui/view.ts";
   import type { Act } from "#src/ui/view.ts";
-  import { ComboBox, ComboBoxItem } from "winui-svelte/components";
-  import IconText from "#src/ui/shared/IconText.svelte";
-  import type { FluentGlyphName } from "winui-svelte/components";
+  import { ComboBox, ComboBoxItem, Image, StackPanel, TextBlock } from "winui-svelte/components";
+  import { GEMMA_LOGO } from "#src/ui/settings/gemma-logo.ts";
   import { SettingsCard } from "winui-svelte/settings";
 
   const SOURCES = Object.values(SummarySource);
-  const GLYPHS = {
-    [SummarySource.LOCAL]: "LaptopSecure",
-    [SummarySource.COPILOT]: "ChatSparkle"
-  } as const satisfies Record<SummarySource, FluentGlyphName>;
+  // Copilot's logo ships with Windows, so it is read from there rather than bundled
+  const COPILOT_LOGO = "C:\\Windows\\SystemApps\\MicrosoftWindows.Client.CBS_cw5n1h2txyewy\\Assets\\copilot.png";
+  const LOGOS = {
+    [SummarySource.LOCAL]: new TextEncoder().encode(GEMMA_LOGO),
+    [SummarySource.COPILOT]: COPILOT_LOGO
+  } satisfies Record<SummarySource, string | Uint8Array>;
 
   interface Props {
     source: SummarySource;
@@ -58,13 +59,27 @@
   >
     {#each SOURCES as source (source)}
       <ComboBoxItem automationName={labels[source]}>
-        <IconText glyph={GLYPHS[source]} text={labels[source]} />
+        <StackPanel class="choice">
+          <Image class="logo" source={LOGOS[source]} />
+          <TextBlock>{labels[source]}</TextBlock>
+        </StackPanel>
       </ComboBoxItem>
     {/each}
   </ComboBox>
 </SettingsCard>
 
 <style>
+  .choice {
+    flex-direction: row;
+    gap: 8px;
+  }
+
+  .logo {
+    align-self: center;
+    width: 16px;
+    height: 16px;
+  }
+
   .source {
     min-width: 220px;
   }
