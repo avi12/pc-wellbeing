@@ -1,16 +1,16 @@
 import type { Category } from "#src/core/categories/category.ts";
-import { changeShare, changeShareFromNothing, directionOf } from "#src/core/insights/change.ts";
-import { averageCategories, findDriver } from "#src/core/insights/driver.ts";
-import { topNamedCategories } from "#src/core/insights/ranking.ts";
-import { SignalKind } from "#src/core/insights/signal.ts";
-import type { Signal } from "#src/core/insights/signal.ts";
+import { changeShare, changeShareFromNothing, directionOf } from "#src/core/insights/signals/change.ts";
+import { averageCategories, findDriver } from "#src/core/insights/signals/driver.ts";
+import { topNamedCategories } from "#src/core/insights/signals/ranking.ts";
+import { SignalKind } from "#src/core/insights/signals/signal.ts";
+import type { Signal } from "#src/core/insights/signals/signal.ts";
 import {
   CATEGORY_OPENS_CHANGE,
   CATEGORY_TIME_CHANGE,
   MIN_DAILY_CHANGE_MS,
   MIN_OPENS_CHANGE,
   SCREEN_TIME_CHANGE
-} from "#src/core/insights/thresholds.ts";
+} from "#src/core/insights/signals/thresholds.ts";
 import { dailyAverage } from "#src/core/usage/week-usage.ts";
 import type { UsageTotals, WeekUsage } from "#src/core/usage/week-usage.ts";
 import { DAYS_PER_WEEK } from "#src/core/usage/week.ts";

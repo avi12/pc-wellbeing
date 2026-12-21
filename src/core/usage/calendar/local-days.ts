@@ -1,7 +1,7 @@
 import { HOUR_MS, MINUTE_MS } from "#src/core/duration.ts";
 import { dayKeyOf } from "#src/core/usage/week.ts";
 
-import { offsetMinutesOf } from "./events.ts";
+import { offsetMinutesOf } from "#src/core/usage/events.ts";
 
 const HOURS_PER_DAY = 24;
 

@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 
-import { addMonths, busiestDay, monthGrid, monthStartOf } from "#src/core/usage/month.ts";
+import { addMonths, busiestDay, monthGrid, monthStartOf } from "#src/core/usage/calendar/month.ts";
 import { dayKeySchema, weekdaySchema } from "#src/core/usage/week.ts";
 
 const MONDAY = weekdaySchema.parse(1);

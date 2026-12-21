@@ -1,6 +1,6 @@
 <script lang="ts">
   import { shortDuration } from "#src/core/duration.ts";
-  import { addMonths, monthStartOf } from "#src/core/usage/month.ts";
+  import { addMonths, monthStartOf } from "#src/core/usage/calendar/month.ts";
   import { DAYS_PER_WEEK } from "#src/core/usage/week.ts";
   import type { DayKey } from "#src/core/usage/week.ts";
   import IconText from "#src/ui/shared/IconText.svelte";

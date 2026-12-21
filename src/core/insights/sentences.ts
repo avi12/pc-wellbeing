@@ -1,11 +1,11 @@
 import type { Category } from "#src/core/categories/category.ts";
 import { durationInWords } from "#src/core/duration.ts";
 import type { Weekday } from "#src/core/usage/week.ts";
-import { WEEKDAY_NAMES } from "#src/core/usage/weekday-names.ts";
+import { WEEKDAY_NAMES } from "#src/core/usage/calendar/weekday-names.ts";
 
-import { Direction } from "./change.ts";
-import { SignalKind } from "./signal.ts";
-import type { Driver, Signal } from "./signal.ts";
+import { Direction } from "#src/core/insights/signals/change.ts";
+import { SignalKind } from "#src/core/insights/signals/signal.ts";
+import type { Driver, Signal } from "#src/core/insights/signals/signal.ts";
 
 const PERCENT = 100;
 

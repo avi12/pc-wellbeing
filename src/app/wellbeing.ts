@@ -4,7 +4,7 @@ import { monthViewOf } from "#src/app/usage/month-view.ts";
 import type { UsageHistory } from "#src/app/usage/usage-history.ts";
 import type { LocaleName } from "#src/core/display-locale.ts";
 import type { AppId } from "#src/core/usage/app-id.ts";
-import { monthStartOf } from "#src/core/usage/month.ts";
+import { monthStartOf } from "#src/core/usage/calendar/month.ts";
 import type { WeekRules } from "#src/core/usage/week.ts";
 import { addDays, dayKeyOf } from "#src/core/usage/week.ts";
 import type { DayKey } from "#src/core/usage/week.ts";

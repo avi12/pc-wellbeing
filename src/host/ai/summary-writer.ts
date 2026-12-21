@@ -1,5 +1,5 @@
 import { buildPrompt } from "#src/core/insights/prompt.ts";
-import type { Signal } from "#src/core/insights/signal.ts";
+import type { Signal } from "#src/core/insights/signals/signal.ts";
 import { sourcesToTry, SummarySource } from "#src/core/insights/summary-source.ts";
 import { parseSummary } from "#src/core/insights/summary.ts";
 import type { Summary } from "#src/core/insights/summary.ts";

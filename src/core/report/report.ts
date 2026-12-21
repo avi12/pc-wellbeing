@@ -1,8 +1,8 @@
 import { FOCUS_CATEGORIES } from "#src/core/categories/category.ts";
 import type { Category } from "#src/core/categories/category.ts";
 import { HOUR_MS, MINUTE_MS } from "#src/core/duration.ts";
-import { changeShare } from "#src/core/insights/change.ts";
-import { topCategories } from "#src/core/insights/ranking.ts";
+import { changeShare } from "#src/core/insights/signals/change.ts";
+import { topCategories } from "#src/core/insights/signals/ranking.ts";
 import { appIdSchema } from "#src/core/usage/app-id.ts";
 import type { AppId } from "#src/core/usage/app-id.ts";
 import { dailyAverage, longestFirst, usageTotalsSchema } from "#src/core/usage/week-usage.ts";

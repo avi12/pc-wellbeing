@@ -1,14 +1,14 @@
-import { changeShare, directionOf, mean } from "#src/core/insights/change.ts";
-import { averageCategories, findDriver } from "#src/core/insights/driver.ts";
-import { SignalKind } from "#src/core/insights/signal.ts";
-import type { Signal } from "#src/core/insights/signal.ts";
+import { changeShare, directionOf, mean } from "#src/core/insights/signals/change.ts";
+import { averageCategories, findDriver } from "#src/core/insights/signals/driver.ts";
+import { SignalKind } from "#src/core/insights/signals/signal.ts";
+import type { Signal } from "#src/core/insights/signals/signal.ts";
 import {
   MIN_DAILY_CHANGE_MS,
   OUTLIER_FROM_AVERAGE,
   OUTLIER_FROM_NEIGHBOURS,
   START_VERSUS_END_CHANGE,
   WEEKEND_CHANGE
-} from "#src/core/insights/thresholds.ts";
+} from "#src/core/insights/signals/thresholds.ts";
 import type { DayUsage, WeekUsage } from "#src/core/usage/week-usage.ts";
 import type { WeekRules } from "#src/core/usage/week.ts";
 

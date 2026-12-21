@@ -2,8 +2,8 @@ import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 
 import { sentenceOf } from "#src/core/insights/sentences.ts";
-import { SignalKind } from "#src/core/insights/signal.ts";
-import { findSignals } from "#src/core/insights/signals.ts";
+import { SignalKind } from "#src/core/insights/signals/signal.ts";
+import { findSignals } from "#src/core/insights/signals/signals.ts";
 import { dayKeySchema } from "#src/core/usage/week.ts";
 import { LAST_WEEK_START, MONDAY_WEEK, WEEK_START, weekOf } from "#test/support/weeks.ts";
 

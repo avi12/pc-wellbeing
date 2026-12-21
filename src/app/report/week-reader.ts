@@ -1,6 +1,6 @@
 import type { UsageHistory } from "#src/app/usage/usage-history.ts";
 import { Category } from "#src/core/categories/category.ts";
-import { findSignals } from "#src/core/insights/signals.ts";
+import { findSignals } from "#src/core/insights/signals/signals.ts";
 import { buildReport } from "#src/core/report/report.ts";
 import type { AppId } from "#src/core/usage/app-id.ts";
 import { summarizeWeek } from "#src/core/usage/week-usage.ts";

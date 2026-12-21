@@ -1,5 +1,5 @@
 import { HOUR_MS, MINUTE_MS } from "#src/core/duration.ts";
-import type { Signal } from "#src/core/insights/signal.ts";
+import type { Signal } from "#src/core/insights/signals/signal.ts";
 import type { Summary } from "#src/core/insights/summary.ts";
 import { dueWeek, isNoticeFresh, MIN_REPORT_MS, SUMMARY_RETRY_DELAYS_MS } from "#src/core/report/schedule.ts";
 import { nextWeek } from "#src/core/usage/week.ts";

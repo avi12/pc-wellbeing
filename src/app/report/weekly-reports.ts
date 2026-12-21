@@ -1,7 +1,7 @@
 import type { TrayNotice } from "#src/app/limits/notice-text.ts";
 import { shortDuration } from "#src/core/duration.ts";
 import { isoTimeOf } from "#src/core/duration.ts";
-import type { Signal } from "#src/core/insights/signal.ts";
+import type { Signal } from "#src/core/insights/signals/signal.ts";
 import { reportTimeOf } from "#src/core/report/schedule.ts";
 import { nextWeek, weekStartOf } from "#src/core/usage/week.ts";
 import type { WeekRules } from "#src/core/usage/week.ts";

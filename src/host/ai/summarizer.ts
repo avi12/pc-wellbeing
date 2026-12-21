@@ -7,7 +7,7 @@ import { setTimeout as wait } from "node:timers/promises";
 
 import { MINUTE_MS } from "#src/core/duration.ts";
 import { buildPrompt } from "#src/core/insights/prompt.ts";
-import type { Signal } from "#src/core/insights/signal.ts";
+import type { Signal } from "#src/core/insights/signals/signal.ts";
 import { parseSummary } from "#src/core/insights/summary.ts";
 import type { LocalModel } from "#src/core/local-models.ts";
 import { z } from "#src/core/zod.ts";

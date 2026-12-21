@@ -1,13 +1,13 @@
-import { changeShare } from "#src/core/insights/change.ts";
-import { SignalKind } from "#src/core/insights/signal.ts";
-import type { Signal } from "#src/core/insights/signal.ts";
+import { changeShare } from "#src/core/insights/signals/change.ts";
+import { SignalKind } from "#src/core/insights/signals/signal.ts";
+import type { Signal } from "#src/core/insights/signals/signal.ts";
 import {
   MIN_DAILY_CHANGE_MS,
   STREAK_MAX_DIP,
   STREAK_MIN_STEPS,
   STREAK_STEP,
   STREAK_TOTAL
-} from "#src/core/insights/thresholds.ts";
+} from "#src/core/insights/signals/thresholds.ts";
 import type { WeekUsage } from "#src/core/usage/week-usage.ts";
 
 interface Streak {
