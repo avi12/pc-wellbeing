@@ -7,6 +7,11 @@
   import { Border, Button, Grid } from "winui-svelte/components";
 
   const PLOT_HEIGHT = 110;
+  // A neutral grey at low alpha reads on both themes
+  const HOVER_RESOURCES = {
+    "--button-background-pointer-over": "rgba(128, 128, 128, 0.22)",
+    "--button-background-pressed": "rgba(128, 128, 128, 0.32)"
+  };
   const MIN_BAR_HEIGHT = 2;
 
   interface Props {
@@ -33,15 +38,15 @@
 {#if isUnused}
   <Grid class="hour" automationName={summary} />
 {:else if props.look === HourLook.PICKED}
-  <Button class="hour" automationName={pickedSummary} onclick={() => props.onpick(props.hour)} toolTip={summary}>
+  <Button class="hour" automationName={pickedSummary} onclick={() => props.onpick(props.hour)} resources={HOVER_RESOURCES} toolTip={summary}>
     <Grid class="plot"><Border style:height class="bar grow" /></Grid>
   </Button>
 {:else if props.look === HourLook.DIMMED}
-  <Button class="hour" automationName={summary} onclick={() => props.onpick(props.hour)} toolTip={summary}>
+  <Button class="hour" automationName={summary} onclick={() => props.onpick(props.hour)} resources={HOVER_RESOURCES} toolTip={summary}>
     <Grid class="plot"><Border style:height class="bar grow dimmed" /></Grid>
   </Button>
 {:else}
-  <Button class="hour" automationName={summary} onclick={() => props.onpick(props.hour)} toolTip={summary}>
+  <Button class="hour" automationName={summary} onclick={() => props.onpick(props.hour)} resources={HOVER_RESOURCES} toolTip={summary}>
     <Grid class="plot"><Border style:height class="bar grow" /></Grid>
   </Button>
 {/if}
