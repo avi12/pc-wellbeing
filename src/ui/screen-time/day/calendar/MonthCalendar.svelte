@@ -4,11 +4,12 @@
   import CalendarHeader from "#src/ui/screen-time/day/calendar/CalendarHeader.svelte";
   import CalendarLegend from "#src/ui/screen-time/day/calendar/CalendarLegend.svelte";
   import { dayCellsOf, monthCellsOf, yearCellsOf } from "#src/ui/screen-time/day/calendar/calendar-cells.ts";
-  import { CalendarMode, Slide } from "#src/ui/screen-time/day/calendar/calendar-mode.ts";
+  import { CalendarId, CalendarIdPrefix, CalendarMode, Slide } from "#src/ui/screen-time/day/calendar/calendar-mode.ts";
   import { CALENDAR_MODES, monthOfYear } from "#src/ui/screen-time/day/calendar/calendar-modes.ts";
   import type { CalendarShown } from "#src/ui/screen-time/day/calendar/calendar-modes.ts";
   import DayGrid from "#src/ui/screen-time/day/calendar/DayGrid.svelte";
   import PickerGrid from "#src/ui/screen-time/day/calendar/PickerGrid.svelte";
+  import { Glyph } from "#src/ui/shared/glyphs.ts";
   import IconText from "#src/ui/shared/IconText.svelte";
   import { dateLabel, shortDateLabel } from "#src/ui/text/dates.ts";
   import { ActionKind } from "#src/ui/view.ts";
@@ -146,11 +147,11 @@
 {/snippet}
 
 {#snippet monthsGrid()}
-  <PickerGrid cells={monthCells} idPrefix="calendar-month" />
+  <PickerGrid cells={monthCells} idPrefix={CalendarIdPrefix.MONTH} />
 {/snippet}
 
 {#snippet yearsGrid()}
-  <PickerGrid cells={yearCells} idPrefix="calendar-year" />
+  <PickerGrid cells={yearCells} idPrefix={CalendarIdPrefix.YEAR} />
 {/snippet}
 
 {#snippet content()}
@@ -158,14 +159,14 @@
 {/snippet}
 
 <Button
-  class="tabular" automationId="pick-day" onclick={() => {
+  class="tabular" automationId={CalendarId.PICK_DAY} onclick={() => {
     mode = CalendarMode.DAYS;
     slide = Slide.NONE;
     isOpen = true;
   }}>
   <StackPanel class="opener">
     <TextBlock class="tabular">{shortDateLabel(props.day)}</TextBlock>
-    <FontIcon class="opener-icon" glyph="Calendar" />
+    <FontIcon class="opener-icon" glyph={Glyph.CALENDAR} />
   </StackPanel>
   {#snippet flyout()}
     <Flyout onopened={dropFrameShadow} placement="BottomEdgeAlignedRight" bind:open={isOpen}>
@@ -184,7 +185,7 @@
         </Grid>
         <CalendarLegend currentLabel={details.currentLabel} longest={details.longest(shown)} />
         {#if busiest && hasBusiest}
-          <IconText glyph="FavoriteStarFill" isQuiet text={`Most time: ${dateLabel(busiest.day)}, ${shortDuration(busiest.milliseconds)}`} />
+          <IconText glyph={Glyph.BUSIEST} isQuiet text={`Most time: ${dateLabel(busiest.day)}, ${shortDuration(busiest.milliseconds)}`} />
         {/if}
       </StackPanel>
     </Flyout>

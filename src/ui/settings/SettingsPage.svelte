@@ -1,4 +1,6 @@
 <script lang="ts">
+  import { Glyph } from "#src/ui/shared/glyphs.ts";
+  import { SettingsId } from "#src/ui/settings/automation-ids.ts";
   import Switch from "#src/ui/shared/Switch.svelte";
   import { untrack } from "svelte";
   import { localModelOf } from "#src/core/model-status.ts";
@@ -59,8 +61,8 @@
     {@render toggleCard({
       header: "Make a report every week",
       description: "A look back at your week, with a quiet notification when it is ready",
-      glyph: "CalendarWeek",
-      automationId: "insights",
+      glyph: Glyph.WEEKLY_REPORT,
+      automationId: SettingsId.INSIGHTS,
       isOn: props.view.isWeeklyReportOn,
       onchange: isEnabled =>
         void props.act({
@@ -71,8 +73,8 @@
     {@render toggleCard({
       header: "Start with Windows",
       description: "Time is measured only while the app runs, so without this some days stay empty",
-      glyph: "PowerButton",
-      automationId: "autostart",
+      glyph: Glyph.AUTOSTART,
+      automationId: SettingsId.AUTOSTART,
       isOn: props.view.isAutostartEnabled,
       onchange: isEnabled =>
         void props.act({
@@ -83,10 +85,10 @@
     <SettingsExpander
       description="A few plain sentences about your week, written by the AI you pick. Off until you turn it on"
       header={AI_HEADER}
-      headerIcon="Robot"
+      headerIcon={Glyph.AI_SUMMARIES}
       bind:isExpanded={() => isAiOpen, isOpen => (isAiOpen = isOpen)}
     >
-      <Switch automationId="ai-summaries" automationName={AI_HEADER} isOn={props.view.isAiSummaryOn} onchange={setAiSummaries} />
+      <Switch automationId={SettingsId.AI_SUMMARIES} automationName={AI_HEADER} isOn={props.view.isAiSummaryOn} onchange={setAiSummaries} />
       {#snippet items()}
         <SummarySourceCard act={props.act} {localName} source={props.view.summarySource} />
         {#if isLocalPicked}
@@ -104,7 +106,7 @@
     </TextBlock>
     <StackPanel class="quit">
       <Button
-        automationId="quit"
+        automationId={SettingsId.QUIT}
         onclick={async () => {
           await props.act({ kind: ActionKind.QUIT });
           exitApplication();

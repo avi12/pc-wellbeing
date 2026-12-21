@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { Glyph } from "#src/ui/shared/glyphs.ts";
   import { shortDuration } from "#src/core/duration.ts";
   import { HEAT_STOPS } from "#src/core/usage/calendar/heat.ts";
   import { Border, FontIcon, Grid, StackPanel, TextBlock } from "winui-svelte/components";
@@ -32,7 +33,7 @@
       <TextBlock class="quiet small">{props.currentLabel}</TextBlock>
     </StackPanel>
     <StackPanel class="marker">
-      <FontIcon class="star" glyph="FavoriteStarFill" />
+      <FontIcon class="star" glyph={Glyph.BUSIEST} />
       <TextBlock class="quiet small">Most time</TextBlock>
     </StackPanel>
   </StackPanel>

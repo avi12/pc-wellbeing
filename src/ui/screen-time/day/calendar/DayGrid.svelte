@@ -1,4 +1,6 @@
 <script lang="ts">
+  import { automationIdOf } from "#src/ui/shared/automation-id.ts";
+  import { CalendarIdPrefix } from "#src/ui/screen-time/day/calendar/calendar-mode.ts";
   import { DAYS_PER_WEEK } from "#src/core/usage/week.ts";
   import type { DayKey } from "#src/core/usage/week.ts";
   import type { CalendarCell } from "#src/ui/screen-time/day/calendar/calendar-mode.ts";
@@ -30,7 +32,7 @@
     {@const cell = props.cells.get(day)}
     {#if cell}
       <Grid style:grid-column={(iDay % DAYS_PER_WEEK) + 1} style:grid-row={Math.floor(iDay / DAYS_PER_WEEK) + FIRST_WEEK_ROW}>
-        <HeatCell automationId={`calendar-day-${day}`} {cell} height={CELL_HEIGHT} width={CELL_WIDTH} />
+        <HeatCell automationId={automationIdOf({ prefix: CalendarIdPrefix.DAY, key: day })} {cell} height={CELL_HEIGHT} width={CELL_WIDTH} />
       </Grid>
     {/if}
   {/each}

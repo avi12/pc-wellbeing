@@ -1,4 +1,6 @@
 <script lang="ts">
+  import { Glyph } from "#src/ui/shared/glyphs.ts";
+  import { FigureId } from "#src/ui/screen-time/automation-ids.ts";
   import { shortDuration } from "#src/core/duration.ts";
   import { SPANS } from "#src/core/usage/span/spans.ts";
   import Figure from "#src/ui/screen-time/figures/Figure.svelte";
@@ -17,9 +19,9 @@
 
 <StackPanel class="figures">
   <Figure
-    automationId="screen-time"
+    automationId={FigureId.SCREEN_TIME}
     change={changes?.milliseconds ?? null}
-    glyph="Clock"
+    glyph={Glyph.SCREEN_TIME}
     isCurrent={screenTime.isCurrent}
     isTime
     label="screen time"
@@ -28,9 +30,9 @@
   />
   {#if hasAverage}
     <Figure
-      automationId="average"
+      automationId={FigureId.AVERAGE}
       change={changes?.average ?? null}
-      glyph="Calendar"
+      glyph={Glyph.AVERAGE}
       isCurrent={screenTime.isCurrent}
       isTime
       label="a day on average"
@@ -39,9 +41,9 @@
     />
   {/if}
   <Figure
-    automationId="unlocks"
+    automationId={FigureId.UNLOCKS}
     change={changes?.unlocks ?? null}
-    glyph="Unlock"
+    glyph={Glyph.UNLOCKS}
     isCurrent={screenTime.isCurrent}
     isTime={false}
     label="unlocks"
@@ -49,9 +51,9 @@
     value={String(screenTime.figures.unlocks)}
   />
   <Figure
-    automationId="notifications"
+    automationId={FigureId.NOTIFICATIONS}
     change={changes?.notifications ?? null}
-    glyph="Ringer"
+    glyph={Glyph.NOTIFICATIONS}
     isCurrent={screenTime.isCurrent}
     isTime={false}
     label="notifications"

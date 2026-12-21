@@ -7,6 +7,21 @@ export const CalendarMode = {
 
 export type CalendarMode = (typeof CalendarMode)[keyof typeof CalendarMode];
 
+/** The calendar's controls, by automation id */
+export const CalendarId = {
+  PICK_DAY: "pick-day",
+  PREVIOUS: "calendar-previous",
+  TITLE: "calendar-title",
+  NEXT: "calendar-next"
+} as const;
+
+/** The prefixes of the calendar's cells, each followed by its day or place */
+export const CalendarIdPrefix = {
+  DAY: "calendar-day",
+  MONTH: "calendar-month",
+  YEAR: "calendar-year"
+} as const;
+
 /** Which way new content slides in: from the side stepped to, or not at all when the mode changes */
 export const Slide = {
   FROM_LEFT: "fromLeft",

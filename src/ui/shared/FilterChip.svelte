@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { Glyph } from "#src/ui/shared/glyphs.ts";
   import IconText from "#src/ui/shared/IconText.svelte";
   import { Button } from "winui-svelte/components";
 
@@ -14,5 +15,5 @@
 
 <!-- Shows the time a list is narrowed to; pressing it shows the whole span again -->
 <Button class="tabular" automationId={props.automationId} automationName={`Show all, not only ${props.text}`} onclick={props.onclear}>
-  <IconText glyph="Cancel" text={props.text} />
+  <IconText glyph={Glyph.CLEAR} text={props.text} />
 </Button>

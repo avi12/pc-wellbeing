@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { ScreenTimeId } from "#src/ui/screen-time/automation-ids.ts";
   import type { WeeklyView } from "#src/ui/view.ts";
   import { reportTimeLabel } from "#src/ui/text/dates.ts";
   import { ProgressRing, StackPanel, TextBlock } from "winui-svelte/components";
@@ -19,8 +20,8 @@
   </StackPanel>
 {:else if isPastSummary && weekly.summary}
   <StackPanel class="words">
-    <TextBlock class="headline accent" automationId="headline">{weekly.summary.headline}</TextBlock>
-    <TextBlock class="headline" automationId="summary-text">{weekly.summary.text}</TextBlock>
+    <TextBlock class="headline accent" automationId={ScreenTimeId.HEADLINE}>{weekly.summary.headline}</TextBlock>
+    <TextBlock class="headline" automationId={ScreenTimeId.SUMMARY_TEXT}>{weekly.summary.text}</TextBlock>
   </StackPanel>
 {:else if weekly.isCurrentWeek}
   <StackPanel class="words">

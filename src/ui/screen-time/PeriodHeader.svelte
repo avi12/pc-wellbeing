@@ -1,4 +1,7 @@
 <script lang="ts">
+  import { Glyph } from "#src/ui/shared/glyphs.ts";
+  import { automationIdOf } from "#src/ui/shared/automation-id.ts";
+  import { ScreenTimeId, ScreenTimeIdPrefix } from "#src/ui/screen-time/automation-ids.ts";
   import { BROWSABLE_SPANS, hasExtra, Span, SpanExtra } from "#src/core/usage/span/spans.ts";
   import type { DayKey } from "#src/core/usage/week.ts";
   import MonthCalendar from "#src/ui/screen-time/day/calendar/MonthCalendar.svelte";
@@ -55,14 +58,14 @@
 </script>
 
 <Grid class="header">
-  <TextBlock class="page-title" automationId="period">{periodTitle({
+  <TextBlock class="page-title" automationId={ScreenTimeId.PERIOD}>{periodTitle({
     period,
     today: props.view.today,
     isCurrent: screenTime.isCurrent
   })}</TextBlock>
   <StackPanel class="steps">
     <Button
-      automationId="previous-period"
+      automationId={ScreenTimeId.PREVIOUS_PERIOD}
       isEnabled={screenTime.canGoBack}
       onclick={() => {
         if (screenTime.canGoBack) {
@@ -75,13 +78,13 @@
       toolTip={periodLabel(screenTime.previous)}
     >
       <IconText
-        glyph="ChevronLeft" text={previousLabel({
+        glyph={Glyph.STEP_BACK} text={previousLabel({
           span: period.span,
           isCurrent: screenTime.isCurrent
         })} />
     </Button>
     <Button
-      automationId="current-period"
+      automationId={ScreenTimeId.CURRENT_PERIOD}
       isEnabled={!screenTime.isCurrent}
       onclick={() => {
         if (!screenTime.isCurrent) {
@@ -92,10 +95,10 @@
         }
       }}
     >
-      <IconText glyph="CalendarDay" text={currentLabel(period.span)} />
+      <IconText glyph={Glyph.CURRENT_PERIOD} text={currentLabel(period.span)} />
     </Button>
     <Button
-      automationId="next-period"
+      automationId={ScreenTimeId.NEXT_PERIOD}
       isEnabled={screenTime.canGoOn}
       onclick={() => {
         if (screenTime.canGoOn) {
@@ -107,16 +110,16 @@
       }}
       toolTip={periodLabel(screenTime.next)}
     >
-      <IconText glyph="ChevronRight" text={nextLabel(period.span)} />
+      <IconText glyph={Glyph.STEP_ON} text={nextLabel(period.span)} />
     </Button>
     {#if hasCalendar}
       <MonthCalendar act={props.act} day={period.first} select={showDay} view={props.view} />
     {/if}
   </StackPanel>
-  <SelectorBar class="spans" automationId="span" onselectionchanged={sender => pickSpan(unboxed(sender.selectedItem?.tag))}>
+  <SelectorBar class="spans" automationId={ScreenTimeId.SPAN} onselectionchanged={sender => pickSpan(unboxed(sender.selectedItem?.tag))}>
     {#snippet items()}
       {#each BROWSABLE_SPANS as span (span)}
-        <SelectorBarItem automationId={`span-${span}`} isSelected={span === period.span} tag={span} text={spanName(span)} />
+        <SelectorBarItem automationId={automationIdOf({ prefix: ScreenTimeIdPrefix.SPAN, key: span })} isSelected={span === period.span} tag={span} text={spanName(span)} />
       {/each}
     {/snippet}
   </SelectorBar>

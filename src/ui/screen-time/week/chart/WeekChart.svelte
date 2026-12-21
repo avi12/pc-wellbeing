@@ -1,4 +1,6 @@
 <script lang="ts">
+  import { automationIdOf } from "#src/ui/shared/automation-id.ts";
+  import { ScreenTimeIdPrefix } from "#src/ui/screen-time/automation-ids.ts";
   import { shortDuration } from "#src/core/duration.ts";
   import type { Report } from "#src/core/report/report.ts";
   import type { DayKey } from "#src/core/usage/week.ts";
@@ -84,7 +86,7 @@
           style:grid-column={iDay + 1}
           style:opacity={opacityOf(day.day)}
           class="day"
-          automationId={`day-${iDay}`}
+          automationId={automationIdOf({ prefix: ScreenTimeIdPrefix.WEEK_DAY, key: iDay })}
           automationName={columnName(day)}
           horizontalContentAlignment="Stretch"
           onclick={() => props.onpick(day.day)}
@@ -97,7 +99,7 @@
           {@render column(day)}
         </Button>
       {:else}
-        <Grid style:grid-column={iDay + 1} style:opacity={opacityOf(day.day)} class="inert" automationId={`day-${iDay}`} automationName={columnName(day)}>
+        <Grid style:grid-column={iDay + 1} style:opacity={opacityOf(day.day)} class="inert" automationId={automationIdOf({ prefix: ScreenTimeIdPrefix.WEEK_DAY, key: iDay })} automationName={columnName(day)}>
           {@render column(day)}
         </Grid>
       {/if}

@@ -1,4 +1,6 @@
 <script lang="ts">
+  import { Glyph } from "#src/ui/shared/glyphs.ts";
+  import { SettingsId } from "#src/ui/settings/automation-ids.ts";
   import { sizeLabelOf } from "#src/core/local-models.ts";
   import { isUpdateOffered, localModelOf, MODEL_STATUSES } from "#src/core/model-status.ts";
   import type { ModelState } from "#src/core/model-status.ts";
@@ -50,17 +52,17 @@
   const isReadyAsIs = $derived(status.canWrite && !isUpdate);
 </script>
 
-<SettingsCard {description} header={shown.name} headerIcon="Download">
+<SettingsCard {description} header={shown.name} headerIcon={Glyph.DOWNLOAD}>
   {#if isReadyAsIs}
     <TextBlock class="quiet">Ready</TextBlock>
   {:else if status.isDownloading}
     <StackPanel class="download">
       <ProgressBar class="progress" automationName="Download" value={props.model.percent} />
       <TextBlock class="quiet percent tabular">{props.model.percent}%</TextBlock>
-      <Button automationId="cancel-model" onclick={() => props.act({ kind: ActionKind.CANCEL_INSTALL })}>Stop</Button>
+      <Button automationId={SettingsId.CANCEL_MODEL} onclick={() => props.act({ kind: ActionKind.CANCEL_INSTALL })}>Stop</Button>
     </StackPanel>
   {:else}
-    <Button automationId="install-model" onclick={() => props.act({ kind: ActionKind.INSTALL_MODEL })}>
+    <Button automationId={SettingsId.INSTALL_MODEL} onclick={() => props.act({ kind: ActionKind.INSTALL_MODEL })}>
       {installLabel}
     </Button>
   {/if}

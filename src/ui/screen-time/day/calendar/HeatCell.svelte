@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { Glyph } from "#src/ui/shared/glyphs.ts";
   import { HEAT_STOPS } from "#src/core/usage/calendar/heat.ts";
   import type { CalendarCell } from "#src/ui/screen-time/day/calendar/calendar-mode.ts";
   import { Border, Button, FontIcon, Grid, StackPanel, TextBlock } from "winui-svelte/components";
@@ -34,9 +35,9 @@
           <Border class="today-bar" />
         {/if}
         {#if cell.isLongest && cell.isHighHeat}
-          <FontIcon class="star on-accent" glyph="FavoriteStarFill" />
+          <FontIcon class="star on-accent" glyph={Glyph.BUSIEST} />
         {:else if cell.isLongest}
-          <FontIcon class="star" glyph="FavoriteStarFill" />
+          <FontIcon class="star" glyph={Glyph.BUSIEST} />
         {/if}
       </StackPanel>
     </StackPanel>

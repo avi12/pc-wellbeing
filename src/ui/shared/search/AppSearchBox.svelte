@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { Glyph } from "#src/ui/shared/glyphs.ts";
   import { AutoSuggestBox, FontIcon } from "winui-svelte/components";
 
   interface Props {
@@ -18,7 +19,7 @@
   bind:text={query}
 >
   {#snippet queryIcon()}
-    <FontIcon glyph="Search" />
+    <FontIcon glyph={Glyph.SEARCH} />
   {/snippet}
 </AutoSuggestBox>
 

@@ -1,4 +1,6 @@
 <script lang="ts">
+  import { Glyph } from "#src/ui/shared/glyphs.ts";
+  import { CalendarId } from "#src/ui/screen-time/day/calendar/calendar-mode.ts";
   import { Button, FontIcon, Grid, StackPanel, TextBlock } from "winui-svelte/components";
 
   interface Props {
@@ -19,30 +21,30 @@
 
 <Grid class="header">
   <Button
-    automationId="calendar-previous" automationName={props.previousLabel} isEnabled={props.canGoBack} onclick={() => {
+    automationId={CalendarId.PREVIOUS} automationName={props.previousLabel} isEnabled={props.canGoBack} onclick={() => {
       if (props.canGoBack) {
         props.onstep(-1);
       }
     }} toolTip={props.previousLabel}>
-    <FontIcon class="step-icon" glyph="ChevronLeft" />
+    <FontIcon class="step-icon" glyph={Glyph.STEP_BACK} />
   </Button>
   {#if canZoom}
-    <Button class="title-button" automationId="calendar-title" onclick={props.onzoom} toolTip={props.zoomLabel ?? ""}>
+    <Button class="title-button" automationId={CalendarId.TITLE} onclick={props.onzoom} toolTip={props.zoomLabel ?? ""}>
       <StackPanel class="title-words">
         <TextBlock class="title">{props.title}</TextBlock>
-        <FontIcon class="zoom-icon" glyph="ChevronDown" />
+        <FontIcon class="zoom-icon" glyph={Glyph.ZOOM_OUT} />
       </StackPanel>
     </Button>
   {:else}
-    <TextBlock class="title title-text" automationId="calendar-title">{props.title}</TextBlock>
+    <TextBlock class="title title-text" automationId={CalendarId.TITLE}>{props.title}</TextBlock>
   {/if}
   <Button
-    style:grid-column={3} automationId="calendar-next" automationName={props.nextLabel} isEnabled={props.canGoOn} onclick={() => {
+    style:grid-column={3} automationId={CalendarId.NEXT} automationName={props.nextLabel} isEnabled={props.canGoOn} onclick={() => {
       if (props.canGoOn) {
         props.onstep(1);
       }
     }} toolTip={props.nextLabel}>
-    <FontIcon class="step-icon" glyph="ChevronRight" />
+    <FontIcon class="step-icon" glyph={Glyph.STEP_ON} />
   </Button>
 </Grid>
 

@@ -1,8 +1,10 @@
 <script lang="ts">
+  import { automationIdOf } from "#src/ui/shared/automation-id.ts";
+  import { NavigationViewBackButtonVisible } from "winui-svelte/enums";
   import "./theme.css";
   import AppsPage from "#src/ui/apps/AppsPage.svelte";
   import SettingsPage from "#src/ui/settings/SettingsPage.svelte";
-  import { Page, PAGE_DETAILS } from "#src/ui/shell/pages.ts";
+  import { Page, PAGE_DETAILS, PAGE_ID_PREFIX } from "#src/ui/shell/pages.ts";
   import PageFrame from "#src/ui/shell/PageFrame.svelte";
   import ScreenTimePage from "#src/ui/screen-time/ScreenTimePage.svelte";
   import { VIEW_NAME } from "#src/ui/view.ts";
@@ -78,7 +80,7 @@
 
 <NavigationView
   class="shell"
-  isBackButtonVisible="Collapsed"
+  isBackButtonVisible={NavigationViewBackButtonVisible.Collapsed}
   isSettingsVisible={false}
   onselectionchanged={(_sender, args) => {
     page = Object.values(Page).find(id => id === unboxed(args.selectedItemContainer?.tag)) ?? page;
@@ -88,7 +90,7 @@
   {#snippet menuItems()}
     {#each Object.values(Page) as id (id)}
       <NavigationViewItem
-        automationId={`page-${id}`}
+        automationId={automationIdOf({ prefix: PAGE_ID_PREFIX, key: id })}
         content={PAGE_DETAILS[id].label}
         isSelected={page === id}
         tag={id}

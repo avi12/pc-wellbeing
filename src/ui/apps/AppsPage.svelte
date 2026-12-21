@@ -1,4 +1,6 @@
 <script lang="ts">
+  import { Glyph } from "#src/ui/shared/glyphs.ts";
+  import { AppsId } from "#src/ui/apps/automation-ids.ts";
   import Switch from "#src/ui/shared/Switch.svelte";
   import IconText from "#src/ui/shared/IconText.svelte";
   import AppRow from "#src/ui/apps/AppRow.svelte";
@@ -46,13 +48,13 @@
 <Grid class="groups">
   <TextBlock class="page-title">{PAGE_DETAILS[Page.APPS].label}</TextBlock>
   <StackPanel class="focus-card">
-    <SettingsCard description={focusNote} header="Focus mode" headerIcon="QuietHours">
+    <SettingsCard description={focusNote} header="Focus mode" headerIcon={Glyph.FOCUS_MODE}>
       <StackPanel class="focus">
         {#if canTakeBreak}
-          <Button automationId="take-break" onclick={() => props.act({ kind: ActionKind.TAKE_BREAK })}><IconText glyph="Stopwatch" text="Take 5 minutes" /></Button>
+          <Button automationId={AppsId.TAKE_BREAK} onclick={() => props.act({ kind: ActionKind.TAKE_BREAK })}><IconText glyph={Glyph.TAKE_BREAK} text="Take 5 minutes" /></Button>
         {/if}
         <Switch
-          automationId="focus"
+          automationId={AppsId.FOCUS}
           automationName="Focus mode"
           isOn={props.focus.isOn}
           onchange={isOn => void props.act({
@@ -68,7 +70,7 @@
     <Grid class="apps-header">
       <TextBlock class="card-title">Your apps</TextBlock>
       <StackPanel class="search-cell">
-        <AppSearchBox automationId="app-search" bind:query />
+        <AppSearchBox automationId={AppsId.APP_SEARCH} bind:query />
       </StackPanel>
     </Grid>
     <TextBlock class="quiet note">
@@ -81,7 +83,7 @@
             <AppRow act={props.act} {app} />
           </border>
         {:else}
-          <TextBlock class="quiet empty" automationId="no-apps">{noMatchLabel(query)}</TextBlock>
+          <TextBlock class="quiet empty" automationId={AppsId.NO_APPS}>{noMatchLabel(query)}</TextBlock>
         {/each}
       </StackPanel>
     </ScrollViewer>

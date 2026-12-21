@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { ScreenTimeIdPrefix } from "#src/ui/screen-time/automation-ids.ts";
   import { HOUR_MS } from "#src/core/duration.ts";
   import BarChart from "#src/ui/screen-time/chart/BarChart.svelte";
   import { clockHourSchema, hourSpanLabel } from "#src/ui/screen-time/day/hours/clock-hour.ts";
@@ -34,7 +35,7 @@
 <BarChart
   barWidth={BAR_WIDTH}
   {bars}
-  idPrefix="hour"
+  idPrefix={ScreenTimeIdPrefix.HOUR}
   labelEvery={HOURS_PER_LABEL}
   labelOf={hourLabel}
   onpick={iHour => props.onpick(clockHourSchema.parse(iHour))}

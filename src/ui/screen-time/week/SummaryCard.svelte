@@ -1,4 +1,6 @@
 <script lang="ts">
+  import { Glyph } from "#src/ui/shared/glyphs.ts";
+  import { ScreenTimeId } from "#src/ui/screen-time/automation-ids.ts";
   import { MODEL_STATUSES } from "#src/core/model-status.ts";
   import type { ModelState } from "#src/core/model-status.ts";
   import SummaryWords from "#src/ui/screen-time/week/SummaryWords.svelte";
@@ -34,7 +36,7 @@
   const isFinishedWeek = $derived(!weekly.isCurrentWeek && !weekly.isWriting);
 </script>
 
-<StackPanel class="panel" automationId="summary">
+<StackPanel class="panel" automationId={ScreenTimeId.SUMMARY}>
   <StackPanel class="pills">
     <Border class="pill"><TextBlock class="small strong pill-text">{pill}</TextBlock></Border>
   </StackPanel>
@@ -44,11 +46,11 @@
   {#if isFinishedWeek}
     <StackPanel class="footer">
       {#if isModelReady}
-        <Button automationId="rewrite" onclick={() => props.act({ kind: ActionKind.REWRITE_SUMMARY })}>
-          <IconText glyph="Refresh" text={writeLabel} />
+        <Button automationId={ScreenTimeId.REWRITE} onclick={() => props.act({ kind: ActionKind.REWRITE_SUMMARY })}>
+          <IconText glyph={Glyph.REWRITE} text={writeLabel} />
         </Button>
       {:else}
-        <Button automationId="get-model" onclick={props.openSettings}><IconText glyph="Download" text="Get AI summaries" /></Button>
+        <Button automationId={ScreenTimeId.GET_MODEL} onclick={props.openSettings}><IconText glyph={Glyph.DOWNLOAD} text="Get AI summaries" /></Button>
       {/if}
       <TextBlock class="quiet small footer-note">
         {#if weekly.hasWriteFailed}

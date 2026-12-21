@@ -1,4 +1,6 @@
 <script lang="ts">
+  import { Glyph } from "#src/ui/shared/glyphs.ts";
+  import { ScreenTimeId } from "#src/ui/screen-time/automation-ids.ts";
   import IconText from "#src/ui/shared/IconText.svelte";
   import { suggestionFor } from "#src/ui/screen-time/week/suggestion/suggestions.ts";
   import { Button, StackPanel, TextBlock } from "winui-svelte/components";
@@ -23,7 +25,7 @@
   <TextBlock class="quiet small strong">Suggestion</TextBlock>
   <TextBlock class="card-title">{suggestion.text}</TextBlock>
   <StackPanel class="actions">
-    <Button automationId="suggestion" onclick={() => launchUri(suggestion.url)}><IconText glyph="OpenInNewWindow" text={suggestion.button} /></Button>
+    <Button automationId={ScreenTimeId.SUGGESTION} onclick={() => launchUri(suggestion.url)}><IconText glyph={Glyph.OPEN_ELSEWHERE} text={suggestion.button} /></Button>
   </StackPanel>
 </StackPanel>
 

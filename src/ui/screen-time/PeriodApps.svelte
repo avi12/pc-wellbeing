@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { ScreenTimeId } from "#src/ui/screen-time/automation-ids.ts";
   import { shortDuration } from "#src/core/duration.ts";
   import type { DayApp } from "#src/core/usage/week-usage.ts";
   import { appBar, longestOf } from "#src/ui/shared/app-bars.ts";
@@ -46,13 +47,13 @@
   {#snippet action()}
     <StackPanel class="filters">
       {#if props.narrowedTo !== null}
-        <FilterChip automationId="clear-bar" onclear={props.onclear} text={props.narrowedTo} />
+        <FilterChip automationId={ScreenTimeId.CLEAR_BAR} onclear={props.onclear} text={props.narrowedTo} />
       {/if}
-      <AppSearchBox automationId="period-app-search" bind:query />
+      <AppSearchBox automationId={ScreenTimeId.PERIOD_APP_SEARCH} bind:query />
     </StackPanel>
   {/snippet}
   {#snippet empty()}
-    <TextBlock class="quiet" automationId="no-period-apps">{noMatchLabel(query)}</TextBlock>
+    <TextBlock class="quiet" automationId={ScreenTimeId.NO_PERIOD_APPS}>{noMatchLabel(query)}</TextBlock>
   {/snippet}
 </BarCard>
 

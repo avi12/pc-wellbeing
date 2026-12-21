@@ -9,6 +9,9 @@ export const Page = {
 
 export type Page = (typeof Page)[keyof typeof Page];
 
+/** What each page's navigation item's automation id starts with, before the page */
+export const PAGE_ID_PREFIX = "page";
+
 /** Each page's name, in the navigation and as its title, its icon, and whether the whole page scrolls or it fills the window and scrolls only its own part */
 export const PAGE_DETAILS = {
   [Page.SCREEN_TIME]: {

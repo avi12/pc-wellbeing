@@ -1,4 +1,6 @@
 <script lang="ts">
+  import { automationIdOf } from "#src/ui/shared/automation-id.ts";
+  import { AppRowIdPrefix } from "#src/ui/apps/automation-ids.ts";
   import { Category } from "#src/core/categories/category.ts";
   import { categoryLabel } from "#src/ui/text/kinds/category-words.ts";
   import { MINUTE_MS, shortDuration } from "#src/core/duration.ts";
@@ -91,7 +93,7 @@
   </StackPanel>
   <ComboBox
     class="category"
-    automationId={`category-${app.id}`}
+    automationId={automationIdOf({ prefix: AppRowIdPrefix.CATEGORY, key: app.id })}
     automationName={`Category of ${app.name}`}
     bind:selectedIndex={() => CATEGORIES.indexOf(app.category), pickCategory}
   >
@@ -101,7 +103,7 @@
   </ComboBox>
   <ComboBox
     class="limit"
-    automationId={`limit-${app.id}`}
+    automationId={automationIdOf({ prefix: AppRowIdPrefix.LIMIT, key: app.id })}
     automationName={`Timer of ${app.name}`}
     bind:selectedIndex={() => LIMITS.indexOf(app.rules.limitMinutes), pickLimit}
   >
@@ -111,14 +113,14 @@
   </ComboBox>
   <CheckBox
     class="focus"
-    automationId={`focus-${app.id}`}
+    automationId={automationIdOf({ prefix: AppRowIdPrefix.FOCUS, key: app.id })}
     content="Focus"
     toolTip="Put it away while focus mode is on"
     bind:isChecked={() => app.rules.isDistracting, isChecked => change({ isDistracting: isChecked === true })}
   />
   <CheckBox
     class="remind"
-    automationId={`remind-${app.id}`}
+    automationId={automationIdOf({ prefix: AppRowIdPrefix.REMIND, key: app.id })}
     content="Remind"
     toolTip="Say every 15 minutes how long you have been in it"
     bind:isChecked={() => app.rules.hasReminders, isChecked => change({ hasReminders: isChecked === true })}

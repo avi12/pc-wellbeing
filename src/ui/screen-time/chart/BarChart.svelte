@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { automationIdOf } from "#src/ui/shared/automation-id.ts";
   import { BarLook } from "#src/ui/screen-time/chart/bar-look.ts";
   import ChartBar from "#src/ui/screen-time/chart/ChartBar.svelte";
   import { StackPanel, TextBlock } from "winui-svelte/components";
@@ -48,7 +49,7 @@
   <StackPanel class="bars">
     {#each props.bars as bar, iBar (iBar)}
       <ChartBar
-        automationId={`${props.idPrefix}-${iBar}`}
+        automationId={automationIdOf({ prefix: props.idPrefix, key: iBar })}
         barWidth={props.barWidth}
         look={lookOf(iBar)}
         onpick={() => props.onpick(iBar)}

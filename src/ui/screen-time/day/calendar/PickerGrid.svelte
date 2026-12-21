@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { automationIdOf } from "#src/ui/shared/automation-id.ts";
   import type { CalendarCell } from "#src/ui/screen-time/day/calendar/calendar-mode.ts";
   import HeatCell from "#src/ui/screen-time/day/calendar/HeatCell.svelte";
   import { Grid } from "winui-svelte/components";
@@ -20,7 +21,7 @@
 <Grid class="picker">
   {#each props.cells as cell, iCell (cell.key)}
     <Grid style:grid-column={(iCell % COLUMNS) + 1} style:grid-row={Math.floor(iCell / COLUMNS) + 1}>
-      <HeatCell automationId={`${props.idPrefix}-${iCell}`} {cell} height={CELL_HEIGHT} width={CELL_WIDTH} />
+      <HeatCell automationId={automationIdOf({ prefix: props.idPrefix, key: iCell })} {cell} height={CELL_HEIGHT} width={CELL_WIDTH} />
     </Grid>
   {/each}
 </Grid>

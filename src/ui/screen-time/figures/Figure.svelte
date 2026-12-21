@@ -1,4 +1,6 @@
 <script lang="ts">
+  import { automationIdOf } from "#src/ui/shared/automation-id.ts";
+  import { CHANGE_SUFFIX } from "#src/ui/screen-time/automation-ids.ts";
   import { Direction } from "#src/core/insights/signals/change.ts";
   import type { FigureChanges } from "#src/core/usage/span/period-summary.ts";
   import type { Period } from "#src/core/usage/span/period.ts";
@@ -47,7 +49,7 @@
   <TextBlock class="figure tabular" automationId={props.automationId}>{props.value}</TextBlock>
   <IconText glyph={props.glyph} isQuiet text={props.label} />
   {#if changed}
-    <StackPanel class="change" automationId={`${props.automationId}-change`}>
+    <StackPanel class="change" automationId={automationIdOf({ prefix: props.automationId, key: CHANGE_SUFFIX })}>
       {#if changed.direction}
         <FontIcon class="change-icon" glyph={DIRECTION_GLYPHS[changed.direction]} />
       {/if}
