@@ -1,4 +1,5 @@
 <script lang="ts">
+  import Switch from "#src/ui/shared/Switch.svelte";
   import IconText from "#src/ui/shared/IconText.svelte";
   import AppRow from "#src/ui/apps/AppRow.svelte";
   import { noMatchLabel, searchApps } from "#src/ui/shared/search/app-search.ts";
@@ -10,7 +11,7 @@
   import { ActionKind } from "#src/ui/view.ts";
   import type { Act, AppView, FocusView } from "#src/ui/view.ts";
   import { clockLabel } from "#src/ui/text/dates.ts";
-  import { Button, Grid, ScrollViewer, StackPanel, TextBlock, ToggleSwitch } from "winui-svelte/components";
+  import { Button, Grid, ScrollViewer, StackPanel, TextBlock } from "winui-svelte/components";
   import { SettingsCard } from "winui-svelte/settings";
 
   interface Props {
@@ -50,10 +51,11 @@
         {#if canTakeBreak}
           <Button automationId="take-break" onclick={() => props.act({ kind: ActionKind.TAKE_BREAK })}><IconText glyph="Stopwatch" text="Take 5 minutes" /></Button>
         {/if}
-        <ToggleSwitch
+        <Switch
           automationId="focus"
           automationName="Focus mode"
-          bind:isOn={() => props.focus.isOn, isOn => props.act({
+          isOn={props.focus.isOn}
+          onchange={isOn => void props.act({
             kind: ActionKind.SET_FOCUS,
             isOn
           })}

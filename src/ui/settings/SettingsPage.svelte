@@ -1,4 +1,5 @@
 <script lang="ts">
+  import Switch from "#src/ui/shared/Switch.svelte";
   import { untrack } from "svelte";
   import { localModelOf } from "#src/core/model-status.ts";
   import { SummarySource } from "#src/core/insights/summary-source.ts";
@@ -9,7 +10,7 @@
   import { ActionKind } from "#src/ui/view.ts";
   import type { Act, ViewState } from "#src/ui/view.ts";
   import type { FluentGlyphName } from "winui-svelte/components";
-  import { Button, StackPanel, TextBlock, ToggleSwitch } from "winui-svelte/components";
+  import { Button, StackPanel, TextBlock } from "winui-svelte/components";
   import { SettingsCard, SettingsExpander } from "winui-svelte/settings";
   import { exitApplication } from "winui-svelte/window";
 
@@ -48,7 +49,7 @@
 
 {#snippet toggleCard(toggle: Toggle)}
   <SettingsCard description={toggle.description} header={toggle.header} headerIcon={toggle.glyph}>
-    <ToggleSwitch automationId={toggle.automationId} automationName={toggle.header} bind:isOn={() => toggle.isOn, toggle.onchange} />
+    <Switch automationId={toggle.automationId} automationName={toggle.header} isOn={toggle.isOn} onchange={toggle.onchange} />
   </SettingsCard>
 {/snippet}
 
@@ -85,11 +86,7 @@
       headerIcon="Robot"
       bind:isExpanded={() => isAiOpen, isOpen => (isAiOpen = isOpen)}
     >
-      <ToggleSwitch
-        automationId="ai-summaries"
-        automationName={AI_HEADER}
-        bind:isOn={() => props.view.isAiSummaryOn, setAiSummaries}
-      />
+      <Switch automationId="ai-summaries" automationName={AI_HEADER} isOn={props.view.isAiSummaryOn} onchange={setAiSummaries} />
       {#snippet items()}
         <SummarySourceCard act={props.act} {localName} source={props.view.summarySource} />
         {#if isLocalPicked}
