@@ -9,12 +9,18 @@ export const folderSchema = z.string().min(1);
 export const dataFolderSchema = folderSchema.brand("DataFolder");
 export type DataFolder = z.infer<typeof dataFolderSchema>;
 
+/** The folders a data folder holds beside its database */
+const Subfolder = {
+  ICONS: "icons",
+  MODEL: "model"
+} as const;
+
 /** Where app and tray icons are saved, inside a data folder */
 export function iconFolderOf(dataFolder: DataFolder) {
-  return path.join(dataFolder, "icons");
+  return path.join(dataFolder, Subfolder.ICONS);
 }
 
 /** Where the model and its runner are downloaded, inside a data folder */
 export function modelFolderOf(dataFolder: DataFolder) {
-  return path.join(dataFolder, "model");
+  return path.join(dataFolder, Subfolder.MODEL);
 }
