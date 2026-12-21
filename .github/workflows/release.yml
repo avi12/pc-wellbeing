@@ -15,7 +15,7 @@ permissions:
   contents: write
 
 env:
-  WINUI_SVELTE_REF: main
+  WINUI_SVELTE_REF: d73bb88d8b60eab873033fa192c2411464609ea0
 
 jobs:
   release:
