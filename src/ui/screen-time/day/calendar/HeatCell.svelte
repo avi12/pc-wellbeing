@@ -15,12 +15,10 @@
   const cell = $derived(props.cell);
   // The accent drawn at the cell's heat; no heat draws nothing
   const fill = $derived(HEAT_STOPS[cell.level - 1] ?? 0);
-  const width = $derived(`${props.width}px`);
-  const height = $derived(`${props.height}px`);
 </script>
 
 {#snippet face()}
-  <Grid style:width style:height class="face">
+  <Grid style:width="{props.width}px" style:height="{props.height}px" class="face">
     <Border style:opacity={fill} class="heat" />
     <StackPanel class="words">
       {#if cell.isHighHeat}

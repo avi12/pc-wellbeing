@@ -32,7 +32,6 @@
       return isLabeled ? [props.labelOf(iBar)] : [];
     })
   );
-  const labelWidth = $derived(`${props.width * props.labelEvery}px`);
 
   function lookOf(iBar: number) {
     const isNarrowed = props.picked !== null;
@@ -61,7 +60,7 @@
   </StackPanel>
   <StackPanel class="bars">
     {#each labels as label, iLabel (iLabel)}
-      <TextBlock style:width={labelWidth} class="quiet small label tabular">{label}</TextBlock>
+      <TextBlock style:width="{props.width * props.labelEvery}px" class="quiet small label tabular">{label}</TextBlock>
     {/each}
   </StackPanel>
 </StackPanel>

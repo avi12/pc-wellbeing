@@ -25,7 +25,6 @@
 
   const props: Props = $props();
   const isUnused = $derived(props.share === 0);
-  const pickedSummary = $derived(`${props.summary}, showing its apps`);
   const height = $derived(`${Math.max(Math.round(props.share * PLOT_HEIGHT), MIN_BAR_HEIGHT)}px`);
   const width = $derived(`${props.width}px`);
   const barWidth = $derived(`${props.barWidth}px`);
@@ -34,7 +33,7 @@
 {#if isUnused}
   <Grid style:width style:min-width={width} class="slot" automationId={props.automationId} automationName={props.summary} />
 {:else if props.look === BarLook.PICKED}
-  <Button style:width style:min-width={width} class="slot" automationId={props.automationId} automationName={pickedSummary} onclick={props.onpick} resources={HOVER_RESOURCES} toolTip={props.summary}>
+  <Button style:width style:min-width={width} class="slot" automationId={props.automationId} automationName="{props.summary}, showing its apps" onclick={props.onpick} resources={HOVER_RESOURCES} toolTip={props.summary}>
     <Grid style:width={barWidth} class="plot"><Border style:height class="bar grow" /></Grid>
   </Button>
 {:else if props.look === BarLook.DIMMED}
