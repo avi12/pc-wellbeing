@@ -4,11 +4,9 @@ import path from "node:path";
 import { install, uninstall } from "winui-svelte/updater";
 
 import { PRODUCT_ID, PRODUCT_NAME } from "#src/core/product.ts";
+import { ICON_FILE } from "#src/core/product.ts";
 import { executableOf, VERSION_FILE, versionFolderOf } from "#src/core/release.ts";
 import { z } from "#src/core/zod.ts";
-
-/** The icon the release build copies beside the app, shown in Add or remove programs */
-export const ICON_FILE = "icon.ico";
 
 const STAGING_SUFFIX = ".staging";
 const versionFileSchema = z.object({

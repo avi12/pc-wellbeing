@@ -7,9 +7,9 @@ import { buildApp } from "winui-svelte/vite";
 
 import config from "#root/winui.config.ts";
 import { EXECUTABLE_NAME, PRODUCT_ID, PRODUCT_NAME } from "#src/core/product.ts";
+import { ICON_FILE } from "#src/core/product.ts";
 import { RELEASE_NAME, VERSION_FILE } from "#src/core/release.ts";
 import { z } from "#src/core/zod.ts";
-import { ICON_FILE } from "#src/host/update/installation.ts";
 
 import { buildSetupProgram } from "./release/setup-program.ts";
 import { buildSingleExecutable } from "./release/single-executable.ts";

@@ -3,7 +3,7 @@ import path from "node:path";
 
 import { defineConfig } from "winui-svelte/config";
 
-import { PRODUCT_ID } from "#src/core/product.ts";
+import { ICON_FILE, PRODUCT_ID } from "#src/core/product.ts";
 
 const WINDOW_FOLDER = path.join(import.meta.dirname, "src", "window");
 // Copilot's token helper is run by PowerShell from beside the host's code, so the bundle carries it too
@@ -24,7 +24,10 @@ export default defineConfig({
     outDirectory: "dist-app"
   },
   hooks: {
-    "build:done": ({ root, outDirectory }) =>
-      copyFile(COPILOT_TOKEN_SCRIPT, path.join(path.resolve(root, outDirectory), path.basename(COPILOT_TOKEN_SCRIPT)))
+    async "build:done"({ root, outDirectory }) {
+      const output = path.resolve(root, outDirectory);
+      await copyFile(COPILOT_TOKEN_SCRIPT, path.join(output, path.basename(COPILOT_TOKEN_SCRIPT)));
+      await copyFile(path.join(root, "assets", ICON_FILE), path.join(output, ICON_FILE));
+    }
   }
 });
