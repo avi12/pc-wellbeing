@@ -9,24 +9,28 @@ export const Page = {
 
 export type Page = (typeof Page)[keyof typeof Page];
 
-/** Each page's name, in the navigation and as its title, and its icon */
+/** Each page's name, in the navigation and as its title, its icon, and whether the whole page scrolls or it fills the window and scrolls only its own part */
 export const PAGE_DETAILS = {
   [Page.SCREEN_TIME]: {
     label: "Screen time",
-    glyph: "AreaChart"
+    glyph: "AreaChart",
+    isScrolling: false
   },
   [Page.APPS]: {
     label: "Apps and limits",
-    glyph: "AllApps"
+    glyph: "AllApps",
+    isScrolling: false
   },
   [Page.SETTINGS]: {
     label: "Settings",
-    glyph: "Settings"
+    glyph: "Settings",
+    isScrolling: true
   }
 } as const satisfies Record<
   Page,
   {
     label: string;
     glyph: FluentGlyphName;
+    isScrolling: boolean;
   }
 >;

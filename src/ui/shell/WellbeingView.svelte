@@ -9,13 +9,12 @@
   import type { Action, ViewState } from "#src/ui/view.ts";
   import { displayLocale } from "#src/ui/text/display-locale.svelte.ts";
   import { untrack } from "svelte";
+  import type { Snippet } from "svelte";
   import { unboxed } from "winui-svelte";
   import { FontIcon, Grid, NavigationView, NavigationViewItem } from "winui-svelte/components";
   import { hostState } from "winui-svelte/state";
   import type { HostChannel } from "winui-svelte/state";
 
-  /** Pages that fill the window and scroll only their own part */
-  const LIST_PAGES: ReadonlySet<Page> = new Set([Page.SCREEN_TIME, Page.APPS]);
 
   interface Props {
     channel: HostChannel;
@@ -32,6 +31,13 @@
   let page = $state<Page>(Page.SCREEN_TIME);
 
   const view = $derived(host.current);
+
+  /** What each page draws */
+  const PAGE_VIEWS = {
+    [Page.SCREEN_TIME]: screenTimePage,
+    [Page.APPS]: appsPage,
+    [Page.SETTINGS]: settingsPage
+  } satisfies Record<Page, Snippet<[ViewState]>>;
 
   // The labels made from the locale follow it the moment the host sends a new one
   $effect.pre(() => {
@@ -96,19 +102,25 @@
   <Grid class="content">
     {#if view}
       {#key page}
-        <PageFrame isScrolling={!LIST_PAGES.has(page)}>
-          {#if page === Page.SCREEN_TIME}
-            <ScreenTimePage {act} openSettings={() => (page = Page.SETTINGS)} {view} />
-          {:else if page === Page.APPS}
-            <AppsPage {act} apps={view.apps} focus={view.focus} />
-          {:else}
-            <SettingsPage {act} {view} />
-          {/if}
+        <PageFrame isScrolling={PAGE_DETAILS[page].isScrolling}>
+          {@render PAGE_VIEWS[page](view)}
         </PageFrame>
       {/key}
     {/if}
   </Grid>
 </NavigationView>
+
+{#snippet screenTimePage(shown: ViewState)}
+  <ScreenTimePage {act} openSettings={() => (page = Page.SETTINGS)} view={shown} />
+{/snippet}
+
+{#snippet appsPage(shown: ViewState)}
+  <AppsPage {act} apps={shown.apps} focus={shown.focus} />
+{/snippet}
+
+{#snippet settingsPage(shown: ViewState)}
+  <SettingsPage {act} view={shown} />
+{/snippet}
 
 <style>
   .content {
