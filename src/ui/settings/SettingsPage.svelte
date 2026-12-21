@@ -1,5 +1,7 @@
 <script lang="ts">
+  import { LAYOUT_SLIDE } from "#src/ui/shared/motion.ts";
   import { untrack } from "svelte";
+  import { implicitLayoutAnimation } from "winui-svelte/implicit-layout-animation";
   import { localModelOf } from "#src/core/model-status.ts";
   import { SummarySource } from "#src/core/insights/summary-source.ts";
   import { PRODUCT_NAME } from "#src/core/product.ts";
@@ -52,7 +54,7 @@
   </SettingsCard>
 {/snippet}
 
-<StackPanel class="groups">
+<StackPanel class="groups" {@attach implicitLayoutAnimation(LAYOUT_SLIDE)}>
   <TextBlock class="page-title">{PAGE_DETAILS[Page.SETTINGS].label}</TextBlock>
   <StackPanel class="group">
     {@render toggleCard({
