@@ -1,4 +1,4 @@
-import { sumOf } from "#src/core/duration.ts";
+import { HOURS_PER_DAY, sumOf } from "#src/core/duration.ts";
 import type { AppId } from "#src/core/usage/app-id.ts";
 import type { DayKey } from "#src/core/usage/week.ts";
 
@@ -6,8 +6,6 @@ import { appSlicesOf, SliceUnit, usageRowsOf } from "./periods.ts";
 import type { UsagePeriod } from "./periods.ts";
 import { longestFirst } from "./week-usage.ts";
 import type { DayApp } from "./week-usage.ts";
-
-const HOURS_PER_DAY = 24;
 
 /** Each clock hour's apps on `day`, the longest first; a day that sets the clock back lives one hour twice, and both count on it */
 function hourAppsOf({ day, periods, timeZone }: { day: DayKey; periods: readonly UsagePeriod[]; timeZone: string }) {
