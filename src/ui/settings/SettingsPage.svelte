@@ -8,6 +8,8 @@
   import type { Act, ViewState } from "#src/ui/view.ts";
   import type { FluentGlyphName } from "winui-svelte/components";
   import { Button, StackPanel, TextBlock, ToggleSwitch } from "winui-svelte/components";
+  import { SECTION_SLIDE } from "#src/ui/shared/motion.ts";
+  import { slide } from "svelte/transition";
   import { SettingsCard } from "winui-svelte/settings";
   import { exitApplication } from "winui-svelte/window";
 
@@ -76,8 +78,12 @@
         })
     })}
     {#if props.view.isAiSummaryOn}
-      <SummarySourceCard act={props.act} {localName} source={props.view.summarySource} />
-      <ModelCard act={props.act} model={props.view.model} source={props.view.summarySource} />
+      <border transition:slide={SECTION_SLIDE}>
+        <StackPanel class="cards">
+          <SummarySourceCard act={props.act} {localName} source={props.view.summarySource} />
+          <ModelCard act={props.act} model={props.view.model} source={props.view.summarySource} />
+        </StackPanel>
+      </border>
     {/if}
   </StackPanel>
 
@@ -106,7 +112,8 @@
     gap: 20px;
   }
 
-  .group {
+  .group,
+  .cards {
     gap: 4px;
   }
 
