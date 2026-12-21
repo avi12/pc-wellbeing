@@ -1,6 +1,7 @@
 <script lang="ts">
   import { untrack } from "svelte";
   import { localModelOf } from "#src/core/model-status.ts";
+  import { SummarySource } from "#src/core/insights/summary-source.ts";
   import { PRODUCT_NAME } from "#src/core/product.ts";
   import ModelCard from "#src/ui/settings/ModelCard.svelte";
   import SummarySourceCard from "#src/ui/settings/SummarySourceCard.svelte";
@@ -31,6 +32,8 @@
 
   const props: Props = $props();
   const localName = $derived(localModelOf(props.view.model).name);
+  // Copilot uses a model already on this PC as its stand-in, but never offers to download one
+  const isLocalPicked = $derived(props.view.summarySource === SummarySource.LOCAL);
   // Open while summaries are on; the chevron can still fold it away
   let isAiOpen = $state(untrack(() => props.view.isAiSummaryOn));
 
@@ -90,8 +93,10 @@
       {#snippet items()}
         <StackPanel class="nested">
           <SummarySourceCard act={props.act} {localName} source={props.view.summarySource} />
-          <Border class="divider" />
-          <ModelCard act={props.act} model={props.view.model} source={props.view.summarySource} />
+          {#if isLocalPicked}
+            <Border class="divider" />
+            <ModelCard act={props.act} model={props.view.model} />
+          {/if}
         </StackPanel>
       {/snippet}
     </SettingsExpander>
