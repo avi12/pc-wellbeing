@@ -8,7 +8,7 @@ import { monthStartOf } from "#src/core/usage/calendar/month.ts";
 import type { WeekRules } from "#src/core/usage/week.ts";
 import { addDays, dayKeyOf } from "#src/core/usage/week.ts";
 import type { DayKey } from "#src/core/usage/week.ts";
-import type { ModelInstaller } from "#src/host/ai/model-installer.ts";
+import type { ModelInstaller } from "#src/host/ai/local/model-installer.ts";
 import type { AppStore } from "#src/host/storage/app-store.ts";
 import type { SettingsStore } from "#src/host/storage/settings-store.ts";
 import type { Autostart } from "#src/host/system/autostart.ts";

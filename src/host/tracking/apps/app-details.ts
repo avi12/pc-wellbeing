@@ -1,5 +1,5 @@
 import type { ExecutablePath } from "#src/core/usage/app-id.ts";
-import { createAppIconReader } from "#src/host/system/app-icon.ts";
+import { createAppIconReader } from "#src/host/system/icons/app-icon.ts";
 import { readStoreApp } from "#src/host/system/store-app.ts";
 
 import { createAppNameReader } from "./app-name.ts";

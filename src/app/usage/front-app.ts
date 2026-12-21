@@ -5,7 +5,7 @@ import path from "node:path";
 import { iconPathSchema } from "#src/core/usage/app-id.ts";
 import type { AppId, ExecutablePath } from "#src/core/usage/app-id.ts";
 import type { AppStore } from "#src/host/storage/app-store.ts";
-import { appIdOf } from "#src/host/tracking/app-identity.ts";
+import { appIdOf } from "#src/host/tracking/apps/app-identity.ts";
 import type { FrontWindow, ProcessId, WindowHandle } from "#src/host/tracking/front-window.ts";
 
 const ICON_NAME_LENGTH = 16;

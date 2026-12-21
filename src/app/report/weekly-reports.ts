@@ -6,7 +6,7 @@ import { reportTimeOf } from "#src/core/report/schedule.ts";
 import { nextWeek, weekStartOf } from "#src/core/usage/week.ts";
 import type { WeekRules } from "#src/core/usage/week.ts";
 import type { DayKey } from "#src/core/usage/week.ts";
-import type { ModelInstaller } from "#src/host/ai/model-installer.ts";
+import type { ModelInstaller } from "#src/host/ai/local/model-installer.ts";
 import type { SummaryWriter } from "#src/host/ai/summary-writer.ts";
 import type { ReportStore } from "#src/host/storage/report-store.ts";
 import type { SettingsStore } from "#src/host/storage/settings-store.ts";

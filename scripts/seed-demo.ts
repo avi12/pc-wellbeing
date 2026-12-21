@@ -13,7 +13,7 @@ import { createAppStore } from "#src/host/storage/app-store.ts";
 import { dataFolderSchema } from "#src/host/storage/data-folder.ts";
 import { openDatabase } from "#src/host/storage/database.ts";
 import { createEventStore } from "#src/host/storage/event-store.ts";
-import { createAppIconReader } from "#src/host/system/app-icon.ts";
+import { createAppIconReader } from "#src/host/system/icons/app-icon.ts";
 
 // Fills a data folder with three weeks of made-up usage, so the app has reports
 // to show. Run as `bun run demo`; it never touches the real usage
