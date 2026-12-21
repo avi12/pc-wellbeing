@@ -4,6 +4,7 @@ import { defineBackground } from "winui-svelte/entrypoints";
 
 import { startHost } from "#src/app/host.ts";
 import { instanceKeyOf, parseLaunchOptions } from "#src/app/launch-options.ts";
+import { runInstallSteps } from "#src/app/update/install-steps.ts";
 
 const FIRST_ARGUMENT = 2;
 
@@ -12,6 +13,17 @@ const FIRST_ARGUMENT = 2;
 export default defineBackground({
   async main({ isDev }) {
     const args = process.argv.slice(FIRST_ARGUMENT);
+    // An uninstall, the setup's first start, or an old shortcut handing over to a newer version
+    if (
+      await runInstallSteps({
+        args,
+        appFolder: import.meta.dirname,
+        isDev
+      })
+    ) {
+      process.exit(0);
+    }
+
     const { isBackground, dataFolder } = parseLaunchOptions({
       args,
       localAppData: process.env["LOCALAPPDATA"] ?? ""
@@ -46,6 +58,7 @@ export default defineBackground({
     stopSwaps();
     host.stop();
     instance.release();
+    host.handOver();
     process.exit(0);
   }
 });

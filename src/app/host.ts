@@ -9,6 +9,7 @@ import { noticeText } from "#src/app/limits/notice-text.ts";
 import type { TrayNotice } from "#src/app/limits/notice-text.ts";
 import { createWeekReader } from "#src/app/report/week-reader.ts";
 import { createWeeklyReports } from "#src/app/report/weekly-reports.ts";
+import { createAutoUpdate } from "#src/app/update/auto-update.ts";
 import { createFrontAppReader } from "#src/app/usage/front-app.ts";
 import { createUsageHistory } from "#src/app/usage/usage-history.ts";
 import { createUsageRecorder } from "#src/app/usage/usage-recorder.ts";
@@ -28,7 +29,7 @@ import { openDatabase } from "#src/host/storage/database.ts";
 import { createEventStore } from "#src/host/storage/event-store.ts";
 import { createReportStore } from "#src/host/storage/report-store.ts";
 import { createSettingsStore } from "#src/host/storage/settings-store.ts";
-import { BACKGROUND_FLAG, createAutostart } from "#src/host/system/autostart.ts";
+import { autostartCommand, createAutostart } from "#src/host/system/autostart.ts";
 import { createMinimizer } from "#src/host/system/minimize.ts";
 import { createRegion } from "#src/host/system/region.ts";
 import { writeTrayIcons } from "#src/host/system/tray-icons.ts";
@@ -85,7 +86,15 @@ export function startHost({
   });
   const autostart = createAutostart({
     registry,
-    command: `conhost.exe --headless "${process.execPath}" "${path.join(appFolder, "main.js")}" ${BACKGROUND_FLAG}`
+    command: autostartCommand({
+      executable: process.execPath,
+      appFolder
+    })
+  });
+  const updates = createAutoUpdate({
+    appFolder,
+    registry,
+    onError: logError
   });
   const installer = createModelInstaller({
     paths: modelPaths,
@@ -214,6 +223,13 @@ export function startHost({
             })
         }
       ],
+      update: {
+        isReady: updates.isReady,
+        restart() {
+          updates.requestRestart();
+          quit();
+        }
+      },
       quit
     }),
     extras: [balloons, themedIcon]
@@ -221,6 +237,7 @@ export function startHost({
 
   recorder.start();
   weekly.job.start();
+  updates.start();
   // A changed region changes how dates read and where the week starts: the window shows it at once
   const regionTimer = setInterval(() => {
     if (region.refresh()) {
@@ -234,7 +251,10 @@ export function startHost({
     show: session.show,
     /** Sends the window the state again, as the code that builds it is now */
     republish: wellbeing.publish,
+    /** After the single instance is released: starts a newer version the user asked for, and moves Start with Windows to it */
+    handOver: updates.handOver,
     stop() {
+      updates.stop();
       weekly.job.stop();
       recorder.stop();
       clearInterval(regionTimer);

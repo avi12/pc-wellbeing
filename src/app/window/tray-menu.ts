@@ -12,14 +12,22 @@ export interface TraySwitch {
   toggle(): void;
 }
 
-/** Open (the double click's row, so bold), the switches, Quit */
+/** A newer version waiting for a restart */
+export interface TrayUpdate {
+  isReady(): boolean;
+  restart(): void;
+}
+
+/** Open (the double click's row, so bold), the switches, Restart to update while one waits, Quit */
 export function createTrayMenu({
   open,
   switches,
+  update,
   quit
 }: {
   open(): void;
   switches: readonly TraySwitch[];
+  update: TrayUpdate;
   quit(): void;
 }) {
   return defineMenu([
@@ -44,6 +52,13 @@ export function createTrayMenu({
     {
       kind: SEPARATOR,
       id: "end"
+    },
+    {
+      kind: MenuItemKind.COMMAND,
+      id: "update",
+      label: "Restart to update",
+      isVisible: () => update.isReady(),
+      onselect: update.restart
     },
     {
       kind: MenuItemKind.COMMAND,

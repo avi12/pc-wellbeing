@@ -5,3 +5,4 @@ dist-app
 .oxlint-cache
 .svelte-check/
 .winui/
+/release
