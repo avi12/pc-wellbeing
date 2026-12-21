@@ -1,5 +1,4 @@
 import type { AppId } from "#src/core/usage/app-id.ts";
-import { dayKeyOf } from "#src/core/usage/week.ts";
 import type { DayKey } from "#src/core/usage/week.ts";
 
 import { EventType } from "./events.ts";
@@ -14,13 +13,13 @@ const HOURS_PER_DAY = 24;
 /** Each clock hour's apps on `day`, the longest first; a day that sets the clock back lives one hour twice, and both count on it */
 function hourAppsOf({ day, periods, timeZone }: { day: DayKey; periods: readonly UsagePeriod[]; timeZone: string }) {
   const hours = Array.from({ length: HOURS_PER_DAY }, () => new Map<AppId, DayApp>());
-  for (const { start, appId, milliseconds, opens } of appSlicesOf({
+  for (const { day: sliceDay, hour, appId, milliseconds, opens } of appSlicesOf({
     periods,
     unit: SliceUnit.HOUR,
     timeZone
   })) {
-    const apps = hours[start.hour];
-    const isOfDay = dayKeyOf(start) === day;
+    const apps = hours[hour];
+    const isOfDay = sliceDay === day;
     if (apps === undefined || !isOfDay) {
       continue;
     }

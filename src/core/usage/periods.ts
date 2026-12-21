@@ -3,10 +3,13 @@ import type { Timestamp } from "#src/core/duration.ts";
 import { appIdSchema } from "#src/core/usage/app-id.ts";
 import type { AppId } from "#src/core/usage/app-id.ts";
 import { dayKeyOf } from "#src/core/usage/week.ts";
+import type { DayKey } from "#src/core/usage/week.ts";
 import { z } from "#src/core/zod.ts";
 
 import { EventType, localTimeOf, offsetMinutesOf, offsetZoneOf, usageEventSchema } from "./events.ts";
 import type { UsageEvent } from "./events.ts";
+import { createLocalDays, steadyHourEndOf, steadyHourOf } from "./local-days.ts";
+import type { LocalDay, LocalDays } from "./local-days.ts";
 import type { UsageRow } from "./week-usage.ts";
 
 /** An app that returns sooner never really left; Android allows 250 ms, but here the front window is read once a second */
@@ -77,8 +80,21 @@ export type SliceUnit = (typeof SliceUnit)[keyof typeof SliceUnit];
  * The time zone a period is cut in: this PC's `timeZone` when it had the period's offset at the start, so a
  * daylight-saving change inside the period moves the hours, else the offset itself, as on a trip
  */
-function zoneOfPeriod({ period, timeZone }: { period: UsagePeriod; timeZone: string }) {
-  const isHere = offsetMinutesOf(instantOf(period.start).toZonedDateTimeISO(timeZone)) === period.offsetMinutes;
+function zoneOfPeriod({
+  period,
+  timeZone,
+  localDayOf
+}: {
+  period: UsagePeriod;
+  timeZone: string;
+  localDayOf: LocalDays;
+}) {
+  const offsetHere =
+    localDayOf({
+      timestamp: period.start,
+      timeZone
+    }).offsetMinutes ?? offsetMinutesOf(instantOf(period.start).toZonedDateTimeISO(timeZone));
+  const isHere = offsetHere === period.offsetMinutes;
   if (isHere) {
     return timeZone;
   }
@@ -86,44 +102,95 @@ function zoneOfPeriod({ period, timeZone }: { period: UsagePeriod; timeZone: str
   return offsetZoneOf(period.offsetMinutes);
 }
 
-/** The moment the local hour or day of `time` ends */
-function unitEnd({ time, unit }: { time: Temporal.ZonedDateTime; unit: SliceUnit }) {
-  if (unit === SliceUnit.DAY) {
-    return time.toPlainDate().add({ days: 1 }).toZonedDateTime(time.timeZoneId);
+/** Where the slice that starts at `timestamp` ends, and its local hour; Temporal only on a day the clock changes */
+function cutOf({
+  timestamp,
+  unit,
+  zone,
+  local
+}: {
+  timestamp: number;
+  unit: SliceUnit;
+  zone: string;
+  local: LocalDay;
+}) {
+  const { offsetMinutes } = local;
+  if (offsetMinutes !== null) {
+    const isDay = unit === SliceUnit.DAY;
+    return {
+      hour: steadyHourOf({
+        timestamp,
+        offsetMinutes
+      }),
+      end: isDay
+        ? local.end
+        : steadyHourEndOf({
+            timestamp,
+            offsetMinutes
+          })
+    };
   }
 
-  return time
-    .round({
-      smallestUnit: "hour",
-      roundingMode: "floor"
-    })
-    .add({ hours: 1 });
+  const time = Temporal.Instant.fromEpochMilliseconds(timestamp).toZonedDateTimeISO(zone);
+  if (unit === SliceUnit.DAY) {
+    return {
+      hour: time.hour,
+      end: local.end
+    };
+  }
+
+  return {
+    hour: time.hour,
+    end: time
+      .round({
+        smallestUnit: "hour",
+        roundingMode: "floor"
+      })
+      .add({ hours: 1 }).epochMilliseconds
+  };
 }
 
 /** Cuts a period where a local hour or day ends, in `timeZone` (see `zoneOfPeriod`) */
-function slicePeriod({ period, unit, timeZone }: { period: UsagePeriod; unit: SliceUnit; timeZone: string }) {
+function slicePeriod({
+  period,
+  unit,
+  timeZone,
+  localDayOf
+}: {
+  period: UsagePeriod;
+  unit: SliceUnit;
+  timeZone: string;
+  localDayOf: LocalDays;
+}) {
   const zone = zoneOfPeriod({
     period,
-    timeZone
+    timeZone,
+    localDayOf
   });
   const slices: {
-    start: Temporal.ZonedDateTime;
+    day: DayKey;
+    hour: number;
     milliseconds: number;
   }[] = [];
-  let start = instantOf(period.start).toZonedDateTimeISO(zone);
-  while (start.epochMilliseconds < period.end) {
-    const sliceEnd = Math.min(
-      unitEnd({
-        time: start,
-        unit
-      }).epochMilliseconds,
-      period.end
-    );
-    slices.push({
-      start,
-      milliseconds: sliceEnd - start.epochMilliseconds
+  let start: number = period.start;
+  while (start < period.end) {
+    const local = localDayOf({
+      timestamp: start,
+      timeZone: zone
     });
-    start = Temporal.Instant.fromEpochMilliseconds(sliceEnd).toZonedDateTimeISO(zone);
+    const { hour, end } = cutOf({
+      timestamp: start,
+      unit,
+      zone,
+      local
+    });
+    const sliceEnd = Math.min(end, period.end);
+    slices.push({
+      day: local.day,
+      hour,
+      milliseconds: sliceEnd - start
+    });
+    start = sliceEnd;
   }
   return slices;
 }
@@ -147,6 +214,7 @@ export function appSlicesOf({
   timeZone: string;
 }) {
   const lastEnds = new Map<AppId, number>();
+  const localDayOf = createLocalDays();
   return periods.flatMap(period => {
     const { appId, start, end } = period;
     const lastEnd = lastEnds.get(appId);
@@ -156,11 +224,13 @@ export function appSlicesOf({
     return slicePeriod({
       period,
       unit,
-      timeZone
-    }).map(({ start: sliceStart, milliseconds }, i) => {
+      timeZone,
+      localDayOf
+    }).map(({ day, hour, milliseconds }, i) => {
       const isOpening = isOpen && i === 0;
       return {
-        start: sliceStart,
+        day,
+        hour,
         appId,
         milliseconds,
         opens: isOpening ? 1 : 0
@@ -172,12 +242,11 @@ export function appSlicesOf({
 /** Time and opens per app and day; an open counts on the day it happened */
 export function usageRowsOf({ periods, timeZone }: { periods: readonly UsagePeriod[]; timeZone: string }) {
   const rows = new Map<string, UsageRow>();
-  for (const { start, appId, milliseconds, opens } of appSlicesOf({
+  for (const { day, appId, milliseconds, opens } of appSlicesOf({
     periods,
     unit: SliceUnit.DAY,
     timeZone
   })) {
-    const day = dayKeyOf(start);
     const key = `${day} ${appId}`;
     const row = rows.get(key);
     rows.set(key, {
