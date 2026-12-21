@@ -19,12 +19,15 @@
     select(day: DayKey): void;
   }
 
+  /** The grid row of the first week, under the weekday names */
+  const FIRST_DAY_ROW = 2;
+
   const props: Props = $props();
   let isOpen = $state(false);
 
   const month = $derived(props.view.month);
   const busiest = $derived(month.days.find(({ day }) => day === month.busiest));
-  const weekdays = $derived(month.days.slice(0, DAYS_PER_WEEK).map(({ day }) => weekdayLabel(day)));
+  const firstWeek = $derived(month.days.slice(0, DAYS_PER_WEEK));
   const canGoBack = $derived(month.start > monthStartOf(props.view.firstDay));
   const canGoOn = $derived(month.start < monthStartOf(props.view.today));
 
@@ -44,18 +47,25 @@
   }
 
   function lookOf(day: DayKey) {
-    if (day === props.day) {
+    const isPicked = day === props.day;
+    if (isPicked) {
       return DayLook.PICKED;
     }
 
-    return day === month.busiest ? DayLook.BUSIEST : DayLook.PLAIN;
+    const isBusiest = day === month.busiest;
+    return isBusiest ? DayLook.BUSIEST : DayLook.PLAIN;
   }
 
   /** What a day's cell says to a screen reader */
   function cellName({ day, milliseconds }: { day: DayKey; milliseconds: number }) {
     const isBusiest = day === month.busiest;
-    const time = milliseconds === 0 ? "no use" : shortDuration(milliseconds);
+    const isUnused = milliseconds === 0;
+    const time = isUnused ? "no use" : shortDuration(milliseconds);
     return `${dateLabel(day)}: ${time}${isBusiest ? ", the most this month" : ""}`;
+  }
+
+  function isPickable(day: DayKey) {
+    return day >= props.view.firstDay && day <= props.view.today;
   }
 </script>
 
@@ -78,15 +88,15 @@
           </StackPanel>
         </Grid>
         <Grid class="days">
-          {#each weekdays as weekday, i (i)}
-            <TextBlock style:grid-column={i + 1} class="weekday">{weekday}</TextBlock>
+          {#each firstWeek as { day }, iDay (day)}
+            <TextBlock style:grid-column={iDay + 1} class="weekday">{weekdayLabel(day)}</TextBlock>
           {/each}
-          {#each month.days as cell, i (cell.day)}
-            <Grid style:grid-column={(i % DAYS_PER_WEEK) + 1} style:grid-row={Math.floor(i / DAYS_PER_WEEK) + 2}>
+          {#each month.days as cell, iDay (cell.day)}
+            <Grid style:grid-column={(iDay % DAYS_PER_WEEK) + 1} style:grid-row={Math.floor(iDay / DAYS_PER_WEEK) + FIRST_DAY_ROW}>
               <DayCell
                 name={cellName(cell)}
                 day={cell.day}
-                isEnabled={cell.day >= props.view.firstDay && cell.day <= props.view.today}
+                isEnabled={isPickable(cell.day)}
                 isInMonth={monthStartOf(cell.day) === month.start}
                 isToday={cell.day === props.view.today}
                 look={lookOf(cell.day)}

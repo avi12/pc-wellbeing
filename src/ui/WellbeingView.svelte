@@ -10,11 +10,7 @@
   import { displayLocale } from "#src/ui/display-locale.svelte.ts";
   import { untrack } from "svelte";
   import { unboxed } from "winui-svelte";
-  import {
-    FontIcon,
-    Grid, NavigationView,
-    NavigationViewItem
-  } from "winui-svelte/components";
+  import { FontIcon, Grid, NavigationView, NavigationViewItem } from "winui-svelte/components";
   import type { FluentGlyphName } from "winui-svelte/components";
   import { hostState } from "winui-svelte/state";
   import type { HostChannel } from "winui-svelte/state";
@@ -30,26 +26,41 @@
   /** Pages that fill the window and scroll only their app list */
   const LIST_PAGES: ReadonlySet<Page> = new Set([Page.TODAY, Page.APPS]);
 
-  const PAGE_LABELS: ReadonlyMap<Page, {
-    label: string;
-    glyph: FluentGlyphName 
-  }> = new Map([
-    [Page.TODAY, {
-      label: "Today",
-      glyph: "CalendarDay" 
-    }],
-    [Page.WEEK, {
-      label: "Weekly insights",
-      glyph: "AreaChart" 
-    }],
-    [Page.APPS, {
-      label: "Apps and limits",
-      glyph: "AllApps" 
-    }],
-    [Page.SETTINGS, {
-      label: "Settings",
-      glyph: "Settings" 
-    }]
+  const PAGE_LABELS: ReadonlyMap<
+    Page,
+    {
+      label: string;
+      glyph: FluentGlyphName;
+    }
+  > = new Map([
+    [
+      Page.TODAY,
+      {
+        label: "Today",
+        glyph: "CalendarDay"
+      }
+    ],
+    [
+      Page.WEEK,
+      {
+        label: "Weekly insights",
+        glyph: "AreaChart"
+      }
+    ],
+    [
+      Page.APPS,
+      {
+        label: "Apps and limits",
+        glyph: "AllApps"
+      }
+    ],
+    [
+      Page.SETTINGS,
+      {
+        label: "Settings",
+        glyph: "Settings"
+      }
+    ]
   ]);
 
   interface Props {
@@ -70,21 +81,14 @@
 
   // The labels made from the locale follow it the moment the host sends a new one
   $effect.pre(() => {
-    if (view) {
+    const hasView = view !== undefined;
+    if (hasView) {
       displayLocale.name = view.locale;
     }
   });
 
   async function act(action: Action) {
     await channel.send(action);
-  }
-
-  function showPage(tag: unknown) {
-    page = Object.values(Page).find(id => id === unboxed(tag)) ?? page;
-  }
-
-  function openSettings() {
-    page = Page.SETTINGS;
   }
 
   let lastFocusRequest = 0;
@@ -100,7 +104,15 @@
   });
 </script>
 
-<NavigationView class="shell" isBackButtonVisible="Collapsed" isSettingsVisible={false} onselectionchanged={(_sender, args) => showPage(args.selectedItemContainer?.tag)} openPaneLength={220}>
+<NavigationView
+  class="shell"
+  isBackButtonVisible="Collapsed"
+  isSettingsVisible={false}
+  onselectionchanged={(_sender, args) => {
+    page = Object.values(Page).find(id => id === unboxed(args.selectedItemContainer?.tag)) ?? page;
+  }}
+  openPaneLength={220}
+>
   {#snippet menuItems()}
     {#each PAGE_LABELS as [id, { label, glyph }] (id)}
       <NavigationViewItem
@@ -124,7 +136,7 @@
           {:else if page === Page.APPS}
             <AppsPage {act} apps={view.apps} focus={view.focus} />
           {:else if page === Page.WEEK}
-            <ReportPage {act} {openSettings} {view} />
+            <ReportPage {act} openSettings={() => (page = Page.SETTINGS)} {view} />
           {:else}
             <SettingsPage {act} {view} />
           {/if}
@@ -133,7 +145,6 @@
     {/if}
   </Grid>
 </NavigationView>
-
 
 <style>
   .content {

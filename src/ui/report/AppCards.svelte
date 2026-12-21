@@ -18,13 +18,17 @@
   const props: Props = $props();
   const time = $derived(timeCard(props));
   const opens = $derived(opensCard(props));
-  const opensColumn = $derived(time ? 2 : 1);
+  const opensColumn = $derived.by(() => {
+    const isBesideTime = time !== null;
+    return isBesideTime ? 2 : 1;
+  });
   const focus = $derived(focusLabel(props.report.focus));
   const hasFocus = $derived(props.report.focus.length > 0);
-  const isQuietDay = $derived(props.day !== null && hasFocus && !time && !opens);
+  const hasCards = $derived(time !== null || opens !== null);
+  const isQuietDay = $derived(props.day !== null && hasFocus && !hasCards);
 </script>
 
-{#if time || opens}
+{#if hasCards}
   <Grid class="pair">
     {#if time}
       <BarCard bars={time.bars} caption={`App time · ${focus}`} title={time.title} />
@@ -34,7 +38,7 @@
     {/if}
   </Grid>
 {:else if isQuietDay}
-  <TextBlock class="quiet">{`No time in ${focus} that day.`}</TextBlock>
+  <TextBlock class="quiet">{`No time in ${focus} that day`}</TextBlock>
 {/if}
 
 <style>

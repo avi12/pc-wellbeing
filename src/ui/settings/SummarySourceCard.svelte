@@ -24,8 +24,8 @@
     [SummarySource.COPILOT]: `Copilot writes it as the Microsoft account Windows is signed in to: the week's figures go to Microsoft, and each summary leaves a chat in your Copilot history. When Copilot can't answer, ${props.localName} writes it, if it is on this PC`
   } satisfies Record<SummarySource, string>);
 
-  function pick(index: number) {
-    const source = SOURCES[index];
+  function pick(iSource: number) {
+    const source = SOURCES[iSource];
     const isNewPick = source !== undefined && source !== props.source;
     if (isNewPick) {
       void props.act({

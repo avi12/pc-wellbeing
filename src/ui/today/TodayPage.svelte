@@ -32,8 +32,15 @@
     day: DayKey;
     hour: ClockHour;
   } | null>(null);
-  const pickedHour = $derived(picked?.day === day.day ? picked.hour : null);
-  // From today, the day before has a name of its own
+  const pickedHour = $derived.by(() => {
+    const pick = picked;
+    const isPickedToday = pick !== null && pick.day === day.day;
+    if (!isPickedToday) {
+      return null;
+    }
+
+    return pick.hour;
+  });
   const previousDay = $derived(
     addDays({
       dayKey: day.day,
@@ -46,9 +53,14 @@
       count: 1
     })
   );
-  const previousLabel = $derived(day.day === props.view.today ? "Yesterday" : "Previous day");
+  const isToday = $derived(day.day === props.view.today);
+  // From today, the day before has a name of its own
+  const previousLabel = $derived.by(() => (isToday ? "Yesterday" : "Previous day"));
   const appsById = $derived(new Map(props.view.apps.map(app => [app.id, app])));
-  const listedApps = $derived(pickedHour === null ? day.apps : day.hourApps[pickedHour] ?? []);
+  const listedApps = $derived.by(() => {
+    const isNarrowed = pickedHour !== null;
+    return isNarrowed ? (day.hourApps[pickedHour] ?? []) : day.apps;
+  });
   const allBars = $derived(
     listedApps.map(({ appId, milliseconds, opens }) => ({
       id: appId,
@@ -78,16 +90,18 @@
     });
   }
 
+  /** Narrows the app list to an hour, or back to the whole day when it is picked again */
   function pickHour(hour: ClockHour) {
     const isPickedAgain = hour === pickedHour;
-    picked = isPickedAgain ? null : {
+    if (isPickedAgain) {
+      picked = null;
+      return;
+    }
+
+    picked = {
       day: day.day,
       hour
     };
-  }
-
-  function step(count: number) {
-    return select(count < 0 ? previousDay : nextDay);
   }
 </script>
 
@@ -98,9 +112,9 @@
       today: props.view.today
     })}</TextBlock>
     <StackPanel class="steps">
-      <Button automationId="previous-day" isEnabled={day.day > props.view.firstDay} onclick={() => step(-1)} toolTip={dateLabel(previousDay)}><IconText glyph="ChevronLeft" text={previousLabel} /></Button>
-      <Button automationId="go-today" isEnabled={day.day !== props.view.today} onclick={() => select(props.view.today)}><IconText glyph="CalendarDay" text="Today" /></Button>
-      <Button automationId="next-day" isEnabled={day.day < props.view.today} onclick={() => step(1)} toolTip={dateLabel(nextDay)}><IconText glyph="ChevronRight" text="Next day" /></Button>
+      <Button automationId="previous-day" isEnabled={day.day > props.view.firstDay} onclick={() => select(previousDay)} toolTip={dateLabel(previousDay)}><IconText glyph="ChevronLeft" text={previousLabel} /></Button>
+      <Button automationId="go-today" isEnabled={!isToday} onclick={() => select(props.view.today)}><IconText glyph="CalendarDay" text="Today" /></Button>
+      <Button automationId="next-day" isEnabled={!isToday} onclick={() => select(nextDay)} toolTip={dateLabel(nextDay)}><IconText glyph="ChevronRight" text="Next day" /></Button>
       <MonthCalendar act={props.act} day={day.day} {select} view={props.view} />
     </StackPanel>
   </Grid>

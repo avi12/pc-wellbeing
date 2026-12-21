@@ -16,11 +16,6 @@
 
   const props: Props = $props();
   const localName = $derived(localModelOf(props.view.model).name);
-
-  async function quit() {
-    await props.act({ kind: ActionKind.QUIT });
-    exitApplication();
-  }
 </script>
 
 <StackPanel class="groups">
@@ -81,7 +76,15 @@
       Closing this window keeps measuring; quitting stops it.
     </TextBlock>
     <StackPanel class="quit">
-      <Button automationId="quit" onclick={quit}>Quit {PRODUCT_NAME}</Button>
+      <Button
+        automationId="quit"
+        onclick={async () => {
+          await props.act({ kind: ActionKind.QUIT });
+          exitApplication();
+        }}
+      >
+        Quit {PRODUCT_NAME}
+      </Button>
     </StackPanel>
   </StackPanel>
 </StackPanel>

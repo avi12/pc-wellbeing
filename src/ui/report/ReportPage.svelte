@@ -61,9 +61,9 @@
     };
   }
 
-  function pickWeek(index: number) {
-    const week = weekly.weeks[index];
-    const isNewPick = week !== undefined && index !== selectedIndex;
+  function pickWeek(iWeek: number) {
+    const week = weekly.weeks[iWeek];
+    const isNewPick = week !== undefined && iWeek !== selectedIndex;
     if (isNewPick) {
       void props.act({
         kind: ActionKind.SELECT_WEEK,

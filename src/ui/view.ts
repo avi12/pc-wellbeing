@@ -153,7 +153,6 @@ export interface ViewState {
   readonly apps: readonly AppView[];
   readonly focus: FocusView;
   readonly model: ModelState;
-  /** Who writes the weekly summary */
   /** Whether an AI writes the weekly summary; opt in */
   readonly isAiSummaryOn: boolean;
   readonly summarySource: SummarySource;

@@ -61,7 +61,8 @@ const formatsByLocale = new Map<string, ReturnType<typeof formatsIn>>();
 function formats() {
   const locale = displayLocale.name;
   const known = formatsByLocale.get(locale);
-  if (known) {
+  const isKnown = known !== undefined;
+  if (isKnown) {
     return known;
   }
 
@@ -89,11 +90,17 @@ export function dayLabel({ day, today }: { day: DayKey; today: DayKey }) {
     return "Today";
   }
 
-  const yesterday = addDays({
-    dayKey: today,
-    count: -1
-  });
-  return day === yesterday ? "Yesterday" : dateLabel(day);
+  const isYesterday =
+    day ===
+    addDays({
+      dayKey: today,
+      count: -1
+    });
+  if (isYesterday) {
+    return "Yesterday";
+  }
+
+  return dateLabel(day);
 }
 
 /** "Friday, 18 Dec", in the window's locale */
@@ -101,7 +108,6 @@ export function dateLabel(day: DayKey) {
   return formats().longDay.format(plainDateOf(day));
 }
 
-/** "6 AM" */
 /** "21/12/2026", as the region writes a date */
 export function shortDateLabel(day: DayKey) {
   return formats().shortDate.format(plainDateOf(day));
@@ -117,6 +123,7 @@ export function dayOfMonthLabel(day: DayKey) {
   return formats().dayOfMonth.format(plainDateOf(day));
 }
 
+/** "6 AM", or "06:00" on a 24-hour clock */
 export function hourLabel(hour: number) {
   return formats().hour.format(Temporal.PlainTime.from({ hour }));
 }
@@ -128,13 +135,16 @@ export function clockLabel(isoTime: IsoTime) {
 
 /** "1 open", "3 opens" */
 export function countLabel({ count, unit }: { count: number; unit: string }) {
-  return `${count} ${unit}${count === 1 ? "" : "s"}`;
+  const isOne = count === 1;
+  return `${count} ${unit}${isOne ? "" : "s"}`;
 }
 
+/** "Mon" */
 export function weekdayLabel(dayKey: DayKey) {
   return formats().weekday.format(plainDateOf(dayKey));
 }
 
+/** "Monday 9:00 AM" */
 export function reportTimeLabel(isoTime: IsoTime) {
   return formats().reportTime.format(Temporal.Instant.from(isoTime));
 }
@@ -142,12 +152,19 @@ export function reportTimeLabel(isoTime: IsoTime) {
 /** "12% more than the week before", or nothing when there is no week to compare with */
 export function changeLabel(report: Report) {
   const share = report.changeShare;
-  if (share === null) {
+  const hasWeekBefore = share !== null;
+  if (!hasWeekBefore) {
     return "";
   }
 
   const percent = Math.round(Math.abs(share) * PERCENT);
-  return percent === 0 ? "Same as the week before" : `${percent}% ${share > 0 ? "more" : "less"} than the week before`;
+  const isSame = percent === 0;
+  if (isSame) {
+    return "Same as the week before";
+  }
+
+  const isMore = share > 0;
+  return `${percent}% ${isMore ? "more" : "less"} than the week before`;
 }
 
 /** The names of the chart's parts, with everything else last */
@@ -156,33 +173,39 @@ export function seriesLabels(report: Report) {
 }
 
 /** One day of the chart in words, for its tooltip and for screen readers */
-export function dayDescription({ report, index }: { report: Report; index: number }) {
-  const day = report.days[index];
-  if (day === undefined) {
-    return "";
+export function dayDescription({ report, day }: { report: Report; day: Report["days"][number] }) {
+  const labels = seriesLabels(report);
+  const lines = [`${weekdayLabel(day.day)}: ${shortDuration(day.milliseconds)}`];
+  for (const [iSeries, milliseconds] of day.parts.entries()) {
+    const isUsed = milliseconds > 0;
+    if (!isUsed) {
+      continue;
+    }
+
+    lines.push(`${labels[iSeries] ?? REST_LABEL}: ${shortDuration(milliseconds)}`);
   }
 
-  const labels = seriesLabels(report);
-  const parts = day.parts.flatMap((milliseconds, position) =>
-    milliseconds === 0 ? [] : [`${labels[position] ?? REST_LABEL}: ${shortDuration(milliseconds)}`]
-  );
-  return [`${weekdayLabel(day.day)}: ${shortDuration(day.milliseconds)}`, ...parts].join("\n");
+  return lines.join("\n");
 }
 
-/** "You spent 9h 10m in Discord, 1h 5m more than the week before." */
+/** "You spent 9h 10m in Discord, 1h 5m more than the week before" */
 export function appTimeSentence({ app, name }: { app: AppFigure; name: string }) {
   const { milliseconds, millisecondsBefore } = app;
   const spent = `You spent ${shortDuration(milliseconds)} in ${name}`;
-  const difference = millisecondsBefore === null ? 0 : milliseconds - millisecondsBefore;
-  if (millisecondsBefore === 0 || difference === 0) {
-    return `${spent}.`;
+  const hasChange = millisecondsBefore !== null && millisecondsBefore !== 0 && milliseconds !== millisecondsBefore;
+  if (!hasChange) {
+    return spent;
   }
 
-  return `${spent}, ${shortDuration(Math.abs(difference))} ${difference > 0 ? "more" : "less"} than the week before.`;
+  const difference = milliseconds - millisecondsBefore;
+  const isMore = difference > 0;
+  return `${spent}, ${shortDuration(Math.abs(difference))} ${isMore ? "more" : "less"} than the week before`;
 }
 
+/** "On average you open Discord 5 times a day" */
 export function appOpensSentence({ opensPerDay, name }: { opensPerDay: number; name: string }) {
-  return `On average you open ${name} ${opensPerDay === 1 ? "once" : `${opensPerDay} times`} a day.`;
+  const isOnce = opensPerDay === 1;
+  return `On average you open ${name} ${isOnce ? "once" : `${opensPerDay} times`} a day`;
 }
 
 /** "Social and Gaming apps" */
@@ -190,14 +213,15 @@ export function focusLabel(categories: readonly Category[]) {
   return `${categories.map(categoryLabel).join(" and ")} apps`;
 }
 
-/** "You spent 2h 10m in Discord.", for one day */
+/** "You spent 2h 10m in Discord", for one day */
 export function dayAppTimeSentence({ milliseconds, name }: { milliseconds: number; name: string }) {
-  return `You spent ${shortDuration(milliseconds)} in ${name}.`;
+  return `You spent ${shortDuration(milliseconds)} in ${name}`;
 }
 
-/** "You opened Discord 5 times.", for one day */
+/** "You opened Discord 5 times", for one day */
 export function dayAppOpensSentence({ opens, name }: { opens: number; name: string }) {
-  return `You opened ${name} ${opens === 1 ? "once" : `${opens} times`}.`;
+  const isOnce = opens === 1;
+  return `You opened ${name} ${isOnce ? "once" : `${opens} times`}`;
 }
 
 /** "Monday, 21 Dec: 2h 10m", the name of a day's column on the week chart */

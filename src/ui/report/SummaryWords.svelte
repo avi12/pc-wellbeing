@@ -9,6 +9,7 @@
 
   const props: Props = $props();
   const weekly = $derived(props.weekly);
+  const isPastSummary = $derived(weekly.summary !== null && !weekly.isCurrentWeek);
 </script>
 
 {#if weekly.isWriting}
@@ -16,7 +17,7 @@
     <ProgressRing class="ring" isActive />
     <TextBlock class="quiet">Writing your summary on this PC…</TextBlock>
   </StackPanel>
-{:else if weekly.summary && !weekly.isCurrentWeek}
+{:else if isPastSummary && weekly.summary}
   <StackPanel class="words">
     <TextBlock class="headline accent" automationId="headline">{weekly.summary.headline}</TextBlock>
     <TextBlock class="headline" automationId="summary-text">{weekly.summary.text}</TextBlock>
@@ -26,7 +27,7 @@
     <TextBlock class="headline">Your week is still being written</TextBlock>
     <TextBlock class="quiet">
       {#if weekly.isEnabled}
-        The next report comes on {reportTimeLabel(weekly.nextReportTime)}.
+        The next report comes on {reportTimeLabel(weekly.nextReportTime)}
       {:else}
         Weekly reports are turned off. You can turn them on in the settings.
       {/if}

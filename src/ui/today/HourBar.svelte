@@ -67,6 +67,10 @@
   .dimmed {
     opacity: 0.35;
     animation: dim 160ms cubic-bezier(0.16, 1, 0.3, 1) both;
+
+    @media (prefers-reduced-motion: reduce) {
+      animation: none;
+    }
   }
 
   @keyframes dim {

@@ -18,18 +18,20 @@
 
   const props: Props = $props();
   const bars = $derived(
-    props.hours.map((milliseconds, index) => ({
-      hour: clockHourSchema.parse(index),
+    props.hours.map((milliseconds, iHour) => ({
+      hour: clockHourSchema.parse(iHour),
       milliseconds
     }))
   );
 
   function lookOf(hour: ClockHour) {
-    if (props.pickedHour === null) {
+    const isNarrowed = props.pickedHour !== null;
+    if (!isNarrowed) {
       return HourLook.PLAIN;
     }
 
-    return hour === props.pickedHour ? HourLook.PICKED : HourLook.DIMMED;
+    const isPicked = hour === props.pickedHour;
+    return isPicked ? HourLook.PICKED : HourLook.DIMMED;
   }
 </script>
 

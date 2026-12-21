@@ -25,8 +25,9 @@
   const longestDay = $derived(Math.max(...report.days.map(day => day.milliseconds), 1));
   const labels = $derived(seriesLabels(report));
 
-  function seriesOf(index: number) {
-    return index === report.categories.length ? null : index;
+  function seriesOf(iSeries: number) {
+    const isRest = iSeries === report.categories.length;
+    return isRest ? null : iSeries;
   }
 
   function heightOf(milliseconds: number) {
@@ -41,8 +42,8 @@
   // The first part stands on the baseline, so the stack is drawn from its last part down
   function stackOf(parts: readonly number[]) {
     return parts
-      .map((milliseconds, index) => ({
-        index,
+      .map((milliseconds, iSeries) => ({
+        iSeries,
         milliseconds
       }))
       .filter(part => part.milliseconds > 0)
@@ -54,9 +55,9 @@
   <Grid class="column">
     <StackPanel class="stack">
       <TextBlock class="quiet small total tabular">{shortDuration(day.milliseconds)}</TextBlock>
-      {#each stackOf(day.parts) as part (part.index)}
+      {#each stackOf(day.parts) as part (part.iSeries)}
         <Border style:height={`${heightOf(part.milliseconds)}px`} class="part grow">
-          <SeriesFill series={seriesOf(part.index)} />
+          <SeriesFill series={seriesOf(part.iSeries)} />
         </Border>
       {/each}
     </StackPanel>
@@ -66,38 +67,39 @@
 
 <StackPanel class="chart">
   <Grid class="days">
-    {#each report.days as day, i (day.day)}
+    {#each report.days as day, iDay (day.day)}
       {#if day.milliseconds > 0}
         <Button
-          style:grid-column={i + 1}
+          style:grid-column={iDay + 1}
           style:opacity={opacityOf(day.day)}
           class="day"
-          automationId={`day-${i}`}
+          automationId={`day-${iDay}`}
           automationName={dayColumnName(day)}
           horizontalContentAlignment="Stretch"
           onclick={() => props.onpick(day.day)}
           toolTip={dayDescription({
             report,
-            index: i
+            day
           })}
           verticalContentAlignment="Stretch"
         >
           {@render column(day)}
         </Button>
       {:else}
-        <Grid style:grid-column={i + 1} style:opacity={opacityOf(day.day)} class="inert" automationId={`day-${i}`} automationName={dayColumnName(day)}>
+        <Grid style:grid-column={iDay + 1} style:opacity={opacityOf(day.day)} class="inert" automationId={`day-${iDay}`} automationName={dayColumnName(day)}>
           {@render column(day)}
         </Grid>
       {/if}
     {/each}
   </Grid>
   <StackPanel class="legend">
-    {#each labels as label, i (label)}
+    {#each labels as label, iSeries (label)}
+      {@const category = report.categories[iSeries]}
       <StackPanel class="key">
-        <Border class="swatch"><SeriesFill series={seriesOf(i)} /></Border>
+        <Border class="swatch"><SeriesFill series={seriesOf(iSeries)} /></Border>
         <TextBlock class="small">{label}</TextBlock>
-        {#if report.categories[i]}
-          <TextBlock class="quiet small tabular">{shortDuration(report.categories[i].average)} a day</TextBlock>
+        {#if category}
+          <TextBlock class="quiet small tabular">{shortDuration(category.average)} a day</TextBlock>
         {/if}
       </StackPanel>
     {/each}
@@ -115,18 +117,21 @@
   }
 
   /* A column dims while another day is picked */
+  .day,
+  .inert {
+    background-color: transparent;
+    transition: opacity 160ms;
+
+    @media (prefers-reduced-motion: reduce) {
+      transition: none;
+    }
+  }
+
   .day {
     align-self: stretch;
     justify-self: stretch;
     padding: 0;
     border-width: 0;
-    background-color: transparent;
-    transition: opacity 160ms;
-  }
-
-  .inert {
-    background-color: transparent;
-    transition: opacity 160ms;
   }
 
   .column {

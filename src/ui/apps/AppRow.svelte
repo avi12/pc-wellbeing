@@ -31,11 +31,16 @@
   const app = $derived(props.app);
 
   function limitLabel(minutes: AppRules["limitMinutes"]) {
-    return minutes === null ? "No timer" : `${shortDuration(minutes * MINUTE_MS)} a day`;
+    const hasTimer = minutes !== null;
+    if (!hasTimer) {
+      return "No timer";
+    }
+
+    return `${shortDuration(minutes * MINUTE_MS)} a day`;
   }
 
-  function pickCategory(index: number) {
-    const category = CATEGORIES[index];
+  function pickCategory(iCategory: number) {
+    const category = CATEGORIES[iCategory];
     const isNewPick = category !== undefined && category !== app.category;
     if (isNewPick) {
       void props.act({
@@ -54,8 +59,8 @@
     });
   }
 
-  function pickLimit(index: number) {
-    const limitMinutes = LIMITS[index];
+  function pickLimit(iLimit: number) {
+    const limitMinutes = LIMITS[iLimit];
     const isNewPick = limitMinutes !== undefined && limitMinutes !== app.rules.limitMinutes;
     if (isNewPick) {
       change({ limitMinutes });

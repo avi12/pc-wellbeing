@@ -30,14 +30,17 @@
   const weekly = $derived(props.weekly);
   const report = $derived(weekly.report);
   const isModelReady = $derived(props.model.status === ModelStatus.READY);
-  const writeLabel = $derived(weekly.summary ? "Write it again" : "Write a summary");
+  const hasSummary = $derived(weekly.summary !== null);
+  const writeLabel = $derived.by(() => (hasSummary ? "Write it again" : "Write a summary"));
   const pill = $derived.by(() => {
     if (weekly.isCurrentWeek) {
       return "So far";
     }
 
-    return weekly.summary ? "AI summary" : "Weekly recap";
+    return hasSummary ? "AI summary" : "Weekly recap";
   });
+  const change = $derived(changeLabel(report));
+  const isFinishedWeek = $derived(!weekly.isCurrentWeek && !weekly.isWriting);
 </script>
 
 <StackPanel class="panel" automationId="summary">
@@ -50,14 +53,14 @@
   <StackPanel class="figures">
     <TextBlock class="average tabular" automationId="average">{shortDuration(report.average)}</TextBlock>
     <TextBlock class="quiet figure-note">a day on average</TextBlock>
-    {#if changeLabel(report)}
-      <TextBlock class="strong figure-note tabular">{changeLabel(report)}</TextBlock>
+    {#if change}
+      <TextBlock class="strong figure-note tabular">{change}</TextBlock>
     {/if}
   </StackPanel>
 
   <WeekChart onpick={props.onpickday} {report} selectedDay={props.selectedDay} />
 
-  {#if !weekly.isCurrentWeek && !weekly.isWriting}
+  {#if isFinishedWeek}
     <StackPanel class="footer">
       {#if isModelReady}
         <Button automationId="rewrite" onclick={() => props.act({ kind: ActionKind.REWRITE_SUMMARY })}>
@@ -69,7 +72,7 @@
       <TextBlock class="quiet small footer-note">
         {#if weekly.hasWriteFailed}
           The summary could not be written. Try again.
-        {:else if weekly.summary}
+        {:else if hasSummary}
           Written on this PC. AI can make mistakes.
         {/if}
       </TextBlock>

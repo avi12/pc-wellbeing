@@ -30,11 +30,15 @@
     })
   );
   const canTakeBreak = $derived(props.focus.isOn && props.focus.breakEnd === null);
-  const focusNote = $derived(
-    props.focus.breakEnd === null
-      ? "While it is on, the apps you marked below are put away when you open them"
-      : `On a break until ${clockLabel(props.focus.breakEnd)}`
-  );
+  const focusNote = $derived.by(() => {
+    const { breakEnd } = props.focus;
+    const isOnBreak = breakEnd !== null;
+    if (isOnBreak) {
+      return `On a break until ${clockLabel(breakEnd)}`;
+    }
+
+    return "While it is on, the apps you marked below are put away when you open them";
+  });
 </script>
 
 <Grid class="groups">
