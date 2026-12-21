@@ -5,7 +5,6 @@
 How you use your PC: screen time by app, app timers, focus mode and a weekly report, all on the device.
 A native Windows app (WinUI 3), written in Svelte 5 with [winui-svelte](https://github.com/avi12/winui-svelte).
 
-
 ![PC Wellbeing](docs/screenshot.png)
 
 ## What it is
