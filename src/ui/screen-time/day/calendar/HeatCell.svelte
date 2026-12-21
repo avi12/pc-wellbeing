@@ -28,10 +28,14 @@
         <TextBlock class="label tabular">{cell.label}</TextBlock>
       {/if}
       <StackPanel class="markers">
-        {#if cell.isCurrent}
-          <Border class="dot" />
+        {#if cell.isCurrent && cell.isHighHeat}
+          <Border class="today-bar on-accent-fill" />
+        {:else if cell.isCurrent}
+          <Border class="today-bar" />
         {/if}
-        {#if cell.isLongest}
+        {#if cell.isLongest && cell.isHighHeat}
+          <FontIcon class="star on-accent" glyph="FavoriteStarFill" />
+        {:else if cell.isLongest}
           <FontIcon class="star" glyph="FavoriteStarFill" />
         {/if}
       </StackPanel>
@@ -46,10 +50,15 @@
 {/if}
 
 <style>
+  /* Only the heat fills a cell: a disabled day shows its number on the flyout itself, no button plate */
   .cell {
     padding: 0;
     border-width: 0;
     background-color: transparent;
+
+    &:disabled {
+      background-color: transparent;
+    }
   }
 
   .selected {
@@ -92,15 +101,20 @@
     height: 6px;
   }
 
-  .dot {
+  /* Today is a bar and the busiest day a star, so the two never read as the same mark */
+  .today-bar {
     align-self: center;
-    width: 4px;
-    height: 4px;
-    border-radius: 2px;
+    width: 12px;
+    height: 2px;
+    border-radius: 1px;
     background-color: var(--text-fill-color-primary);
   }
 
+  .on-accent-fill {
+    background-color: var(--text-on-accent-fill-color-primary);
+  }
+
   .star {
-    font-size: 6px;
+    font-size: 8px;
   }
 </style>

@@ -28,7 +28,7 @@
   </StackPanel>
   <StackPanel class="markers">
     <StackPanel class="marker">
-      <Border class="dot" />
+      <Border class="today-bar" />
       <TextBlock class="quiet small">{props.currentLabel}</TextBlock>
     </StackPanel>
     <StackPanel class="marker">
@@ -65,11 +65,11 @@
     background-color: var(--accent-fill-color-default);
   }
 
-  .dot {
+  .today-bar {
     align-self: center;
-    width: 4px;
-    height: 4px;
-    border-radius: 2px;
+    width: 12px;
+    height: 2px;
+    border-radius: 1px;
     background-color: var(--text-fill-color-primary);
   }
 
