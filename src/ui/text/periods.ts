@@ -165,36 +165,45 @@ export function periodTitle(source: TitleSource) {
   return SPAN_WORDS[source.period.span].title(source);
 }
 
-/** One figure's change, by how much or by what share as its span sets against the one before */
-function changeAmount({
-  change,
-  span,
-  isTime
-}: {
+/** A figure's change, and whether it is a time, which a change by how much tells in hours and minutes */
+interface FigureChange {
   change: FigureChanges[keyof FigureChanges];
-  span: Span;
   isTime: boolean;
-}) {
-  const size = Math.abs(change.difference);
-  const isByDifference = SPANS[span].changeBy === ChangeMeasure.DIFFERENCE;
-  if (isByDifference) {
-    const isSame = isTime ? size < MINUTE_MS : size === 0;
+}
+
+/** How each measure tells a change: its amount and whether it is as good as none; null when it cannot be told */
+const CHANGE_AMOUNTS = {
+  [ChangeMeasure.DIFFERENCE]({ change, isTime }: FigureChange) {
+    const size = Math.abs(change.difference);
     return {
-      isSame,
+      isSame: isTime ? size < MINUTE_MS : size === 0,
       amount: isTime ? shortDuration(size) : String(size)
     };
-  }
+  },
+  [ChangeMeasure.SHARE]({ change }: FigureChange) {
+    if (change.share === null) {
+      return null;
+    }
 
-  if (change.share === null) {
-    return null;
+    const percent = Math.round(Math.abs(change.share) * PERCENT);
+    return {
+      isSame: percent === 0,
+      amount: `${percent}%`
+    };
   }
+} as const satisfies Record<
+  ChangeMeasure,
+  (figure: FigureChange) => {
+    isSame: boolean;
+    amount: string;
+  } | null
+>;
 
-  const percent = Math.round(Math.abs(change.share) * PERCENT);
-  return {
-    isSame: percent === 0,
-    amount: `${percent}%`
-  };
+/** One figure's change, by how much or by what share as its span sets against the one before */
+function changeAmount({ span, ...figure }: FigureChange & { span: Span }) {
+  return CHANGE_AMOUNTS[SPANS[span].changeBy](figure);
 }
+
 /** "30m more than yesterday", "12% less than last week" or "Same as last month", with which way it went; null with nothing to set it against */
 export function figureChangeOf({
   change,
