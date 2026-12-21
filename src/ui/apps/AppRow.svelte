@@ -5,6 +5,8 @@
   import type { AppRuleChanges, AppRules } from "#src/core/limits/app-rules.ts";
   import { z } from "#src/core/zod.ts";
   import AppIcon from "#src/ui/shared/AppIcon.svelte";
+  import { newPickAt } from "#src/ui/shared/pick.ts";
+  import { perDayLabel } from "#src/ui/text/amounts.ts";
   import { ActionKind } from "#src/ui/view.ts";
   import type { Act, AppView } from "#src/ui/view.ts";
   import {
@@ -36,19 +38,25 @@
       return "No timer";
     }
 
-    return `${shortDuration(minutes * MINUTE_MS)} a day`;
+    return perDayLabel(shortDuration(minutes * MINUTE_MS));
   }
 
   function pickCategory(iCategory: number) {
-    const category = CATEGORIES[iCategory];
-    const isNewPick = category !== undefined && category !== app.category;
-    if (isNewPick) {
-      void props.act({
-        kind: ActionKind.SET_CATEGORY,
-        appId: app.id,
-        category
-      });
+    const category = newPickAt({
+      options: CATEGORIES,
+      iPicked: iCategory,
+      current: app.category
+    });
+    const isNewPick = category !== undefined;
+    if (!isNewPick) {
+      return;
     }
+
+    void props.act({
+      kind: ActionKind.SET_CATEGORY,
+      appId: app.id,
+      category
+    });
   }
 
   function change(changes: AppRuleChanges) {
@@ -60,11 +68,17 @@
   }
 
   function pickLimit(iLimit: number) {
-    const limitMinutes = LIMITS[iLimit];
-    const isNewPick = limitMinutes !== undefined && limitMinutes !== app.rules.limitMinutes;
-    if (isNewPick) {
-      change({ limitMinutes });
+    const limitMinutes = newPickAt({
+      options: LIMITS,
+      iPicked: iLimit,
+      current: app.rules.limitMinutes
+    });
+    const isNewPick = limitMinutes !== undefined;
+    if (!isNewPick) {
+      return;
     }
+
+    change({ limitMinutes });
   }
 </script>
 

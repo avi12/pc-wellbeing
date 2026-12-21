@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { longestOf } from "#src/ui/shared/app-bars.ts";
   import AppIcon from "#src/ui/shared/AppIcon.svelte";
   import { ROW_FADE, ROW_GLIDE } from "#src/ui/shared/motion.ts";
   import type { AppView } from "#src/ui/view.ts";
@@ -29,7 +30,7 @@
   }
 
   const props: Props = $props();
-  const longest = $derived(props.maximum ?? Math.max(...props.bars.map(bar => bar.amount), 1));
+  const longest = $derived(props.maximum ?? longestOf(props.bars.map(bar => bar.amount)));
 </script>
 
 <Grid style:grid-column={props.column ?? 1} style:grid-row={props.row ?? 1} class="panel card">

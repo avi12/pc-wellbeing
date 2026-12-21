@@ -3,8 +3,10 @@
   import { PRODUCT_NAME } from "#src/core/product.ts";
   import ModelCard from "#src/ui/settings/ModelCard.svelte";
   import SummarySourceCard from "#src/ui/settings/SummarySourceCard.svelte";
+  import { Page, PAGE_DETAILS } from "#src/ui/shell/pages.ts";
   import { ActionKind } from "#src/ui/view.ts";
   import type { Act, ViewState } from "#src/ui/view.ts";
+  import type { FluentGlyphName } from "winui-svelte/components";
   import { Button, StackPanel, TextBlock, ToggleSwitch } from "winui-svelte/components";
   import { SettingsCard } from "winui-svelte/settings";
   import { exitApplication } from "winui-svelte/window";
@@ -14,55 +16,65 @@
     act: Act;
   }
 
+  /** A setting that is on or off */
+  interface Toggle {
+    header: string;
+    description: string;
+    glyph: FluentGlyphName;
+    automationId: string;
+    isOn: boolean;
+    onchange(isOn: boolean): void;
+  }
+
   const props: Props = $props();
   const localName = $derived(localModelOf(props.view.model).name);
 </script>
 
+{#snippet toggleCard(toggle: Toggle)}
+  <SettingsCard description={toggle.description} header={toggle.header} headerIcon={toggle.glyph}>
+    <ToggleSwitch automationId={toggle.automationId} automationName={toggle.header} bind:isOn={() => toggle.isOn, toggle.onchange} />
+  </SettingsCard>
+{/snippet}
+
 <StackPanel class="groups">
-  <TextBlock class="page-title">Settings</TextBlock>
+  <TextBlock class="page-title">{PAGE_DETAILS[Page.SETTINGS].label}</TextBlock>
   <StackPanel class="group">
-    <SettingsCard
-      description="A look back at your week, with a quiet notification when it is ready"
-      header="Make a report every week"
-      headerIcon="CalendarWeek"
-    >
-      <ToggleSwitch
-        automationId="insights"
-        automationName="Make a report every week"
-        bind:isOn={() => props.view.weekly.isEnabled, isEnabled => props.act({
+    {@render toggleCard({
+      header: "Make a report every week",
+      description: "A look back at your week, with a quiet notification when it is ready",
+      glyph: "CalendarWeek",
+      automationId: "insights",
+      isOn: props.view.weekly.isEnabled,
+      onchange: isEnabled =>
+        void props.act({
           kind: ActionKind.SET_INSIGHTS,
           isEnabled
-        })}
-      />
-    </SettingsCard>
-    <SettingsCard
-      description="Time is measured only while the app runs, so without this some days stay empty"
-      header="Start with Windows"
-      headerIcon="PowerButton"
-    >
-      <ToggleSwitch
-        automationId="autostart"
-        automationName="Start with Windows"
-        bind:isOn={() => props.view.isAutostartEnabled, isEnabled => props.act({
+        })
+    })}
+    {@render toggleCard({
+      header: "Start with Windows",
+      description: "Time is measured only while the app runs, so without this some days stay empty",
+      glyph: "PowerButton",
+      automationId: "autostart",
+      isOn: props.view.isAutostartEnabled,
+      onchange: isEnabled =>
+        void props.act({
           kind: ActionKind.SET_AUTOSTART,
           isEnabled
-        })}
-      />
-    </SettingsCard>
-    <SettingsCard
-      description="A few plain sentences about your week, written by the AI you pick. Off until you turn it on"
-      header="AI summaries"
-      headerIcon="Robot"
-    >
-      <ToggleSwitch
-        automationId="ai-summaries"
-        automationName="AI summaries"
-        bind:isOn={() => props.view.isAiSummaryOn, isOn => props.act({
+        })
+    })}
+    {@render toggleCard({
+      header: "AI summaries",
+      description: "A few plain sentences about your week, written by the AI you pick. Off until you turn it on",
+      glyph: "Robot",
+      automationId: "ai-summaries",
+      isOn: props.view.isAiSummaryOn,
+      onchange: isOn =>
+        void props.act({
           kind: ActionKind.SET_AI_SUMMARIES,
           isOn
-        })}
-      />
-    </SettingsCard>
+        })
+    })}
     {#if props.view.isAiSummaryOn}
       <SummarySourceCard act={props.act} {localName} source={props.view.summarySource} />
       <ModelCard act={props.act} model={props.view.model} source={props.view.summarySource} />

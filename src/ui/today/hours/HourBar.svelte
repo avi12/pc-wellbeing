@@ -1,5 +1,6 @@
 <script lang="ts">
-  import { HOUR_MS, shortDuration } from "#src/core/duration.ts";
+  import { HOUR_MS } from "#src/core/duration.ts";
+  import { usageLabel } from "#src/ui/text/amounts.ts";
   import { hourSpanLabel } from "#src/ui/today/hours/clock-hour.ts";
   import type { ClockHour } from "#src/ui/today/hours/clock-hour.ts";
   import { HourLook } from "#src/ui/today/hours/hour-look.ts";
@@ -18,15 +19,19 @@
 
   const props: Props = $props();
   const isUnused = $derived(props.milliseconds === 0);
-  const span = $derived(hourSpanLabel(props.hour));
-  const summary = $derived(`${span}: ${shortDuration(props.milliseconds)}`);
+  const summary = $derived(
+    usageLabel({
+      name: hourSpanLabel(props.hour),
+      milliseconds: props.milliseconds
+    })
+  );
   const pickedSummary = $derived(`${summary}, showing its apps`);
   // A bar is an hour, so a full one is an hour of use and every day has the same scale
   const height = $derived(`${Math.max(Math.round((props.milliseconds / HOUR_MS) * PLOT_HEIGHT), MIN_BAR_HEIGHT)}px`);
 </script>
 
 {#if isUnused}
-  <Grid class="hour" automationName={`${span}: no use`} />
+  <Grid class="hour" automationName={summary} />
 {:else if props.look === HourLook.PICKED}
   <Button class="hour" automationName={pickedSummary} onclick={() => props.onpick(props.hour)} toolTip={summary}>
     <Grid class="plot"><Border style:height class="bar grow" /></Grid>

@@ -1,5 +1,6 @@
 <script lang="ts">
   import { SummarySource } from "#src/core/insights/summary-source.ts";
+  import { newPickAt } from "#src/ui/shared/pick.ts";
   import { ActionKind } from "#src/ui/view.ts";
   import type { Act } from "#src/ui/view.ts";
   import { ComboBox, ComboBoxItem } from "winui-svelte/components";
@@ -25,14 +26,20 @@
   } satisfies Record<SummarySource, string>);
 
   function pick(iSource: number) {
-    const source = SOURCES[iSource];
-    const isNewPick = source !== undefined && source !== props.source;
-    if (isNewPick) {
-      void props.act({
-        kind: ActionKind.SET_SUMMARY_SOURCE,
-        source
-      });
+    const source = newPickAt({
+      options: SOURCES,
+      iPicked: iSource,
+      current: props.source
+    });
+    const isNewPick = source !== undefined;
+    if (!isNewPick) {
+      return;
     }
+
+    void props.act({
+      kind: ActionKind.SET_SUMMARY_SOURCE,
+      source
+    });
   }
 </script>
 

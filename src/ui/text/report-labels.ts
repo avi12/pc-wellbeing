@@ -1,9 +1,8 @@
 import { categoryLabel } from "#src/core/categories/category.ts";
 import type { Category } from "#src/core/categories/category.ts";
-import { shortDuration } from "#src/core/duration.ts";
 import type { Report } from "#src/core/report/report.ts";
-import type { DayKey } from "#src/core/usage/week.ts";
-import { dateLabel, weekdayLabel } from "#src/ui/text/dates.ts";
+import { comparedLabel, SAME_AS_BEFORE_LABEL, usageLabel } from "#src/ui/text/amounts.ts";
+import { weekdayLabel } from "#src/ui/text/dates.ts";
 
 const PERCENT = 100;
 
@@ -20,11 +19,13 @@ export function changeLabel(report: Report) {
   const percent = Math.round(Math.abs(share) * PERCENT);
   const isSame = percent === 0;
   if (isSame) {
-    return "Same as the week before";
+    return SAME_AS_BEFORE_LABEL;
   }
 
-  const isMore = share > 0;
-  return `${percent}% ${isMore ? "more" : "less"} than the week before`;
+  return comparedLabel({
+    amount: `${percent}%`,
+    isMore: share > 0
+  });
 }
 
 /** The names of the chart's parts, with everything else last */
@@ -35,14 +36,24 @@ export function seriesLabels(report: Report) {
 /** One day of the chart in words, for its tooltip and for screen readers */
 export function dayDescription({ report, day }: { report: Report; day: Report["days"][number] }) {
   const labels = seriesLabels(report);
-  const lines = [`${weekdayLabel(day.day)}: ${shortDuration(day.milliseconds)}`];
+  const lines = [
+    usageLabel({
+      name: weekdayLabel(day.day),
+      milliseconds: day.milliseconds
+    })
+  ];
   for (const [iSeries, milliseconds] of day.parts.entries()) {
     const isUsed = milliseconds > 0;
     if (!isUsed) {
       continue;
     }
 
-    lines.push(`${labels[iSeries] ?? REST_LABEL}: ${shortDuration(milliseconds)}`);
+    lines.push(
+      usageLabel({
+        name: labels[iSeries] ?? REST_LABEL,
+        milliseconds
+      })
+    );
   }
 
   return lines.join("\n");
@@ -51,9 +62,4 @@ export function dayDescription({ report, day }: { report: Report; day: Report["d
 /** "Social and Gaming apps" */
 export function focusLabel(categories: readonly Category[]) {
   return `${categories.map(categoryLabel).join(" and ")} apps`;
-}
-
-/** "Monday, 21 Dec: 2h 10m", the name of a day's column on the week chart */
-export function dayColumnName({ day, milliseconds }: { day: DayKey; milliseconds: number }) {
-  return `${dateLabel(day)}: ${shortDuration(milliseconds)}`;
 }

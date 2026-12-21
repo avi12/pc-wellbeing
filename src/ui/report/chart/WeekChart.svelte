@@ -4,8 +4,10 @@
   import type { DayKey } from "#src/core/usage/week.ts";
   import type { ReportDay } from "#src/ui/report/app-cards/app-cards.ts";
   import SeriesFill from "#src/ui/report/chart/SeriesFill.svelte";
-  import { weekdayLabel } from "#src/ui/text/dates.ts";
-  import { dayColumnName, dayDescription, seriesLabels } from "#src/ui/text/report-labels.ts";
+  import { longestOf } from "#src/ui/shared/app-bars.ts";
+  import { perDayLabel, usageLabel } from "#src/ui/text/amounts.ts";
+  import { dateLabel, weekdayLabel } from "#src/ui/text/dates.ts";
+  import { dayDescription, seriesLabels } from "#src/ui/text/report-labels.ts";
   import { Border, Button, Grid, StackPanel, TextBlock } from "winui-svelte/components";
 
   const PLOT_HEIGHT = 170;
@@ -23,8 +25,16 @@
 
   const props: Props = $props();
   const report = $derived(props.report);
-  const longestDay = $derived(Math.max(...report.days.map(day => day.milliseconds), 1));
+  const longestDay = $derived(longestOf(report.days.map(day => day.milliseconds)));
   const labels = $derived(seriesLabels(report));
+
+  /** "Monday, 21 Dec: 2h 10m", what a day's column says to a screen reader */
+  function columnName(day: ReportDay) {
+    return usageLabel({
+      name: dateLabel(day.day),
+      milliseconds: day.milliseconds
+    });
+  }
 
   function seriesOf(iSeries: number) {
     const isRest = iSeries === report.categories.length;
@@ -75,7 +85,7 @@
           style:opacity={opacityOf(day.day)}
           class="day"
           automationId={`day-${iDay}`}
-          automationName={dayColumnName(day)}
+          automationName={columnName(day)}
           horizontalContentAlignment="Stretch"
           onclick={() => props.onpick(day.day)}
           toolTip={dayDescription({
@@ -87,7 +97,7 @@
           {@render column(day)}
         </Button>
       {:else}
-        <Grid style:grid-column={iDay + 1} style:opacity={opacityOf(day.day)} class="inert" automationId={`day-${iDay}`} automationName={dayColumnName(day)}>
+        <Grid style:grid-column={iDay + 1} style:opacity={opacityOf(day.day)} class="inert" automationId={`day-${iDay}`} automationName={columnName(day)}>
           {@render column(day)}
         </Grid>
       {/if}
@@ -100,7 +110,7 @@
         <Border class="swatch"><SeriesFill series={seriesOf(iSeries)} /></Border>
         <TextBlock class="small">{label}</TextBlock>
         {#if category}
-          <TextBlock class="quiet small tabular">{shortDuration(category.average)} a day</TextBlock>
+          <TextBlock class="quiet small tabular">{perDayLabel(shortDuration(category.average))}</TextBlock>
         {/if}
       </StackPanel>
     {/each}

@@ -1,10 +1,9 @@
 <script lang="ts">
   import type { Report } from "#src/core/report/report.ts";
-  import type { AppId } from "#src/core/usage/app-id.ts";
   import { opensCard, timeCard } from "#src/ui/report/app-cards/app-cards.ts";
   import type { ReportDay } from "#src/ui/report/app-cards/app-cards.ts";
+  import type { AppsById } from "#src/ui/shared/app-bars.ts";
   import BarCard from "#src/ui/shared/BarCard.svelte";
-  import type { AppView } from "#src/ui/view.ts";
   import { focusLabel } from "#src/ui/text/report-labels.ts";
   import { Grid, TextBlock } from "winui-svelte/components";
 
@@ -12,7 +11,7 @@
     report: Report;
     /** The day the cards are narrowed to, or null for the whole week */
     day: ReportDay | null;
-    appsById: ReadonlyMap<AppId, AppView>;
+    appsById: AppsById;
   }
 
   const props: Props = $props();

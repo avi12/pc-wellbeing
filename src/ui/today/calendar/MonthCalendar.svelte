@@ -4,6 +4,7 @@
   import { DAYS_PER_WEEK } from "#src/core/usage/week.ts";
   import type { DayKey } from "#src/core/usage/week.ts";
   import IconText from "#src/ui/shared/IconText.svelte";
+  import { usageLabel } from "#src/ui/text/amounts.ts";
   import DayCell from "#src/ui/today/calendar/DayCell.svelte";
   import { DayLook } from "#src/ui/today/calendar/day-look.ts";
   import { ActionKind } from "#src/ui/view.ts";
@@ -58,10 +59,12 @@
 
   /** What a day's cell says to a screen reader */
   function cellName({ day, milliseconds }: { day: DayKey; milliseconds: number }) {
+    const usage = usageLabel({
+      name: dateLabel(day),
+      milliseconds
+    });
     const isBusiest = day === month.busiest;
-    const isUnused = milliseconds === 0;
-    const time = isUnused ? "no use" : shortDuration(milliseconds);
-    return `${dateLabel(day)}: ${time}${isBusiest ? ", the most this month" : ""}`;
+    return `${usage}${isBusiest ? ", the most this month" : ""}`;
   }
 
   function isPickable(day: DayKey) {

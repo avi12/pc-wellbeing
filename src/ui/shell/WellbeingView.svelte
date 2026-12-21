@@ -3,6 +3,7 @@
   import AppsPage from "#src/ui/apps/AppsPage.svelte";
   import ReportPage from "#src/ui/report/ReportPage.svelte";
   import SettingsPage from "#src/ui/settings/SettingsPage.svelte";
+  import { Page, PAGE_DETAILS } from "#src/ui/shell/pages.ts";
   import PageFrame from "#src/ui/shell/PageFrame.svelte";
   import TodayPage from "#src/ui/today/TodayPage.svelte";
   import { VIEW_NAME } from "#src/ui/view.ts";
@@ -11,57 +12,11 @@
   import { untrack } from "svelte";
   import { unboxed } from "winui-svelte";
   import { FontIcon, Grid, NavigationView, NavigationViewItem } from "winui-svelte/components";
-  import type { FluentGlyphName } from "winui-svelte/components";
   import { hostState } from "winui-svelte/state";
   import type { HostChannel } from "winui-svelte/state";
 
-  const Page = {
-    TODAY: "today",
-    WEEK: "week",
-    APPS: "apps",
-    SETTINGS: "settings"
-  } as const;
-  type Page = (typeof Page)[keyof typeof Page];
-
   /** Pages that fill the window and scroll only their app list */
   const LIST_PAGES: ReadonlySet<Page> = new Set([Page.TODAY, Page.APPS]);
-
-  const PAGE_LABELS: ReadonlyMap<
-    Page,
-    {
-      label: string;
-      glyph: FluentGlyphName;
-    }
-  > = new Map([
-    [
-      Page.TODAY,
-      {
-        label: "Today",
-        glyph: "CalendarDay"
-      }
-    ],
-    [
-      Page.WEEK,
-      {
-        label: "Weekly insights",
-        glyph: "AreaChart"
-      }
-    ],
-    [
-      Page.APPS,
-      {
-        label: "Apps and limits",
-        glyph: "AllApps"
-      }
-    ],
-    [
-      Page.SETTINGS,
-      {
-        label: "Settings",
-        glyph: "Settings"
-      }
-    ]
-  ]);
 
   interface Props {
     channel: HostChannel;
@@ -114,15 +69,15 @@
   openPaneLength={220}
 >
   {#snippet menuItems()}
-    {#each PAGE_LABELS as [id, { label, glyph }] (id)}
+    {#each Object.values(Page) as id (id)}
       <NavigationViewItem
         automationId={`page-${id}`}
-        content={label}
+        content={PAGE_DETAILS[id].label}
         isSelected={page === id}
         tag={id}
       >
         {#snippet icon()}
-          <FontIcon {glyph} />
+          <FontIcon glyph={PAGE_DETAILS[id].glyph} />
         {/snippet}
       </NavigationViewItem>
     {/each}

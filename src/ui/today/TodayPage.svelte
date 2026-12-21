@@ -1,11 +1,11 @@
 <script lang="ts">
-  import { Category } from "#src/core/categories/category.ts";
   import { shortDuration } from "#src/core/duration.ts";
   import { addDays } from "#src/core/usage/week.ts";
   import type { DayKey } from "#src/core/usage/week.ts";
+  import { appBar, appsByIdOf, longestOf } from "#src/ui/shared/app-bars.ts";
   import BarCard from "#src/ui/shared/BarCard.svelte";
   import MonthCalendar from "#src/ui/today/calendar/MonthCalendar.svelte";
-  import { searchApps } from "#src/ui/shared/search/app-search.ts";
+  import { noMatchLabel, searchApps } from "#src/ui/shared/search/app-search.ts";
   import AppSearchBox from "#src/ui/shared/search/AppSearchBox.svelte";
   import FilterChip from "#src/ui/shared/FilterChip.svelte";
   import IconText from "#src/ui/shared/IconText.svelte";
@@ -14,8 +14,8 @@
   import HourChart from "#src/ui/today/hours/HourChart.svelte";
   import { ActionKind } from "#src/ui/view.ts";
   import type { Act, ViewState } from "#src/ui/view.ts";
-  import { countLabel } from "#src/ui/text/amounts.ts";
-  import { dateLabel, dayLabel } from "#src/ui/text/dates.ts";
+  import { opensLabel } from "#src/ui/text/amounts.ts";
+  import { dateLabel, dayLabel, TODAY_LABEL, YESTERDAY_LABEL } from "#src/ui/text/dates.ts";
   import { Button, Grid, StackPanel, TextBlock } from "winui-svelte/components";
 
   const LISTED_APPS = 12;
@@ -56,24 +56,21 @@
   );
   const isToday = $derived(day.day === props.view.today);
   // From today, the day before has a name of its own
-  const previousLabel = $derived.by(() => (isToday ? "Yesterday" : "Previous day"));
-  const appsById = $derived(new Map(props.view.apps.map(app => [app.id, app])));
+  const previousLabel = $derived.by(() => (isToday ? YESTERDAY_LABEL : "Previous day"));
+  const appsById = $derived(appsByIdOf(props.view.apps));
   const listedApps = $derived.by(() => {
     const isNarrowed = pickedHour !== null;
     return isNarrowed ? (day.hourApps[pickedHour] ?? []) : day.apps;
   });
   const allBars = $derived(
-    listedApps.map(({ appId, milliseconds, opens }) => ({
-      id: appId,
-      name: appsById.get(appId)?.name ?? appId,
-      icon: appsById.get(appId)?.icon ?? null,
-      category: appsById.get(appId)?.category ?? Category.UNKNOWN,
-      amount: milliseconds,
-      label: `${shortDuration(milliseconds)} · ${countLabel({
-        count: opens,
-        unit: "open"
-      })}`
-    }))
+    listedApps.map(({ appId, milliseconds, opens }) =>
+      appBar({
+        appsById,
+        appId,
+        amount: milliseconds,
+        label: `${shortDuration(milliseconds)} · ${opensLabel(opens)}`
+      })
+    )
   );
   const bars = $derived(
     searchApps({
@@ -82,7 +79,7 @@
       limit: LISTED_APPS
     })
   );
-  const longest = $derived(Math.max(...allBars.map(bar => bar.amount), 1));
+  const longest = $derived(longestOf(allBars.map(bar => bar.amount)));
 
   function select(dayKey: DayKey) {
     return props.act({
@@ -114,7 +111,7 @@
     })}</TextBlock>
     <StackPanel class="steps">
       <Button automationId="previous-day" isEnabled={day.day > props.view.firstDay} onclick={() => select(previousDay)} toolTip={dateLabel(previousDay)}><IconText glyph="ChevronLeft" text={previousLabel} /></Button>
-      <Button automationId="go-today" isEnabled={!isToday} onclick={() => select(props.view.today)}><IconText glyph="CalendarDay" text="Today" /></Button>
+      <Button automationId="go-today" isEnabled={!isToday} onclick={() => select(props.view.today)}><IconText glyph="CalendarDay" text={TODAY_LABEL} /></Button>
       <Button automationId="next-day" isEnabled={!isToday} onclick={() => select(nextDay)} toolTip={dateLabel(nextDay)}><IconText glyph="ChevronRight" text="Next day" /></Button>
       <MonthCalendar act={props.act} day={day.day} {select} view={props.view} />
     </StackPanel>
@@ -151,7 +148,7 @@
             </StackPanel>
           {/snippet}
           {#snippet empty()}
-            <TextBlock class="quiet" automationId="no-day-apps">No app matches “{query}”</TextBlock>
+            <TextBlock class="quiet" automationId="no-day-apps">{noMatchLabel(query)}</TextBlock>
           {/snippet}
         </BarCard>
       {/if}

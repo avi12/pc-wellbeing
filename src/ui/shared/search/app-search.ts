@@ -21,3 +21,8 @@ export function searchApps<Listed extends Pick<AppView, "category" | "name">>({
     return words.every(word => haystack.includes(word));
   });
 }
+
+/** What an app list says when the search matches nothing */
+export function noMatchLabel(query: string) {
+  return `No app matches “${query}”`;
+}

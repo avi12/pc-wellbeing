@@ -1,12 +1,14 @@
 <script lang="ts">
   import type { DayKey } from "#src/core/usage/week.ts";
   import AppCards from "#src/ui/report/app-cards/AppCards.svelte";
-  import { appName } from "#src/ui/report/app-cards/app-cards.ts";
   import SuggestionCard from "#src/ui/report/suggestion/SuggestionCard.svelte";
   import SummaryCard from "#src/ui/report/SummaryCard.svelte";
+  import { appName, appsByIdOf } from "#src/ui/shared/app-bars.ts";
   import FilterChip from "#src/ui/shared/FilterChip.svelte";
+  import { newPickAt } from "#src/ui/shared/pick.ts";
+  import { Page, PAGE_DETAILS } from "#src/ui/shell/pages.ts";
   import { ActionKind } from "#src/ui/view.ts";
-  import type { Act, ViewState } from "#src/ui/view.ts";
+  import type { Act, ViewState, WeekChoice } from "#src/ui/view.ts";
   import { dateLabel, weekLabel } from "#src/ui/text/dates.ts";
   import {
     ComboBox,
@@ -31,7 +33,7 @@
   const props: Props = $props();
   const weekly = $derived(props.view.weekly);
   const report = $derived(weekly.report);
-  const appsById = $derived(new Map(props.view.apps.map(app => [app.id, app])));
+  const appsById = $derived(appsByIdOf(props.view.apps));
   const suggestedApp = $derived(report.topByTime.at(0) ?? report.topByOpens.at(0));
   const selectedIndex = $derived(
     weekly.weeks.findIndex(week =>
@@ -39,9 +41,19 @@
     )
   );
   /** The week on screen; a day picked in another week does not carry over */
-  const weekKey = $derived(`${report.weekStart} ${weekly.isCurrentWeek}`);
+  const weekKey = $derived(
+    weekKeyOf({
+      weekStart: report.weekStart,
+      isCurrent: weekly.isCurrentWeek
+    })
+  );
   let picked = $state<PickedDay | null>(null);
   const selectedDay = $derived(report.days.find(day => isPicked(day.day)) ?? null);
+
+  /** Tells weeks apart: the current week starts on the same day as the last full one before the report is out */
+  function weekKeyOf({ weekStart, isCurrent }: WeekChoice) {
+    return `${weekStart} ${isCurrent}`;
+  }
 
   function isPicked(day: DayKey) {
     const isThisWeek = picked?.weekKey === weekKey;
@@ -62,22 +74,28 @@
   }
 
   function pickWeek(iWeek: number) {
-    const week = weekly.weeks[iWeek];
-    const isNewPick = week !== undefined && iWeek !== selectedIndex;
-    if (isNewPick) {
-      void props.act({
-        kind: ActionKind.SELECT_WEEK,
-        weekStart: week.weekStart
-      });
+    const week = newPickAt({
+      options: weekly.weeks,
+      iPicked: iWeek,
+      current: weekly.weeks[selectedIndex]
+    });
+    const isNewPick = week !== undefined;
+    if (!isNewPick) {
+      return;
     }
+
+    void props.act({
+      kind: ActionKind.SELECT_WEEK,
+      weekStart: week.weekStart
+    });
   }
 </script>
 
 <StackPanel class="cards">
   <Grid class="header">
-    <TextBlock class="page-title">Weekly insights</TextBlock>
+    <TextBlock class="page-title">{PAGE_DETAILS[Page.WEEK].label}</TextBlock>
     <ComboBox class="weeks" automationId="week" automationName="Week" bind:selectedIndex={() => selectedIndex, pickWeek}>
-      {#each weekly.weeks as week (`${week.weekStart} ${week.isCurrent}`)}
+      {#each weekly.weeks as week (weekKeyOf(week))}
         <ComboBoxItem content={weekLabel(week)} />
       {/each}
     </ComboBox>

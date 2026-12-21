@@ -17,10 +17,16 @@ export function weekLabel({ weekStart, isCurrent }: WeekChoice) {
   return `${formats().day.format(plainDateOf(weekStart))} – ${formats().day.format(plainDateOf(lastDay))}`;
 }
 
+/** The name of the day it is */
+export const TODAY_LABEL = "Today";
+
+/** The name of the day before today */
+export const YESTERDAY_LABEL = "Yesterday";
+
 /** "Today", "Yesterday" or "Friday, Dec 18" */
 export function dayLabel({ day, today }: { day: DayKey; today: DayKey }) {
   if (day === today) {
-    return "Today";
+    return TODAY_LABEL;
   }
 
   const isYesterday =
@@ -30,7 +36,7 @@ export function dayLabel({ day, today }: { day: DayKey; today: DayKey }) {
       count: -1
     });
   if (isYesterday) {
-    return "Yesterday";
+    return YESTERDAY_LABEL;
   }
 
   return dateLabel(day);

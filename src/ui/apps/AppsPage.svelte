@@ -1,7 +1,8 @@
 <script lang="ts">
   import IconText from "#src/ui/shared/IconText.svelte";
   import AppRow from "#src/ui/apps/AppRow.svelte";
-  import { searchApps } from "#src/ui/shared/search/app-search.ts";
+  import { noMatchLabel, searchApps } from "#src/ui/shared/search/app-search.ts";
+  import { Page, PAGE_DETAILS } from "#src/ui/shell/pages.ts";
   import AppSearchBox from "#src/ui/shared/search/AppSearchBox.svelte";
   import { ROW_FADE, ROW_GLIDE } from "#src/ui/shared/motion.ts";
   import { flip } from "svelte/animate";
@@ -42,7 +43,7 @@
 </script>
 
 <Grid class="groups">
-  <TextBlock class="page-title">Apps and limits</TextBlock>
+  <TextBlock class="page-title">{PAGE_DETAILS[Page.APPS].label}</TextBlock>
   <StackPanel class="focus-card">
     <SettingsCard description={focusNote} header="Focus mode" headerIcon="QuietHours">
       <StackPanel class="focus">
@@ -78,7 +79,7 @@
             <AppRow act={props.act} {app} />
           </border>
         {:else}
-          <TextBlock class="quiet empty" automationId="no-apps">No app matches “{query}”</TextBlock>
+          <TextBlock class="quiet empty" automationId="no-apps">{noMatchLabel(query)}</TextBlock>
         {/each}
       </StackPanel>
     </ScrollViewer>
