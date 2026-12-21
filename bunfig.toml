@@ -1,0 +1,4 @@
+[install]
+# One day, in seconds
+minimumReleaseAge = 86400
+minimumReleaseAgeExcludes = ["winui-svelte"]

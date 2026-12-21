@@ -1,0 +1,60 @@
+{
+  "name": "pc-wellbeing",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Digital wellbeing for Windows: screen time, app timers, focus mode and weekly insights, all on the device",
+  "license": "Apache-2.0",
+  "os": [
+    "win32"
+  ],
+  "type": "module",
+  "imports": {
+    "#src/*.ts": "./src/*.ts",
+    "#src/*.svelte": "./src/*.svelte",
+    "#src/*.css": "./src/*.css",
+    "#test/*.ts": "./test/*.ts"
+  },
+  "scripts": {
+    "dev": "winui dev",
+    "build": "winui build",
+    "start": "bun run build && node --disable-warning=ExperimentalWarning --enable-source-maps dist-app/main.js",
+    "demo": "bun run build && node --disable-warning=ExperimentalWarning scripts/seed-demo.ts .verify/demo && node --disable-warning=ExperimentalWarning dist-app/main.js --data .verify/demo",
+    "check": "winui check && tsc --noEmit && svelte-check --tsconfig ./tsconfig.json --fail-on-warnings",
+    "lint": "avi12-lint --fix && bun run check && fallow",
+    "lint:verify": "avi12-lint && bun run check && fallow",
+    "test": "node --disable-warning=ExperimentalWarning --test \"test/**/*.test.ts\"",
+    "hooks:install": "simple-git-hooks"
+  },
+  "dependencies": {
+    "@microsoft/dynwinrt": "link:../winui-svelte/node_modules/@microsoft/dynwinrt",
+    "svelte": "link:../winui-svelte/node_modules/svelte",
+    "winui-svelte": "link:../winui-svelte",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@types/node": "^26.0.0",
+    "fallow": "2.103.0",
+    "lint-config": "github:avi12/lint-config#v0.16.0",
+    "lint-staged": "^17.6.0",
+    "oxfmt": "^0.78.0",
+    "oxlint": "1.90.0",
+    "postcss": "^8.5.31",
+    "postcss-html": "^1.8.1",
+    "simple-git-hooks": "^2.14.0",
+    "stylelint": "^17.16.0",
+    "stylelint-config-ccb": "^3.32.0",
+    "svelte-check": "^4.7.7",
+    "typescript": "^6.0.3",
+    "vite": "link:../winui-svelte/node_modules/vite"
+  },
+  "simple-git-hooks": {
+    "pre-commit": "bunx lint-staged"
+  },
+  "engines": {
+    "node": ">=24"
+  },
+  "packageManager": "bun@1.4.5",
+  "trustedDependencies": [
+    "esbuild"
+  ]
+}

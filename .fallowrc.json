@@ -1,0 +1,17 @@
+{
+  "$schema": "./node_modules/fallow/schema.json",
+  "extends": ["./node_modules/lint-config/packages/fallow-config/fallow.json"],
+  // The host, the window's process (and its dev twin, loaded by path) and the window's thread, what package.json runs, and what the tools load
+  "entry": [
+    "entrypoints/background.ts",
+    "src/window/window-process.ts",
+    "src/window/window-dev.ts",
+    "src/window/window.ts",
+    "scripts/*.ts",
+    "test/**/*.test.ts",
+    "svelte.config.js",
+    "winui.config.ts"
+  ],
+  // winui-svelte loads the first, stylelint the second
+  "ignoreDependencies": ["@microsoft/dynwinrt", "postcss-html"]
+}
