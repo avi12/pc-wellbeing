@@ -113,7 +113,7 @@ export function createFrontWindowReader() {
     const isContentMissing = className === STORE_FRAME_CLASS && content === NO_HANDLE;
     const processId = processIdOf(content === NO_HANDLE ? handle : content);
     // A process whose executable cannot be read is no app anyone can be shown
-    const window = frontWindowSchema.safeParse({
+    const parsed = frontWindowSchema.safeParse({
       handle,
       className,
       processId,
@@ -122,7 +122,7 @@ export function createFrontWindowReader() {
     return {
       // A store app's content arrives a moment after its frame, so a frame without it is looked at again
       isSettled: !isContentMissing,
-      window: window.success ? window.data : null
+      window: parsed.success ? parsed.data : null
     };
   }
 

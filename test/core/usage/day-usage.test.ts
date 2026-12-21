@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 
-import { MINUTE_MS } from "#src/core/duration.ts";
+import { MINUTE_MS, sumOf } from "#src/core/duration.ts";
 import { summarizeDay } from "#src/core/usage/day-usage.ts";
 import { EventType } from "#src/core/usage/events.ts";
 import { buildPeriods } from "#src/core/usage/periods.ts";
@@ -112,10 +112,7 @@ test("each hour lists its apps, the longest first, with opens in the hour they h
 
 test("each hour's apps add up to the hour, and their opens to the day's", () => {
   for (const [hour, apps] of day.hourApps.entries()) {
-    assert.equal(
-      apps.reduce((sum, { milliseconds }) => sum + milliseconds, 0),
-      day.hours[hour]
-    );
+    assert.equal(sumOf(apps.map(({ milliseconds }) => milliseconds)), day.hours[hour]);
   }
 
   const hourlyOpens = new Map<string, number>();

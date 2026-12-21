@@ -1,3 +1,5 @@
+import { sumOf } from "#src/core/duration.ts";
+
 export const Direction = {
   UP: "up",
   DOWN: "down"
@@ -26,5 +28,5 @@ export function directionOf(delta: number) {
 }
 
 export function mean(amounts: readonly number[]) {
-  return amounts.reduce((total, amount) => total + amount, 0) / Math.max(amounts.length, 1);
+  return sumOf(amounts) / Math.max(amounts.length, 1);
 }

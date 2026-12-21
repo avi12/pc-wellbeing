@@ -1,6 +1,6 @@
 import { FOCUS_CATEGORIES } from "#src/core/categories/category.ts";
 import type { Category } from "#src/core/categories/category.ts";
-import { HOUR_MS, MINUTE_MS } from "#src/core/duration.ts";
+import { HOUR_MS, MINUTE_MS, sumOf } from "#src/core/duration.ts";
 import { changeShare } from "#src/core/insights/signals/change.ts";
 import { topCategories } from "#src/core/insights/signals/ranking.ts";
 import { appIdSchema } from "#src/core/usage/app-id.ts";
@@ -91,7 +91,7 @@ export function buildReport({
         weekday,
         milliseconds,
         /** In the order of `categories`, with everything else last */
-        parts: [...times, milliseconds - times.reduce((total, time) => total + time, 0)],
+        parts: [...times, milliseconds - sumOf(times)],
         /** The day's apps of the focus categories, as on the app cards, the longest first */
         apps: longestFirst(
           [...apps].filter(isFocusApp).map(

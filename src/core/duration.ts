@@ -30,6 +30,15 @@ export function instantOf(timestamp: Timestamp) {
   return Temporal.Instant.fromEpochMilliseconds(timestamp);
 }
 
+/** The total of some amounts, such as times */
+export function sumOf(amounts: Iterable<number>) {
+  let total = 0;
+  for (const amount of amounts) {
+    total += amount;
+  }
+  return total;
+}
+
 export const SECOND_MS = 1000;
 export const MINUTE_MS = 60 * SECOND_MS;
 export const HOUR_MS = 60 * MINUTE_MS;

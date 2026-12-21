@@ -1,3 +1,4 @@
+import { sumOf } from "#src/core/duration.ts";
 import type { AppId } from "#src/core/usage/app-id.ts";
 import type { DayKey } from "#src/core/usage/week.ts";
 
@@ -35,7 +36,7 @@ function hourAppsOf({ day, periods, timeZone }: { day: DayKey; periods: readonly
 }
 
 function sumTimes(apps: readonly DayApp[]) {
-  return apps.reduce((sum, { milliseconds }) => sum + milliseconds, 0);
+  return sumOf(apps.map(({ milliseconds }) => milliseconds));
 }
 
 /** Everything the dashboard says about one day, with its hours on the clock of `timeZone` */
@@ -63,7 +64,7 @@ export function summarizeDay({
 
   return {
     day,
-    milliseconds: hours.reduce((sum, milliseconds) => sum + milliseconds, 0),
+    milliseconds: sumOf(hours),
     unlocks: countOf(EventType.UNLOCKED),
     notifications: countOf(EventType.NOTIFICATION),
     hours,

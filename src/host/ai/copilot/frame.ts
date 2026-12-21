@@ -77,17 +77,18 @@ export function readFrames(text: string) {
     .split(RECORD_END)
     .filter(part => part !== "")
     .flatMap(part => {
-      let parsed: unknown = undefined;
+      let json: unknown = undefined;
       try {
-        parsed = JSON.parse(part);
+        json = JSON.parse(part);
       } catch {
         return [];
       }
-      const fields = objectSchema.safeParse(parsed).data;
-      if (fields === undefined) {
+      const parsed = objectSchema.safeParse(json);
+      if (!parsed.success) {
         return [];
       }
 
+      const fields = parsed.data;
       const isHandshakeAnswer = Object.keys(fields).length === 0;
       return [
         {
