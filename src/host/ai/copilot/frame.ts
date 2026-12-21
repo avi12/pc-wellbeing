@@ -14,6 +14,11 @@ export const SignalrType = {
   CLOSE: 7
 } as const;
 
+export type SignalrType = (typeof SignalrType)[keyof typeof SignalrType];
+
+/** A frame's type, when it is one this client reacts to */
+export const signalrTypeSchema = z.enum(SignalrType);
+
 function lenient<T extends z.ZodType>(schema: T) {
   return schema.optional().catch(undefined);
 }
@@ -62,7 +67,7 @@ const frameSchema = z.object({
   item: lenient(itemSchema)
 });
 
-type Frame = z.infer<typeof frameSchema>;
+export type Frame = z.infer<typeof frameSchema>;
 
 /** One SignalR message: its JSON and the record separator */
 export function record(value: unknown) {

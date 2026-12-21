@@ -2,8 +2,8 @@ import { randomUUID } from "node:crypto";
 
 import { z } from "#src/core/zod.ts";
 
-import { ChatError, readFrames, record, replyOf, SignalrType } from "./frame.ts";
-import type { ChatResult } from "./frame.ts";
+import { ChatError, readFrames, record, replyOf, SignalrType, signalrTypeSchema } from "./frame.ts";
+import type { ChatResult, Frame } from "./frame.ts";
 
 // The chat is the SignalR socket on substrate.office.com that Microsoft's
 // Copilot opens: a handshake, then one `chat` call whose reply comes back as
@@ -138,6 +138,14 @@ export function chat({
     return { error: isOpen ? ChatError.FAILED : ChatError.UNREACHED };
   }
 
+  /** How each frame type ends the chat; null for one that leaves it running */
+  const frameEnds = {
+    [SignalrType.INVOCATION]: null,
+    [SignalrType.RESULT]: replyOf,
+    [SignalrType.COMPLETION]: lost,
+    [SignalrType.CLOSE]: lost
+  } satisfies Record<SignalrType, ((frame: Frame) => ChatResult) | null>;
+
   const timer = setTimeout(() => finish(lost()), timeLimitMs);
   function finish(result: ChatResult) {
     clearTimeout(timer);
@@ -161,14 +169,11 @@ export function chat({
         continue;
       }
 
-      switch (frame?.type) {
-        case SignalrType.RESULT:
-          finish(replyOf(frame));
-          return;
-        case SignalrType.COMPLETION:
-        case SignalrType.CLOSE:
-          finish(lost());
-          return;
+      const parsed = signalrTypeSchema.safeParse(frame?.type);
+      const end = parsed.success ? frameEnds[parsed.data] : null;
+      if (frame !== null && end !== null) {
+        finish(end(frame));
+        return;
       }
     }
   }
