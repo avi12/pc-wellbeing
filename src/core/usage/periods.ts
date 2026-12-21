@@ -110,6 +110,39 @@ function hourStartOf(time: Temporal.ZonedDateTime) {
   });
 }
 
+/** Where a slice that starts at `timestamp` ends */
+interface SliceStart {
+  timestamp: number;
+  local: LocalDay;
+}
+
+/** Where each unit ends a slice: with a steady offset worked out by sum, else in Temporal on a day the clock changes */
+const SLICE_ENDS = {
+  [SliceUnit.HOUR]: {
+    steady: ({ timestamp, offsetMinutes }: SliceStart & { offsetMinutes: number }) =>
+      steadyHourEndOf({
+        timestamp,
+        offsetMinutes
+      }),
+    zoned({ timestamp, time }: SliceStart & { time: Temporal.ZonedDateTime }) {
+      const nextHour = hourStartOf(time).add({ hours: 1 }).epochMilliseconds;
+      // A half-hour clock change (Lord Howe Island) can floor into the earlier offset and land back on the start
+      const isAheadOfStart = nextHour > timestamp;
+      return isAheadOfStart ? nextHour : hourStartOf(time.add({ hours: 1 })).epochMilliseconds;
+    }
+  },
+  [SliceUnit.DAY]: {
+    steady: ({ local }: SliceStart) => local.end,
+    zoned: ({ local }: SliceStart) => local.end
+  }
+} as const satisfies Record<
+  SliceUnit,
+  {
+    steady(start: SliceStart & { offsetMinutes: number }): number;
+    zoned(start: SliceStart & { time: Temporal.ZonedDateTime }): number;
+  }
+>;
+
 /** Where the slice that starts at `timestamp` ends, and its local hour; Temporal only on a day the clock changes */
 function cutOf({
   timestamp,
@@ -124,35 +157,27 @@ function cutOf({
 }) {
   const { offsetMinutes } = local;
   if (offsetMinutes !== null) {
-    const isDay = unit === SliceUnit.DAY;
     return {
       hour: steadyHourOf({
         timestamp,
         offsetMinutes
       }),
-      end: isDay
-        ? local.end
-        : steadyHourEndOf({
-            timestamp,
-            offsetMinutes
-          })
+      end: SLICE_ENDS[unit].steady({
+        timestamp,
+        local,
+        offsetMinutes
+      })
     };
   }
 
   const time = Temporal.Instant.fromEpochMilliseconds(timestamp).toZonedDateTimeISO(zone);
-  if (unit === SliceUnit.DAY) {
-    return {
-      hour: time.hour,
-      end: local.end
-    };
-  }
-
-  const nextHour = hourStartOf(time).add({ hours: 1 }).epochMilliseconds;
-  // A half-hour clock change (Lord Howe Island) can floor into the earlier offset and land back on the start
-  const isAheadOfStart = nextHour > timestamp;
   return {
     hour: time.hour,
-    end: isAheadOfStart ? nextHour : hourStartOf(time.add({ hours: 1 })).epochMilliseconds
+    end: SLICE_ENDS[unit].zoned({
+      timestamp,
+      local,
+      time
+    })
   };
 }
 
