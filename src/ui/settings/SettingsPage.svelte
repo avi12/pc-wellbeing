@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { CHOICE_FLY, ROW_SLIDE } from "#src/ui/shared/motion.ts";
+  import { CHOICE_FLY, CHOICE_FLY_OUT, ROW_SLIDE } from "#src/ui/shared/motion.ts";
   import { untrack } from "svelte";
   import { fly, slide } from "svelte/transition";
   import { localModelOf } from "#src/core/model-status.ts";
@@ -11,7 +11,7 @@
   import { ActionKind } from "#src/ui/view.ts";
   import type { Act, ViewState } from "#src/ui/view.ts";
   import type { FluentGlyphName } from "winui-svelte/components";
-  import { Border, Button, StackPanel, TextBlock, ToggleSwitch } from "winui-svelte/components";
+  import { Border, Button, Grid, StackPanel, TextBlock, ToggleSwitch } from "winui-svelte/components";
   import { SettingsCard, SettingsExpander } from "winui-svelte/settings";
   import { exitApplication } from "winui-svelte/window";
 
@@ -94,11 +94,14 @@
       />
       {#snippet items()}
         <StackPanel class="nested">
-          {#key props.view.summarySource}
-            <border in:fly={CHOICE_FLY}>
-              <SummarySourceCard act={props.act} {localName} source={props.view.summarySource} />
-            </border>
-          {/key}
+          <!-- One cell, so the old card slides out over the new one sliding in, with no empty frame between -->
+          <Grid>
+            {#key props.view.summarySource}
+              <border in:fly={CHOICE_FLY} out:fly={CHOICE_FLY_OUT}>
+                <SummarySourceCard act={props.act} {localName} source={props.view.summarySource} />
+              </border>
+            {/key}
+          </Grid>
           {#if isLocalPicked}
             <border transition:slide={ROW_SLIDE}>
               <StackPanel>

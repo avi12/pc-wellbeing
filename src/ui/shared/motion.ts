@@ -19,3 +19,9 @@ export const CHOICE_FLY = {
   duration: 220,
   easing: cubicOut
 } as const;
+
+/** How the words of the previous choice leave: the same slide, onward to the other side */
+export const CHOICE_FLY_OUT = {
+  ...CHOICE_FLY,
+  x: -CHOICE_FLY.x
+} as const;
