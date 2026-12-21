@@ -1,19 +1,19 @@
 <script lang="ts">
   import { shortDuration } from "#src/core/duration.ts";
-  import { addMonths, MONTHS_PER_YEAR, monthStartOf } from "#src/core/usage/calendar/month.ts";
-  import { YEARS_PER_BLOCK } from "#src/core/usage/span/spans.ts";
-  import { plainDateOf } from "#src/core/usage/week.ts";
   import type { DayKey } from "#src/core/usage/week.ts";
   import CalendarHeader from "#src/ui/screen-time/day/calendar/CalendarHeader.svelte";
   import CalendarLegend from "#src/ui/screen-time/day/calendar/CalendarLegend.svelte";
   import { dayCellsOf, monthCellsOf, yearCellsOf } from "#src/ui/screen-time/day/calendar/calendar-cells.ts";
   import { CalendarMode, Slide } from "#src/ui/screen-time/day/calendar/calendar-mode.ts";
+  import { CALENDAR_MODES, monthOfYear } from "#src/ui/screen-time/day/calendar/calendar-modes.ts";
+  import type { CalendarShown } from "#src/ui/screen-time/day/calendar/calendar-modes.ts";
   import DayGrid from "#src/ui/screen-time/day/calendar/DayGrid.svelte";
   import PickerGrid from "#src/ui/screen-time/day/calendar/PickerGrid.svelte";
   import IconText from "#src/ui/shared/IconText.svelte";
-  import { dateLabel, monthLabel, shortDateLabel, TODAY_LABEL, yearNumberLabel } from "#src/ui/text/dates.ts";
+  import { dateLabel, shortDateLabel } from "#src/ui/text/dates.ts";
   import { ActionKind } from "#src/ui/view.ts";
   import type { Act, ViewState } from "#src/ui/view.ts";
+  import type { Snippet } from "svelte";
   import { Button, Flyout, FontIcon, Grid, StackPanel, TextBlock } from "winui-svelte/components";
 
   interface Props {
@@ -29,67 +29,26 @@
   let mode = $state<CalendarMode>(CalendarMode.DAYS);
   let slide = $state<Slide>(Slide.NONE);
 
+  /** What each mode draws */
+  const GRIDS = {
+    [CalendarMode.DAYS]: daysGrid,
+    [CalendarMode.MONTHS]: monthsGrid,
+    [CalendarMode.YEARS]: yearsGrid
+  } satisfies Record<CalendarMode, Snippet>;
+
   const month = $derived(props.view.month);
   const picker = $derived(props.view.yearPicker);
-  const firstYear = $derived(plainDateOf(props.view.firstDay).year);
-  const thisYear = $derived(plainDateOf(props.view.today).year);
+  const shown = $derived<CalendarShown>({
+    month,
+    picker,
+    firstDay: props.view.firstDay,
+    today: props.view.today
+  });
+  const details = $derived(CALENDAR_MODES[mode]);
   const busiest = $derived(month.days.find(({ day }) => day === month.busiest));
   /** Tells views apart, so each new one slides in */
-  const viewKey = $derived.by(() => {
-    if (mode === CalendarMode.YEARS) {
-      return `${mode} ${picker.blockStart}`;
-    }
-
-    if (mode === CalendarMode.MONTHS) {
-      return `${mode} ${picker.year}`;
-    }
-
-    return `${mode} ${month.start}`;
-  });
-
-  function blockLabel(blockStart: number) {
-    return `${yearNumberLabel(blockStart)} – ${yearNumberLabel(blockStart + YEARS_PER_BLOCK - 1)}`;
-  }
-
-  function stepMonth(count: number) {
-    return addMonths({
-      monthStart: month.start,
-      count
-    });
-  }
-
-  const steps = $derived.by(() => {
-    if (mode === CalendarMode.YEARS) {
-      return {
-        title: blockLabel(picker.blockStart),
-        zoomLabel: null,
-        previousLabel: blockLabel(picker.blockStart - YEARS_PER_BLOCK),
-        nextLabel: blockLabel(picker.blockStart + YEARS_PER_BLOCK),
-        canGoBack: picker.blockStart > firstYear,
-        canGoOn: picker.blockStart + YEARS_PER_BLOCK <= thisYear
-      };
-    }
-
-    if (mode === CalendarMode.MONTHS) {
-      return {
-        title: yearNumberLabel(picker.year),
-        zoomLabel: blockLabel(picker.blockStart),
-        previousLabel: yearNumberLabel(picker.year - 1),
-        nextLabel: yearNumberLabel(picker.year + 1),
-        canGoBack: picker.year > firstYear,
-        canGoOn: picker.year < thisYear
-      };
-    }
-
-    return {
-      title: monthLabel(month.start),
-      zoomLabel: yearNumberLabel(plainDateOf(month.start).year),
-      previousLabel: monthLabel(stepMonth(-1)),
-      nextLabel: monthLabel(stepMonth(1)),
-      canGoBack: month.start > monthStartOf(props.view.firstDay),
-      canGoOn: month.start < monthStartOf(props.view.today)
-    };
-  });
+  const viewKey = $derived(`${mode} ${details.key(shown)}`);
+  const steps = $derived(details.steps(shown));
   const dayCells = $derived(
     dayCellsOf({
       month,
@@ -103,7 +62,7 @@
       picker,
       shownMonth: month.start,
       today: props.view.today,
-      onpick: pickMonth
+      onpick: monthStart => zoomIn(monthStart)
     })
   );
   const yearCells = $derived(
@@ -111,29 +70,16 @@
       picker,
       shownMonth: month.start,
       today: props.view.today,
-      onpick: pickYear
+      onpick: year =>
+        zoomIn(
+          monthOfYear({
+            shown,
+            year
+          })
+        )
     })
   );
-  const legend = $derived.by(() => {
-    if (mode === CalendarMode.YEARS) {
-      return {
-        longest: Math.max(0, ...picker.years),
-        currentLabel: "This year"
-      };
-    }
-
-    if (mode === CalendarMode.MONTHS) {
-      return {
-        longest: Math.max(0, ...picker.months),
-        currentLabel: "This month"
-      };
-    }
-
-    return {
-      longest: busiest?.milliseconds ?? 0,
-      currentLabel: TODAY_LABEL
-    };
-  });
+  const hasBusiest = $derived(busiest !== undefined && details.hasBusiest);
 
   function showMonth(monthStart: DayKey) {
     return props.act({
@@ -142,38 +88,20 @@
     });
   }
 
-  /** The pickers show the year of the calendar's month, so another year is another month: the same one, or the last one there is */
-  function showYear(year: number) {
-    const sameMonth = addMonths({
-      monthStart: month.start,
-      count: (year - picker.year) * MONTHS_PER_YEAR
-    });
-    const thisMonth = monthStartOf(props.view.today);
-    const isAhead = sameMonth > thisMonth;
-    return showMonth(isAhead ? thisMonth : sameMonth);
-  }
-
   function step(count: number) {
     const isForward = count > 0;
     slide = isForward ? Slide.FROM_RIGHT : Slide.FROM_LEFT;
-
-    if (mode === CalendarMode.YEARS) {
-      void showYear(picker.year + count * YEARS_PER_BLOCK);
-      return;
-    }
-
-    if (mode === CalendarMode.MONTHS) {
-      void showYear(picker.year + count);
-      return;
-    }
-
-    void showMonth(stepMonth(count));
+    void showMonth(
+      details.stepTo({
+        shown,
+        count
+      })
+    );
   }
 
   function zoomOut() {
     slide = Slide.NONE;
-    const isDays = mode === CalendarMode.DAYS;
-    mode = isDays ? CalendarMode.MONTHS : CalendarMode.YEARS;
+    mode = details.zoomOut ?? mode;
   }
 
   function pickDay(day: DayKey) {
@@ -181,27 +109,28 @@
     props.select(day);
   }
 
-  function pickMonth(monthStart: DayKey) {
+  /** Shows the month a picked month or year leads to, one mode further in */
+  function zoomIn(monthStart: DayKey) {
     slide = Slide.NONE;
-    mode = CalendarMode.DAYS;
+    mode = details.zoomIn ?? mode;
     void showMonth(monthStart);
-  }
-
-  function pickYear(year: number) {
-    slide = Slide.NONE;
-    mode = CalendarMode.MONTHS;
-    void showYear(year);
   }
 </script>
 
+{#snippet daysGrid()}
+  <DayGrid cells={dayCells} days={month.days.map(({ day }) => day)} />
+{/snippet}
+
+{#snippet monthsGrid()}
+  <PickerGrid cells={monthCells} idPrefix="calendar-month" />
+{/snippet}
+
+{#snippet yearsGrid()}
+  <PickerGrid cells={yearCells} idPrefix="calendar-year" />
+{/snippet}
+
 {#snippet content()}
-  {#if mode === CalendarMode.YEARS}
-    <PickerGrid cells={yearCells} idPrefix="calendar-year" />
-  {:else if mode === CalendarMode.MONTHS}
-    <PickerGrid cells={monthCells} idPrefix="calendar-month" />
-  {:else}
-    <DayGrid cells={dayCells} days={month.days.map(({ day }) => day)} />
-  {/if}
+  {@render GRIDS[mode]()}
 {/snippet}
 
 <Button
@@ -229,8 +158,8 @@
             {/if}
           {/key}
         </Grid>
-        <CalendarLegend currentLabel={legend.currentLabel} longest={legend.longest} />
-        {#if busiest && mode === CalendarMode.DAYS}
+        <CalendarLegend currentLabel={details.currentLabel} longest={details.longest(shown)} />
+        {#if busiest && hasBusiest}
           <IconText glyph="FavoriteStarFill" isQuiet text={`Most time: ${dateLabel(busiest.day)}, ${shortDuration(busiest.milliseconds)}`} />
         {/if}
       </StackPanel>
