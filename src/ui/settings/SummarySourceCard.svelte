@@ -4,9 +4,15 @@
   import { ActionKind } from "#src/ui/view.ts";
   import type { Act } from "#src/ui/view.ts";
   import { ComboBox, ComboBoxItem } from "winui-svelte/components";
+  import IconText from "#src/ui/shared/IconText.svelte";
+  import type { FluentGlyphName } from "winui-svelte/components";
   import { SettingsCard } from "winui-svelte/settings";
 
   const SOURCES = Object.values(SummarySource);
+  const GLYPHS = {
+    [SummarySource.LOCAL]: "LaptopSecure",
+    [SummarySource.COPILOT]: "ChatSparkle"
+  } as const satisfies Record<SummarySource, FluentGlyphName>;
 
   interface Props {
     source: SummarySource;
@@ -51,7 +57,9 @@
     bind:selectedIndex={() => SOURCES.indexOf(props.source), pick}
   >
     {#each SOURCES as source (source)}
-      <ComboBoxItem content={labels[source]} />
+      <ComboBoxItem automationName={labels[source]}>
+        <IconText glyph={GLYPHS[source]} text={labels[source]} />
+      </ComboBoxItem>
     {/each}
   </ComboBox>
 </SettingsCard>
