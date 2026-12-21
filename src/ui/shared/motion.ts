@@ -6,3 +6,9 @@ export const ROW_GLIDE = {
   duration: 260,
   easing: cubicOut
 } as const;
+
+/** How a row of settings opens and closes when the choice above it changes */
+export const ROW_SLIDE = {
+  duration: 240,
+  easing: cubicOut
+} as const;

@@ -1,5 +1,7 @@
 <script lang="ts">
+  import { ROW_SLIDE } from "#src/ui/shared/motion.ts";
   import { untrack } from "svelte";
+  import { slide } from "svelte/transition";
   import { localModelOf } from "#src/core/model-status.ts";
   import { SummarySource } from "#src/core/insights/summary-source.ts";
   import { PRODUCT_NAME } from "#src/core/product.ts";
@@ -94,8 +96,12 @@
         <StackPanel class="nested">
           <SummarySourceCard act={props.act} {localName} source={props.view.summarySource} />
           {#if isLocalPicked}
-            <Border class="divider" />
-            <ModelCard act={props.act} model={props.view.model} />
+            <border transition:slide={ROW_SLIDE}>
+              <StackPanel>
+                <Border class="divider" />
+                <ModelCard act={props.act} model={props.view.model} />
+              </StackPanel>
+            </border>
           {/if}
         </StackPanel>
       {/snippet}
