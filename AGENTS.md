@@ -50,7 +50,8 @@ Gates before a commit: `bunx avi12-lint`, `bun run check`, `bun run test`, `bunx
 - Comments only where a name can't carry the meaning. Exported symbols get a one-line JSDoc (lint requires it)
 - No em dashes in code, comments or copy
 - Imports through `#src/...`, never `../`; same-folder `./x` is fine
-- Validate loose data (sqlite rows, stdio messages, files, network) with zod, never hand-rolled checks. `z` only from `src/core/zod.ts`; brands via `.brand()`; types via `z.infer`; no `as` assertions. A `safeParse` result that is read is named `parsed`; a validity check collapses to `.success` inline or an `is` boolean
+- Validate loose data (stdio messages, files, network, settings) with zod. Hot reads from our own STRICT sqlite tables may use a type guard that falls back to zod on a miss (`src/host/storage/event-store.ts`)
+- Otherwise validate, never hand-rolled checks. `z` only from `src/core/zod.ts`; brands via `.brand()`; types via `z.infer`; no `as` assertions. A `safeParse` result that is read is named `parsed`; a validity check collapses to `.success` inline or an `is` boolean
 - One source of truth: a value shown or acted on in two places resolves through one helper or constant
 
 ## Naming
