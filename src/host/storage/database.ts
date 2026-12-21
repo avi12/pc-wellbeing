@@ -6,11 +6,23 @@ import type { DataFolder } from "./data-folder.ts";
 
 const FILE_NAME = "usage.db";
 
+/** The database's tables */
+export const Table = {
+  APPS: "apps",
+  EVENTS: "events",
+  MEASURED: "measured",
+  REPORTS: "reports",
+  SETTINGS: "settings"
+} as const;
+
+/** The one row of the measured table, which holds how far measuring got */
+export const MEASURED_ROW = 1;
+
 // Which app came to the front and when: no window titles, no web addresses, no text of a notification
 const SCHEMA = `
   PRAGMA journal_mode = WAL;
   PRAGMA synchronous = NORMAL;
-  CREATE TABLE IF NOT EXISTS apps (
+  CREATE TABLE IF NOT EXISTS ${Table.APPS} (
     id TEXT PRIMARY KEY,
     name TEXT NOT NULL,
     path TEXT NOT NULL,
@@ -20,24 +32,24 @@ const SCHEMA = `
     is_distracting INTEGER NOT NULL DEFAULT 0,
     has_reminders INTEGER NOT NULL DEFAULT 0
   ) STRICT;
-  CREATE TABLE IF NOT EXISTS events (
+  CREATE TABLE IF NOT EXISTS ${Table.EVENTS} (
     id INTEGER PRIMARY KEY,
     timestamp INTEGER NOT NULL,
     offset_minutes INTEGER NOT NULL,
     type INTEGER NOT NULL,
-    app_id TEXT REFERENCES apps (id)
+    app_id TEXT REFERENCES ${Table.APPS} (id)
   ) STRICT;
-  CREATE INDEX IF NOT EXISTS events_by_time ON events (timestamp);
-  CREATE TABLE IF NOT EXISTS measured (
-    id INTEGER PRIMARY KEY CHECK (id = 1),
+  CREATE INDEX IF NOT EXISTS events_by_time ON ${Table.EVENTS} (timestamp);
+  CREATE TABLE IF NOT EXISTS ${Table.MEASURED} (
+    id INTEGER PRIMARY KEY CHECK (id = ${MEASURED_ROW}),
     until INTEGER NOT NULL
   ) STRICT;
-  CREATE TABLE IF NOT EXISTS reports (
+  CREATE TABLE IF NOT EXISTS ${Table.REPORTS} (
     week_start TEXT PRIMARY KEY,
     headline TEXT,
     summary TEXT
   ) STRICT;
-  CREATE TABLE IF NOT EXISTS settings (
+  CREATE TABLE IF NOT EXISTS ${Table.SETTINGS} (
     name TEXT PRIMARY KEY,
     value TEXT NOT NULL
   ) STRICT;

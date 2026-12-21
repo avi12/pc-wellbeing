@@ -10,6 +10,8 @@ import { seenAppSchema } from "#src/core/usage/app.ts";
 import type { App, SeenApp } from "#src/core/usage/app.ts";
 import { z } from "#src/core/zod.ts";
 
+import { Table } from "./database.ts";
+
 const flagSchema = z.number().transform(Boolean);
 
 /** A row of the apps table, read into an app */
@@ -44,16 +46,16 @@ export function createAppStore(database: DatabaseSync) {
   `;
   const upsert = database.prepare(
     `
-    INSERT INTO apps (id, name, path, icon) VALUES (:id, :name, :path, :icon)
+    INSERT INTO ${Table.APPS} (id, name, path, icon) VALUES (:id, :name, :path, :icon)
     ON CONFLICT (id) DO UPDATE SET name = excluded.name, path = excluded.path, icon = excluded.icon
   `
   );
-  const selectAll = database.prepare(`SELECT ${columns} FROM apps`);
-  const selectOne = database.prepare(`SELECT ${columns} FROM apps WHERE id = :id`);
-  const updateCategory = database.prepare("UPDATE apps SET category = :category WHERE id = :id");
+  const selectAll = database.prepare(`SELECT ${columns} FROM ${Table.APPS}`);
+  const selectOne = database.prepare(`SELECT ${columns} FROM ${Table.APPS} WHERE id = :id`);
+  const updateCategory = database.prepare(`UPDATE ${Table.APPS} SET category = :category WHERE id = :id`);
   const updateRules = database.prepare(
     `
-    UPDATE apps SET limit_minutes = :limitMinutes, is_distracting = :isDistracting, has_reminders = :hasReminders
+    UPDATE ${Table.APPS} SET limit_minutes = :limitMinutes, is_distracting = :isDistracting, has_reminders = :hasReminders
     WHERE id = :id
   `
   );

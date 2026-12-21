@@ -4,6 +4,8 @@ import { timestampSchema } from "#src/core/duration.ts";
 import { storedSummarySourceSchema, SummarySource } from "#src/core/insights/summary-source.ts";
 import { z } from "#src/core/zod.ts";
 
+import { Table } from "./database.ts";
+
 const SettingName = {
   INSIGHTS: "isInsightsEnabled",
   FOCUS: "isFocusOn",
@@ -21,10 +23,10 @@ const storedTimestampSchema = z.coerce.number().pipe(timestampSchema);
 
 /** The settings that outlive a restart */
 export function createSettingsStore(database: DatabaseSync) {
-  const select = database.prepare("SELECT value FROM settings WHERE name = :name");
+  const select = database.prepare(`SELECT value FROM ${Table.SETTINGS} WHERE name = :name`);
   const upsert = database.prepare(
     `
-    INSERT INTO settings (name, value) VALUES (:name, :value)
+    INSERT INTO ${Table.SETTINGS} (name, value) VALUES (:name, :value)
     ON CONFLICT (name) DO UPDATE SET value = excluded.value
   `
   );

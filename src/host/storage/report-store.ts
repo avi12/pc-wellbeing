@@ -6,6 +6,8 @@ import { dayKeySchema } from "#src/core/usage/week.ts";
 import type { DayKey } from "#src/core/usage/week.ts";
 import { z } from "#src/core/zod.ts";
 
+import { Table } from "./database.ts";
+
 const reportsSchema = z.array(
   z
     .object({
@@ -33,11 +35,11 @@ const reportsSchema = z.array(
 /** The weeks that got their report; their numbers come from the events, so only the model's words are stored */
 export function createReportStore(database: DatabaseSync) {
   const select = database.prepare(
-    "SELECT week_start AS weekStart, headline, summary AS text FROM reports ORDER BY week_start DESC"
+    `SELECT week_start AS weekStart, headline, summary AS text FROM ${Table.REPORTS} ORDER BY week_start DESC`
   );
   const upsert = database.prepare(
     `
-    INSERT INTO reports (week_start, headline, summary) VALUES (:weekStart, :headline, :text)
+    INSERT INTO ${Table.REPORTS} (week_start, headline, summary) VALUES (:weekStart, :headline, :text)
     ON CONFLICT (week_start) DO UPDATE SET headline = excluded.headline, summary = excluded.summary
   `
   );

@@ -14,6 +14,8 @@ import type { UsageEvent } from "#src/core/usage/events.ts";
 import { dayCountsSchema } from "#src/core/usage/span/period-summary.ts";
 import { z } from "#src/core/zod.ts";
 
+import { MEASURED_ROW, Table } from "./database.ts";
+
 /** Days events are kept: reports of the past year can still be drawn; older events go */
 export const KEPT_DAYS = 400;
 const KEPT_MS = KEPT_DAYS * DAY_MS;
@@ -65,28 +67,28 @@ const measuredSchema = z.object({ until: usageEventSchema.unwrap().shape.timesta
 export function createEventStore(database: DatabaseSync) {
   const columns = "type, timestamp, offset_minutes AS offsetMinutes, app_id AS appId";
   const insert = database.prepare(
-    "INSERT INTO events (type, timestamp, offset_minutes, app_id) VALUES (:type, :timestamp, :offsetMinutes, :appId)"
+    `INSERT INTO ${Table.EVENTS} (type, timestamp, offset_minutes, app_id) VALUES (:type, :timestamp, :offsetMinutes, :appId)`
   );
   const upsertMeasured = database.prepare(
-    "INSERT INTO measured (id, until) VALUES (1, :until) ON CONFLICT (id) DO UPDATE SET until = excluded.until"
+    `INSERT INTO ${Table.MEASURED} (id, until) VALUES (${MEASURED_ROW}, :until) ON CONFLICT (id) DO UPDATE SET until = excluded.until`
   );
-  const selectMeasured = database.prepare("SELECT until FROM measured");
+  const selectMeasured = database.prepare(`SELECT until FROM ${Table.MEASURED}`);
   // In the order of the time index, which saves sqlite a sort; `eventsOfRows` puts them back in written order
   const selectBetween = database.prepare(
-    `SELECT id, ${columns} FROM events WHERE timestamp >= :from AND timestamp < :to ORDER BY timestamp, id`
+    `SELECT id, ${columns} FROM ${Table.EVENTS} WHERE timestamp >= :from AND timestamp < :to ORDER BY timestamp, id`
   );
   // A day as `dayKeyOfEvent` has it: the date where the event happened, by its own offset
   const selectDayCounts = database.prepare(
     `SELECT date(timestamp / ${SECOND_MS} + offset_minutes * ${SECONDS_PER_MINUTE}, 'unixepoch') AS day,
       ${COUNTED_TYPES.map(({ type, countedAs }) => `SUM(type = ${type}) AS ${countedAs}`).join(", ")}
-      FROM events WHERE timestamp >= :from AND timestamp < :to AND type IN (${COUNTED_TYPES.map(({ type }) => type).join(", ")})
+      FROM ${Table.EVENTS} WHERE timestamp >= :from AND timestamp < :to AND type IN (${COUNTED_TYPES.map(({ type }) => type).join(", ")})
       GROUP BY day ORDER BY day`
   );
-  const selectFirst = database.prepare(`SELECT ${columns} FROM events ORDER BY id LIMIT 1`);
+  const selectFirst = database.prepare(`SELECT ${columns} FROM ${Table.EVENTS} ORDER BY id LIMIT 1`);
   const selectLastFront = database.prepare(
-    `SELECT ${columns} FROM events WHERE type IN (${FRONT_TYPES.join(", ")}) ORDER BY id DESC LIMIT 1`
+    `SELECT ${columns} FROM ${Table.EVENTS} WHERE type IN (${FRONT_TYPES.join(", ")}) ORDER BY id DESC LIMIT 1`
   );
-  const deleteBefore = database.prepare("DELETE FROM events WHERE timestamp < :before");
+  const deleteBefore = database.prepare(`DELETE FROM ${Table.EVENTS} WHERE timestamp < :before`);
 
   function append({ events, measuredUntil }: { events: readonly UsageEvent[]; measuredUntil: Timestamp }) {
     database.exec("BEGIN");
