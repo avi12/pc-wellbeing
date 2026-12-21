@@ -8,7 +8,7 @@
   import { ActionKind } from "#src/ui/view.ts";
   import type { Act, ViewState } from "#src/ui/view.ts";
   import type { FluentGlyphName } from "winui-svelte/components";
-  import { Button, StackPanel, TextBlock, ToggleSwitch } from "winui-svelte/components";
+  import { Border, Button, StackPanel, TextBlock, ToggleSwitch } from "winui-svelte/components";
   import { SettingsCard, SettingsExpander } from "winui-svelte/settings";
   import { exitApplication } from "winui-svelte/window";
 
@@ -88,8 +88,11 @@
         bind:isOn={() => props.view.isAiSummaryOn, setAiSummaries}
       />
       {#snippet items()}
-        <SummarySourceCard act={props.act} {localName} source={props.view.summarySource} />
-        <ModelCard act={props.act} model={props.view.model} source={props.view.summarySource} />
+        <StackPanel class="nested">
+          <SummarySourceCard act={props.act} {localName} source={props.view.summarySource} />
+          <Border class="divider" />
+          <ModelCard act={props.act} model={props.view.model} source={props.view.summarySource} />
+        </StackPanel>
       {/snippet}
     </SettingsExpander>
   </StackPanel>
@@ -115,6 +118,16 @@
 </StackPanel>
 
 <style>
+  /* Rows inside an expander sit under its header's text, a thin line apart, as in Windows Settings */
+  .nested {
+    padding-left: 40px;
+  }
+
+  .divider {
+    height: 1px;
+    background-color: var(--card-stroke-color-default);
+  }
+
   .groups {
     gap: 20px;
   }
