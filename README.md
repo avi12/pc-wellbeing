@@ -97,8 +97,8 @@ bun run dev
 
 Two processes:
 
-- **Host** (`entrypoints/background.ts`, `src/app/host.ts`): runs all day in the tray. It follows the app in front, writes events to SQLite, guards app timers and focus mode, makes the weekly report, checks for updates and sends the window one view state
-- **Window** (`src/window`, `src/ui/App.svelte`): runs only while the window is open. It renders the view state with WinUI controls and sends actions back
+- **Host** (`entrypoints/background.ts`, `src/app/host/`): runs all day in the tray. It follows the app in front, writes events to SQLite, guards app timers and focus mode, makes the weekly report, checks for updates and sends the window one view state
+- **Window** (`src/window`, `src/ui/shell/App.svelte`): runs only while the window is open. It renders the view state with WinUI controls and sends actions back
 
 | Folder       | Holds                                                                                                         |
 | ------------ | ------------------------------------------------------------------------------------------------------------- |

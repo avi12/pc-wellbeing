@@ -14,7 +14,7 @@ Digital wellbeing for Windows, modelled on Android's Digital Wellbeing: screen t
 Two processes:
 
 - **Host** (`entrypoints/background.ts` -> `src/app/host/host.ts`): runs all day in the tray. It tracks the foreground app, writes events to sqlite, guards app timers and focus mode, schedules the weekly report, and publishes one `ViewState` to the window.
-- **Window** (`src/window/*` -> `src/ui/App.svelte`): exists only while the window is open. It renders `ViewState` and sends `Action`s back over stdio (`src/ui/view.ts` holds both schemas).
+- **Window** (`src/window/*` -> `src/ui/shell/App.svelte`): exists only while the window is open. It renders `ViewState` and sends `Action`s back over stdio (`src/ui/view.ts` holds both schemas).
 
 ## Where code goes
 
@@ -73,7 +73,7 @@ Gates before a commit: `bunx avi12-lint`, `bun run check`, `bun run test`, `bunx
 - Svelte transitions and `animate:` work only on raw `<border>` elements
 - Layout, state and motion in CSS, never measured in JS. Native CSS nesting. Individual `translate`/`rotate`/`scale`, never `transform`. Every animation has a `prefers-reduced-motion` off switch (the library also flattens Svelte transitions)
 - Numbers in UI use the `tabular` class
-- Dates and times format through `src/ui/words.ts`, which follows the region the host reports
+- Dates and times format through `src/ui/text/`, which follows the region the host reports
 
 ## UI copy
 
