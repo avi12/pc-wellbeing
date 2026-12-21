@@ -1,0 +1,59 @@
+<script lang="ts">
+  import { clockHourSchema } from "#src/ui/today/clock-hour.ts";
+  import type { ClockHour } from "#src/ui/today/clock-hour.ts";
+  import { HourLook } from "#src/ui/today/hour-look.ts";
+  import HourBar from "#src/ui/today/HourBar.svelte";
+  import { hourLabel } from "#src/ui/words.ts";
+  import { StackPanel, TextBlock } from "winui-svelte/components";
+
+  const LABELED_HOURS = [0, 6, 12, 18];
+
+  interface Props {
+    /** Milliseconds in each hour of the day */
+    hours: readonly number[];
+    /** The hour the app list is narrowed to, if any */
+    pickedHour: ClockHour | null;
+    onpick(hour: ClockHour): void;
+  }
+
+  const props: Props = $props();
+  const bars = $derived(
+    props.hours.map((milliseconds, index) => ({
+      hour: clockHourSchema.parse(index),
+      milliseconds
+    }))
+  );
+
+  function lookOf(hour: ClockHour) {
+    if (props.pickedHour === null) {
+      return HourLook.PLAIN;
+    }
+
+    return hour === props.pickedHour ? HourLook.PICKED : HourLook.DIMMED;
+  }
+</script>
+
+<StackPanel>
+  <StackPanel class="hours">
+    {#each bars as { hour, milliseconds } (hour)}
+      <HourBar {hour} look={lookOf(hour)} {milliseconds} onpick={props.onpick} />
+    {/each}
+  </StackPanel>
+  <StackPanel class="hours">
+    {#each LABELED_HOURS as hour (hour)}
+      <TextBlock class="quiet small label tabular">{hourLabel(hour)}</TextBlock>
+    {/each}
+  </StackPanel>
+</StackPanel>
+
+<style>
+  .hours {
+    flex-direction: row;
+  }
+
+  /* Six hours wide */
+  .label {
+    width: 198px;
+    margin-top: 6px;
+  }
+</style>

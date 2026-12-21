@@ -1,0 +1,154 @@
+<script lang="ts">
+  import { Category, categoryLabel } from "#src/core/categories/category.ts";
+  import { MINUTE_MS, shortDuration } from "#src/core/duration.ts";
+  import { appRulesSchema } from "#src/core/limits/app-rules.ts";
+  import type { AppRuleChanges, AppRules } from "#src/core/limits/app-rules.ts";
+  import { z } from "#src/core/zod.ts";
+  import AppIcon from "#src/ui/shared/AppIcon.svelte";
+  import { ActionKind } from "#src/ui/view.ts";
+  import type { Act, AppView } from "#src/ui/view.ts";
+  import {
+    CheckBox,
+    ComboBox,
+    ComboBoxItem,
+    Grid,
+    StackPanel,
+    TextBlock
+  } from "winui-svelte/components";
+
+  const CATEGORIES = Object.values(Category);
+  const LIMITS = z
+    .array(appRulesSchema.shape.limitMinutes)
+    .readonly()
+    .parse([null, 5, 15, 30, 45, 60, 90, 120, 180, 240]);
+
+  interface Props {
+    app: AppView;
+    act: Act;
+  }
+
+  const props: Props = $props();
+  const app = $derived(props.app);
+
+  function limitLabel(minutes: AppRules["limitMinutes"]) {
+    return minutes === null ? "No timer" : `${shortDuration(minutes * MINUTE_MS)} a day`;
+  }
+
+  function pickCategory(index: number) {
+    const category = CATEGORIES[index];
+    const isNewPick = category !== undefined && category !== app.category;
+    if (isNewPick) {
+      void props.act({
+        kind: ActionKind.SET_CATEGORY,
+        appId: app.id,
+        category
+      });
+    }
+  }
+
+  function change(changes: AppRuleChanges) {
+    void props.act({
+      kind: ActionKind.SET_RULES,
+      appId: app.id,
+      changes
+    });
+  }
+
+  function pickLimit(index: number) {
+    const limitMinutes = LIMITS[index];
+    const isNewPick = limitMinutes !== undefined && limitMinutes !== app.rules.limitMinutes;
+    if (isNewPick) {
+      change({ limitMinutes });
+    }
+  }
+</script>
+
+<Grid class="row">
+  <AppIcon name={app.name} icon={app.icon} />
+  <StackPanel class="names">
+    <TextBlock class="name">{app.name}</TextBlock>
+    <TextBlock class="quiet small tabular">{shortDuration(app.milliseconds)}</TextBlock>
+  </StackPanel>
+  <ComboBox
+    class="category"
+    automationId={`category-${app.id}`}
+    automationName={`Category of ${app.name}`}
+    bind:selectedIndex={() => CATEGORIES.indexOf(app.category), pickCategory}
+  >
+    {#each CATEGORIES as category (category)}
+      <ComboBoxItem content={categoryLabel(category)} />
+    {/each}
+  </ComboBox>
+  <ComboBox
+    class="limit"
+    automationId={`limit-${app.id}`}
+    automationName={`Timer of ${app.name}`}
+    bind:selectedIndex={() => LIMITS.indexOf(app.rules.limitMinutes), pickLimit}
+  >
+    {#each LIMITS as minutes (minutes)}
+      <ComboBoxItem content={limitLabel(minutes)} />
+    {/each}
+  </ComboBox>
+  <CheckBox
+    class="focus"
+    automationId={`focus-${app.id}`}
+    content="Focus"
+    toolTip="Put it away while focus mode is on"
+    bind:isChecked={() => app.rules.isDistracting, isChecked => change({ isDistracting: isChecked === true })}
+  />
+  <CheckBox
+    class="remind"
+    automationId={`remind-${app.id}`}
+    content="Remind"
+    toolTip="Say every 15 minutes how long you have been in it"
+    bind:isChecked={() => app.rules.hasReminders, isChecked => change({ hasReminders: isChecked === true })}
+  />
+</Grid>
+
+<style>
+  .row {
+    grid-template-columns: auto 1fr auto auto auto auto;
+    margin-top: 4px;
+    padding: 10px 16px;
+    border: 1px solid var(--card-stroke-color-default);
+    border-radius: 4px;
+    background-color: var(--card-background-fill-color-default);
+    column-gap: 12px;
+  }
+
+  .names {
+    grid-column: 2;
+    align-self: center;
+  }
+
+  .name {
+    text-wrap: nowrap;
+    text-overflow: ellipsis;
+  }
+
+  .category {
+    grid-column: 3;
+    align-self: center;
+    width: 160px;
+  }
+
+  .limit {
+    grid-column: 4;
+    align-self: center;
+    width: 140px;
+  }
+
+  .focus {
+    grid-column: 5;
+    align-self: center;
+    width: 80px;
+    min-width: 0;
+  }
+
+  .remind {
+    grid-column: 6;
+    align-self: center;
+    width: 88px;
+    min-width: 0;
+  }
+</style>

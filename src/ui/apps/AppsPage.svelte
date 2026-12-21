@@ -1,0 +1,130 @@
+<script lang="ts">
+  import IconText from "#src/ui/shared/IconText.svelte";
+  import AppRow from "#src/ui/apps/AppRow.svelte";
+  import { searchApps } from "#src/ui/shared/app-search.ts";
+  import AppSearchBox from "#src/ui/shared/AppSearchBox.svelte";
+  import { ROW_FADE, ROW_GLIDE } from "#src/ui/shared/motion.ts";
+  import { flip } from "svelte/animate";
+  import { fade } from "svelte/transition";
+  import { ActionKind } from "#src/ui/view.ts";
+  import type { Act, AppView, FocusView } from "#src/ui/view.ts";
+  import { clockLabel } from "#src/ui/words.ts";
+  import { Button, Grid, ScrollViewer, StackPanel, TextBlock, ToggleSwitch } from "winui-svelte/components";
+  import { SettingsCard } from "winui-svelte/settings";
+
+  interface Props {
+    apps: readonly AppView[];
+    focus: FocusView;
+    act: Act;
+  }
+
+  const LISTED_APPS = 20;
+
+  const props: Props = $props();
+  let query = $state("");
+  const shownApps = $derived(
+    searchApps({
+      apps: props.apps,
+      query,
+      limit: LISTED_APPS
+    })
+  );
+  const canTakeBreak = $derived(props.focus.isOn && props.focus.breakEnd === null);
+  const focusNote = $derived(
+    props.focus.breakEnd === null
+      ? "While it is on, the apps you marked below are put away when you open them"
+      : `On a break until ${clockLabel(props.focus.breakEnd)}`
+  );
+</script>
+
+<Grid class="groups">
+  <TextBlock class="page-title">Apps and limits</TextBlock>
+  <StackPanel class="focus-card">
+    <SettingsCard description={focusNote} header="Focus mode" headerIcon="QuietHours">
+      <StackPanel class="focus">
+        {#if canTakeBreak}
+          <Button automationId="take-break" onclick={() => props.act({ kind: ActionKind.TAKE_BREAK })}><IconText glyph="Stopwatch" text="Take 5 minutes" /></Button>
+        {/if}
+        <ToggleSwitch
+          automationId="focus"
+          automationName="Focus mode"
+          bind:isOn={() => props.focus.isOn, isOn => props.act({
+            kind: ActionKind.SET_FOCUS,
+            isOn
+          })}
+        />
+      </StackPanel>
+    </SettingsCard>
+  </StackPanel>
+
+  <Grid class="apps">
+    <Grid class="apps-header">
+      <TextBlock class="card-title">Your apps</TextBlock>
+      <StackPanel class="search-cell">
+        <AppSearchBox automationId="app-search" bind:query />
+      </StackPanel>
+    </Grid>
+    <TextBlock class="quiet note">
+      The ones you used most in the last four weeks. When a timer runs out, the app is put away until midnight.
+    </TextBlock>
+    <ScrollViewer class="app-list" horizontalScrollBarVisibility="Disabled" horizontalScrollMode="Disabled">
+      <StackPanel class="rows">
+        {#each shownApps as app (app.id)}
+          <border transition:fade={ROW_FADE} animate:flip={ROW_GLIDE}>
+            <AppRow act={props.act} {app} />
+          </border>
+        {:else}
+          <TextBlock class="quiet empty" automationId="no-apps">No app matches “{query}”</TextBlock>
+        {/each}
+      </StackPanel>
+    </ScrollViewer>
+  </Grid>
+</Grid>
+
+<style>
+  /* The title and focus card stay put; only the app list scrolls */
+  .groups {
+    grid-template-rows: auto auto 1fr;
+    row-gap: 20px;
+  }
+
+  .focus-card {
+    grid-row: 2;
+  }
+
+  .focus {
+    flex-direction: row;
+    gap: 12px;
+  }
+
+  .apps {
+    grid-template-rows: auto auto 1fr;
+    grid-row: 3;
+    row-gap: 4px;
+  }
+
+  .note {
+    grid-row: 2;
+  }
+
+  .app-list {
+    grid-row: 3;
+  }
+
+  .rows {
+    gap: 4px;
+  }
+
+  .apps-header {
+    grid-template-columns: 1fr auto;
+  }
+
+  .search-cell {
+    grid-column: 2;
+    align-self: center;
+  }
+
+  .empty {
+    margin-top: 12px;
+  }
+</style>

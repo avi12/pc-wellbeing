@@ -1,0 +1,175 @@
+<script lang="ts">
+  import { shortDuration } from "#src/core/duration.ts";
+  import type { Report } from "#src/core/report/report.ts";
+  import type { DayKey } from "#src/core/usage/week.ts";
+  import type { ReportDay } from "#src/ui/report/app-cards.ts";
+  import SeriesFill from "#src/ui/report/SeriesFill.svelte";
+  import { dayColumnName, dayDescription, seriesLabels, weekdayLabel } from "#src/ui/words.ts";
+  import { Border, Button, Grid, StackPanel, TextBlock } from "winui-svelte/components";
+
+  const PLOT_HEIGHT = 170;
+  const MIN_PART_HEIGHT = 2;
+  const FULL_OPACITY = 1;
+  const DIMMED_OPACITY = 0.35;
+
+  interface Props {
+    report: Report;
+    /** The picked day, shown in full while the others dim; null when none is */
+    selectedDay: DayKey | null;
+    /** Called with a day whose column is pressed */
+    onpick(day: DayKey): void;
+  }
+
+  const props: Props = $props();
+  const report = $derived(props.report);
+  const longestDay = $derived(Math.max(...report.days.map(day => day.milliseconds), 1));
+  const labels = $derived(seriesLabels(report));
+
+  function seriesOf(index: number) {
+    return index === report.categories.length ? null : index;
+  }
+
+  function heightOf(milliseconds: number) {
+    return Math.max(Math.round((milliseconds / longestDay) * PLOT_HEIGHT), MIN_PART_HEIGHT);
+  }
+
+  function opacityOf(day: DayKey) {
+    const isDimmed = props.selectedDay !== null && props.selectedDay !== day;
+    return isDimmed ? DIMMED_OPACITY : FULL_OPACITY;
+  }
+
+  // The first part stands on the baseline, so the stack is drawn from its last part down
+  function stackOf(parts: readonly number[]) {
+    return parts
+      .map((milliseconds, index) => ({
+        index,
+        milliseconds
+      }))
+      .filter(part => part.milliseconds > 0)
+      .toReversed();
+  }
+</script>
+
+{#snippet column(day: ReportDay)}
+  <Grid class="column">
+    <StackPanel class="stack">
+      <TextBlock class="quiet small total tabular">{shortDuration(day.milliseconds)}</TextBlock>
+      {#each stackOf(day.parts) as part (part.index)}
+        <Border style:height={`${heightOf(part.milliseconds)}px`} class="part grow">
+          <SeriesFill series={seriesOf(part.index)} />
+        </Border>
+      {/each}
+    </StackPanel>
+    <TextBlock class="quiet small weekday">{weekdayLabel(day.day)}</TextBlock>
+  </Grid>
+{/snippet}
+
+<StackPanel class="chart">
+  <Grid class="days">
+    {#each report.days as day, i (day.day)}
+      {#if day.milliseconds > 0}
+        <Button
+          style:grid-column={i + 1}
+          style:opacity={opacityOf(day.day)}
+          class="day"
+          automationId={`day-${i}`}
+          automationName={dayColumnName(day)}
+          horizontalContentAlignment="Stretch"
+          onclick={() => props.onpick(day.day)}
+          toolTip={dayDescription({
+            report,
+            index: i
+          })}
+          verticalContentAlignment="Stretch"
+        >
+          {@render column(day)}
+        </Button>
+      {:else}
+        <Grid style:grid-column={i + 1} style:opacity={opacityOf(day.day)} class="inert" automationId={`day-${i}`} automationName={dayColumnName(day)}>
+          {@render column(day)}
+        </Grid>
+      {/if}
+    {/each}
+  </Grid>
+  <StackPanel class="legend">
+    {#each labels as label, i (label)}
+      <StackPanel class="key">
+        <Border class="swatch"><SeriesFill series={seriesOf(i)} /></Border>
+        <TextBlock class="small">{label}</TextBlock>
+        {#if report.categories[i]}
+          <TextBlock class="quiet small tabular">{shortDuration(report.categories[i].average)} a day</TextBlock>
+        {/if}
+      </StackPanel>
+    {/each}
+  </StackPanel>
+</StackPanel>
+
+<style>
+  .chart {
+    gap: 16px;
+  }
+
+  .days {
+    grid-template-columns: 1fr 1fr 1fr 1fr 1fr 1fr 1fr;
+    height: 236px;
+  }
+
+  /* A column dims while another day is picked */
+  .day {
+    align-self: stretch;
+    justify-self: stretch;
+    padding: 0;
+    border-width: 0;
+    background-color: transparent;
+    transition: opacity 160ms;
+  }
+
+  .inert {
+    background-color: transparent;
+    transition: opacity 160ms;
+  }
+
+  .column {
+    grid-template-rows: 1fr auto;
+    background-color: transparent;
+  }
+
+  .stack {
+    gap: 2px;
+    align-self: flex-end;
+    justify-self: center;
+    width: 72px;
+  }
+
+  .part {
+    justify-self: center;
+    width: 40px;
+  }
+
+  .total {
+    justify-self: center;
+    text-wrap: nowrap;
+  }
+
+  .weekday {
+    grid-row: 2;
+    justify-self: center;
+    margin-top: 8px;
+  }
+
+  .legend {
+    flex-direction: row;
+    gap: 20px;
+  }
+
+  .key {
+    flex-direction: row;
+    gap: 6px;
+  }
+
+  .swatch {
+    align-self: center;
+    width: 10px;
+    height: 10px;
+  }
+</style>
