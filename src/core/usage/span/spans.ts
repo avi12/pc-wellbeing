@@ -1,5 +1,5 @@
-import { monthStartOf } from "#src/core/usage/calendar/month.ts";
-import { dayKeyOf, plainDateOf, weekStartOf } from "#src/core/usage/week.ts";
+import { monthStartOf, yearStartOf } from "#src/core/usage/calendar/month.ts";
+import { plainDateOf, weekStartOf } from "#src/core/usage/week.ts";
 import type { DayKey, WeekRules } from "#src/core/usage/week.ts";
 import { z } from "#src/core/zod.ts";
 
@@ -64,16 +64,6 @@ export interface SpanDefinition<Name extends string = Span> {
   readonly hasAverage: boolean;
   readonly changeBy: ChangeMeasure;
   readonly extras: readonly SpanExtra[];
-}
-
-function yearStartOf(year: number) {
-  return dayKeyOf(
-    Temporal.PlainDate.from({
-      year,
-      month: 1,
-      day: 1
-    })
-  );
 }
 
 /** Every span: adding one is an entry here (and its words in the window's text) */

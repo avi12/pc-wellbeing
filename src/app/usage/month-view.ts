@@ -1,7 +1,7 @@
-import { busiestDay, monthEndOf, monthGrid } from "#src/core/usage/calendar/month.ts";
+import { busiestDay, monthEndOf, monthGrid, yearStartOf } from "#src/core/usage/calendar/month.ts";
 import { periodOf, totalsByBar } from "#src/core/usage/span/span-tools.ts";
 import { Span } from "#src/core/usage/span/spans.ts";
-import { dayKeyOf, plainDateOf } from "#src/core/usage/week.ts";
+import { plainDateOf } from "#src/core/usage/week.ts";
 import type { DayKey, WeekRules } from "#src/core/usage/week.ts";
 
 import type { UsageHistory } from "./usage-history.ts";
@@ -60,13 +60,7 @@ export function yearPickerOf({
   firstDay: DayKey;
   today: DayKey;
 }) {
-  const yearStart = dayKeyOf(
-    Temporal.PlainDate.from({
-      year,
-      month: 1,
-      day: 1
-    })
-  );
+  const yearStart = yearStartOf(year);
   const block = periodOf({
     span: Span.YEAR_BLOCK,
     day: yearStart,

@@ -1,6 +1,6 @@
 import { heatOf } from "#src/core/usage/calendar/heat.ts";
-import { addMonths, monthStartOf } from "#src/core/usage/calendar/month.ts";
-import { dayKeyOf, plainDateOf } from "#src/core/usage/week.ts";
+import { addMonths, monthStartOf, yearStartOf } from "#src/core/usage/calendar/month.ts";
+import { plainDateOf } from "#src/core/usage/week.ts";
 import type { DayKey } from "#src/core/usage/week.ts";
 import type { CalendarCell } from "#src/ui/screen-time/day/calendar/calendar-mode.ts";
 import { usageLabel } from "#src/ui/text/amounts.ts";
@@ -104,13 +104,7 @@ export function monthCellsOf({
   onpick(monthStart: DayKey): void;
 }) {
   const longest = longestOf(picker.months);
-  const january = dayKeyOf(
-    Temporal.PlainDate.from({
-      year: picker.year,
-      month: 1,
-      day: 1
-    })
-  );
+  const january = yearStartOf(picker.year);
   const thisMonth = monthStartOf(today);
   return picker.months.map((amount, iMonth) => {
     const monthStart = addMonths({

@@ -4,6 +4,17 @@ import type { DayKey, WeekRules } from "#src/core/usage/week.ts";
 /** Months in a year, as every calendar here counts them */
 export const MONTHS_PER_YEAR = 12;
 
+/** The first day of `year` */
+export function yearStartOf(year: number) {
+  return dayKeyOf(
+    Temporal.PlainDate.from({
+      year,
+      month: 1,
+      day: 1
+    })
+  );
+}
+
 /** The first day of the month that holds `day` */
 export function monthStartOf(day: DayKey) {
   return dayKeyOf(plainDateOf(day).with({ day: 1 }));
