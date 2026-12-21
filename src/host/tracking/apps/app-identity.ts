@@ -1,7 +1,6 @@
 import path from "node:path";
 
 import { appIdSchema } from "#src/core/usage/app-id.ts";
-
 import type { FrontWindow } from "#src/host/tracking/front-window.ts";
 
 const EXPLORER = "explorer.exe";

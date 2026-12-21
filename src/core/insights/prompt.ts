@@ -1,5 +1,6 @@
-import { sentenceOf } from "./sentences.ts";
 import type { Signal } from "#src/core/insights/signals/signal.ts";
+
+import { sentenceOf } from "./sentences.ts";
 
 /** Splits the headline of the model's answer from the text under it */
 export const HEADLINE_SEPARATOR = "####";

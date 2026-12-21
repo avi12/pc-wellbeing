@@ -6,10 +6,10 @@ import { dayKeyOf } from "#src/core/usage/week.ts";
 import type { DayKey } from "#src/core/usage/week.ts";
 import { z } from "#src/core/zod.ts";
 
-import { EventType, localTimeOf, offsetMinutesOf, offsetZoneOf, usageEventSchema } from "./events.ts";
-import type { UsageEvent } from "./events.ts";
 import { createLocalDays, steadyHourEndOf, steadyHourOf } from "./calendar/local-days.ts";
 import type { LocalDay, LocalDays } from "./calendar/local-days.ts";
+import { EventType, localTimeOf, offsetMinutesOf, offsetZoneOf, usageEventSchema } from "./events.ts";
+import type { UsageEvent } from "./events.ts";
 import type { UsageRow } from "./week-usage.ts";
 
 /** An app that returns sooner never really left; Android allows 250 ms, but here the front window is read once a second */
