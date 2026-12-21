@@ -20,13 +20,13 @@ Two processes:
 
 Dependencies point one way: `core` <- `host` <- `app`; `ui` reads `core` and `src/ui/view.ts` only.
 
-| Folder | Holds | Never |
-|---|---|---|
-| `src/core` | Pure logic and types: usage maths, reports, insights, limits, categories | I/O, Win32, sqlite, timers |
-| `src/host` | Adapters to the outside: sqlite stores, Win32 tracking, system state, AI writers | Product decisions |
-| `src/app` | Wiring and policy: what the host does with core and host pieces | Win32 calls directly |
-| `src/ui` | Svelte pages and components, view schema, words | Business maths (ask core) |
-| `src/window` | Starting and swapping the window process | UI |
+| Folder       | Holds                                                                            | Never                      |
+| ------------ | -------------------------------------------------------------------------------- | -------------------------- |
+| `src/core`   | Pure logic and types: usage maths, reports, insights, limits, categories         | I/O, Win32, sqlite, timers |
+| `src/host`   | Adapters to the outside: sqlite stores, Win32 tracking, system state, AI writers | Product decisions          |
+| `src/app`    | Wiring and policy: what the host does with core and host pieces                  | Win32 calls directly       |
+| `src/ui`     | Svelte pages and components, view schema, words                                  | Business maths (ask core)  |
+| `src/window` | Starting and swapping the window process                                         | UI                         |
 
 A new feature usually touches, in order: a core function with a test, a host adapter if it needs the outside world, app wiring plus a `ViewState` field or `Action`, then the UI.
 
