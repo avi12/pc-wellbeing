@@ -9,7 +9,6 @@
 
   interface Props {
     model: ModelState;
-    /** Who writes the summary: with Copilot, the model on this PC only stands in for it */
     act: Act;
   }
 

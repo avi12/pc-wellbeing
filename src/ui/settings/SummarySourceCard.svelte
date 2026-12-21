@@ -28,8 +28,8 @@
     [SummarySource.COPILOT]: "Microsoft Copilot"
   } satisfies Record<SummarySource, string>);
   const descriptions = $derived({
-    [SummarySource.LOCAL]: `${props.localName} writes the summary on this PC, so your usage is sent nowhere`,
-    [SummarySource.COPILOT]: `Copilot writes it as the Microsoft account Windows is signed in to: the week's figures go to Microsoft, and each summary leaves a chat in your Copilot history. When Copilot can't answer, ${props.localName} writes it, if it is on this PC`
+    [SummarySource.LOCAL]: "Written on this PC, so your usage is sent nowhere",
+    [SummarySource.COPILOT]: "Written by your Microsoft account's Copilot, so the week's figures go to Microsoft"
   } satisfies Record<SummarySource, string>);
 
   function pick(iSource: number) {
