@@ -2,13 +2,8 @@ import { shortDuration } from "#src/core/duration.ts";
 import { APPS_PER_CARD } from "#src/core/report/report.ts";
 import type { Report } from "#src/core/report/report.ts";
 import type { AppId } from "#src/core/usage/app-id.ts";
-import {
-  appOpensSentence,
-  appTimeSentence,
-  countLabel,
-  dayAppOpensSentence,
-  dayAppTimeSentence
-} from "#src/ui/text/words.ts";
+import { countLabel } from "#src/ui/text/amounts.ts";
+import { appOpensSentence, appTimeSentence, dayAppOpensSentence, dayAppTimeSentence } from "#src/ui/text/sentences.ts";
 import type { AppView } from "#src/ui/view.ts";
 
 /** One day of the report's week chart */

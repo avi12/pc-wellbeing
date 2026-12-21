@@ -3,7 +3,7 @@
   import type { ClockHour } from "#src/ui/today/hours/clock-hour.ts";
   import { HourLook } from "#src/ui/today/hours/hour-look.ts";
   import HourBar from "#src/ui/today/hours/HourBar.svelte";
-  import { hourLabel } from "#src/ui/text/words.ts";
+  import { hourLabel } from "#src/ui/text/dates.ts";
   import { StackPanel, TextBlock } from "winui-svelte/components";
 
   const LABELED_HOURS = [0, 6, 12, 18];

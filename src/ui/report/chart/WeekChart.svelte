@@ -4,7 +4,8 @@
   import type { DayKey } from "#src/core/usage/week.ts";
   import type { ReportDay } from "#src/ui/report/app-cards/app-cards.ts";
   import SeriesFill from "#src/ui/report/chart/SeriesFill.svelte";
-  import { dayColumnName, dayDescription, seriesLabels, weekdayLabel } from "#src/ui/text/words.ts";
+  import { weekdayLabel } from "#src/ui/text/dates.ts";
+  import { dayColumnName, dayDescription, seriesLabels } from "#src/ui/text/report-labels.ts";
   import { Border, Button, Grid, StackPanel, TextBlock } from "winui-svelte/components";
 
   const PLOT_HEIGHT = 170;

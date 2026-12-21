@@ -1,6 +1,6 @@
 <script lang="ts">
   import type { WeeklyView } from "#src/ui/view.ts";
-  import { reportTimeLabel } from "#src/ui/text/words.ts";
+  import { reportTimeLabel } from "#src/ui/text/dates.ts";
   import { ProgressRing, StackPanel, TextBlock } from "winui-svelte/components";
 
   interface Props {

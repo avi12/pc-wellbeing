@@ -8,7 +8,7 @@
   import IconText from "#src/ui/shared/IconText.svelte";
   import { ActionKind } from "#src/ui/view.ts";
   import type { Act, WeeklyView } from "#src/ui/view.ts";
-  import { changeLabel } from "#src/ui/text/words.ts";
+  import { changeLabel } from "#src/ui/text/report-labels.ts";
   import {
     Border,
     Button,

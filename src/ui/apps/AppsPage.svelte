@@ -8,7 +8,7 @@
   import { fade } from "svelte/transition";
   import { ActionKind } from "#src/ui/view.ts";
   import type { Act, AppView, FocusView } from "#src/ui/view.ts";
-  import { clockLabel } from "#src/ui/text/words.ts";
+  import { clockLabel } from "#src/ui/text/dates.ts";
   import { Button, Grid, ScrollViewer, StackPanel, TextBlock, ToggleSwitch } from "winui-svelte/components";
   import { SettingsCard } from "winui-svelte/settings";
 

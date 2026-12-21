@@ -1,6 +1,6 @@
 <script lang="ts">
   import { shortDuration } from "#src/core/duration.ts";
-  import { dayOfMonthLabel } from "#src/ui/text/words.ts";
+  import { dayOfMonthLabel } from "#src/ui/text/dates.ts";
   import type { DayKey } from "#src/core/usage/week.ts";
   import { DayLook } from "#src/ui/today/calendar/day-look.ts";
   import { Button, StackPanel, TextBlock } from "winui-svelte/components";

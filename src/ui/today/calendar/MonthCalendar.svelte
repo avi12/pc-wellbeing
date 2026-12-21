@@ -8,7 +8,7 @@
   import { DayLook } from "#src/ui/today/calendar/day-look.ts";
   import { ActionKind } from "#src/ui/view.ts";
   import type { Act, ViewState } from "#src/ui/view.ts";
-  import { dateLabel, monthLabel, shortDateLabel, weekdayLabel } from "#src/ui/text/words.ts";
+  import { dateLabel, monthLabel, shortDateLabel, weekdayLabel } from "#src/ui/text/dates.ts";
   import { Button, Flyout, FontIcon, Grid, StackPanel, TextBlock } from "winui-svelte/components";
 
   interface Props {

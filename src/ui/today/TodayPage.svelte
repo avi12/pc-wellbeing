@@ -14,7 +14,8 @@
   import HourChart from "#src/ui/today/hours/HourChart.svelte";
   import { ActionKind } from "#src/ui/view.ts";
   import type { Act, ViewState } from "#src/ui/view.ts";
-  import { countLabel, dateLabel, dayLabel } from "#src/ui/text/words.ts";
+  import { countLabel } from "#src/ui/text/amounts.ts";
+  import { dateLabel, dayLabel } from "#src/ui/text/dates.ts";
   import { Button, Grid, StackPanel, TextBlock } from "winui-svelte/components";
 
   const LISTED_APPS = 12;

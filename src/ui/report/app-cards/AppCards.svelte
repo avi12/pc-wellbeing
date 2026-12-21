@@ -5,7 +5,7 @@
   import type { ReportDay } from "#src/ui/report/app-cards/app-cards.ts";
   import BarCard from "#src/ui/shared/BarCard.svelte";
   import type { AppView } from "#src/ui/view.ts";
-  import { focusLabel } from "#src/ui/text/words.ts";
+  import { focusLabel } from "#src/ui/text/report-labels.ts";
   import { Grid, TextBlock } from "winui-svelte/components";
 
   interface Props {

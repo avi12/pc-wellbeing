@@ -7,7 +7,7 @@
   import FilterChip from "#src/ui/shared/FilterChip.svelte";
   import { ActionKind } from "#src/ui/view.ts";
   import type { Act, ViewState } from "#src/ui/view.ts";
-  import { dateLabel, weekLabel } from "#src/ui/text/words.ts";
+  import { dateLabel, weekLabel } from "#src/ui/text/dates.ts";
   import {
     ComboBox,
     ComboBoxItem,
