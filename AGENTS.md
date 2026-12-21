@@ -53,6 +53,7 @@ Gates before a commit: `bunx avi12-lint`, `bun run check`, `bun run test`, `bunx
 - Validate loose data (stdio messages, files, network, settings) with zod. Hot reads from our own STRICT sqlite tables may use a type guard that falls back to zod on a miss (`src/host/storage/event-store.ts`)
 - Otherwise validate, never hand-rolled checks. `z` only from `src/core/zod.ts`; brands via `.brand()`; types via `z.infer`; no `as` assertions. A `safeParse` result that is read is named `parsed`; a validity check collapses to `.success` inline or an `is` boolean
 - One source of truth: a value shown or acted on in two places resolves through one helper or constant
+- Generalize, never special-case: code works on the general shape (a period, a bar, a span) and reads what differs from one table per closed set. Adding a member (a new span, category or limit kind) is one entry in that table, never a new `if`/`switch` on a member name elsewhere. A feature only some members have is a flag or field on their entry, not a check by name
 
 ## Naming
 
