@@ -4,17 +4,17 @@
   import { addDays } from "#src/core/usage/week.ts";
   import type { DayKey } from "#src/core/usage/week.ts";
   import BarCard from "#src/ui/shared/BarCard.svelte";
-  import MonthCalendar from "#src/ui/today/MonthCalendar.svelte";
-  import { searchApps } from "#src/ui/shared/app-search.ts";
-  import AppSearchBox from "#src/ui/shared/AppSearchBox.svelte";
+  import MonthCalendar from "#src/ui/today/calendar/MonthCalendar.svelte";
+  import { searchApps } from "#src/ui/shared/search/app-search.ts";
+  import AppSearchBox from "#src/ui/shared/search/AppSearchBox.svelte";
   import FilterChip from "#src/ui/shared/FilterChip.svelte";
   import IconText from "#src/ui/shared/IconText.svelte";
-  import { hourSpanLabel } from "#src/ui/today/clock-hour.ts";
-  import type { ClockHour } from "#src/ui/today/clock-hour.ts";
-  import HourChart from "#src/ui/today/HourChart.svelte";
+  import { hourSpanLabel } from "#src/ui/today/hours/clock-hour.ts";
+  import type { ClockHour } from "#src/ui/today/hours/clock-hour.ts";
+  import HourChart from "#src/ui/today/hours/HourChart.svelte";
   import { ActionKind } from "#src/ui/view.ts";
   import type { Act, ViewState } from "#src/ui/view.ts";
-  import { countLabel, dateLabel, dayLabel } from "#src/ui/words.ts";
+  import { countLabel, dateLabel, dayLabel } from "#src/ui/text/words.ts";
   import { Button, Grid, StackPanel, TextBlock } from "winui-svelte/components";
 
   const LISTED_APPS = 12;

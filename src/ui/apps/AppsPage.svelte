@@ -1,14 +1,14 @@
 <script lang="ts">
   import IconText from "#src/ui/shared/IconText.svelte";
   import AppRow from "#src/ui/apps/AppRow.svelte";
-  import { searchApps } from "#src/ui/shared/app-search.ts";
-  import AppSearchBox from "#src/ui/shared/AppSearchBox.svelte";
+  import { searchApps } from "#src/ui/shared/search/app-search.ts";
+  import AppSearchBox from "#src/ui/shared/search/AppSearchBox.svelte";
   import { ROW_FADE, ROW_GLIDE } from "#src/ui/shared/motion.ts";
   import { flip } from "svelte/animate";
   import { fade } from "svelte/transition";
   import { ActionKind } from "#src/ui/view.ts";
   import type { Act, AppView, FocusView } from "#src/ui/view.ts";
-  import { clockLabel } from "#src/ui/words.ts";
+  import { clockLabel } from "#src/ui/text/words.ts";
   import { Button, Grid, ScrollViewer, StackPanel, TextBlock, ToggleSwitch } from "winui-svelte/components";
   import { SettingsCard } from "winui-svelte/settings";
 

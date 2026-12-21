@@ -13,7 +13,7 @@ await runOnUiThread(async () => {
   const { mountControl } = await import("winui-svelte");
   const { runWindow } = await import("winui-svelte/window");
   const { createHostChannel, createMessagePortTransport } = await import("winui-svelte/state");
-  const { default: appComponent } = await import("#src/ui/App.svelte");
+  const { default: appComponent } = await import("#src/ui/shell/App.svelte");
   await runWindow({
     onStart() {
       const channel = createHostChannel({

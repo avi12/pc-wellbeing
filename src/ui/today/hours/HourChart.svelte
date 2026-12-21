@@ -1,9 +1,9 @@
 <script lang="ts">
-  import { clockHourSchema } from "#src/ui/today/clock-hour.ts";
-  import type { ClockHour } from "#src/ui/today/clock-hour.ts";
-  import { HourLook } from "#src/ui/today/hour-look.ts";
-  import HourBar from "#src/ui/today/HourBar.svelte";
-  import { hourLabel } from "#src/ui/words.ts";
+  import { clockHourSchema } from "#src/ui/today/hours/clock-hour.ts";
+  import type { ClockHour } from "#src/ui/today/hours/clock-hour.ts";
+  import { HourLook } from "#src/ui/today/hours/hour-look.ts";
+  import HourBar from "#src/ui/today/hours/HourBar.svelte";
+  import { hourLabel } from "#src/ui/text/words.ts";
   import { StackPanel, TextBlock } from "winui-svelte/components";
 
   const LABELED_HOURS = [0, 6, 12, 18];

@@ -4,11 +4,11 @@
   import { DAYS_PER_WEEK } from "#src/core/usage/week.ts";
   import type { DayKey } from "#src/core/usage/week.ts";
   import IconText from "#src/ui/shared/IconText.svelte";
-  import DayCell from "#src/ui/today/DayCell.svelte";
-  import { DayLook } from "#src/ui/today/day-look.ts";
+  import DayCell from "#src/ui/today/calendar/DayCell.svelte";
+  import { DayLook } from "#src/ui/today/calendar/day-look.ts";
   import { ActionKind } from "#src/ui/view.ts";
   import type { Act, ViewState } from "#src/ui/view.ts";
-  import { dateLabel, monthLabel, shortDateLabel, weekdayLabel } from "#src/ui/words.ts";
+  import { dateLabel, monthLabel, shortDateLabel, weekdayLabel } from "#src/ui/text/words.ts";
   import { Button, Flyout, FontIcon, Grid, StackPanel, TextBlock } from "winui-svelte/components";
 
   interface Props {

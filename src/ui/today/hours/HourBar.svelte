@@ -1,8 +1,8 @@
 <script lang="ts">
   import { HOUR_MS, shortDuration } from "#src/core/duration.ts";
-  import { hourSpanLabel } from "#src/ui/today/clock-hour.ts";
-  import type { ClockHour } from "#src/ui/today/clock-hour.ts";
-  import { HourLook } from "#src/ui/today/hour-look.ts";
+  import { hourSpanLabel } from "#src/ui/today/hours/clock-hour.ts";
+  import type { ClockHour } from "#src/ui/today/hours/clock-hour.ts";
+  import { HourLook } from "#src/ui/today/hours/hour-look.ts";
   import { Border, Button, Grid } from "winui-svelte/components";
 
   const PLOT_HEIGHT = 110;

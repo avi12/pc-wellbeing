@@ -1,5 +1,5 @@
 import { z } from "#src/core/zod.ts";
-import { hourLabel } from "#src/ui/words.ts";
+import { hourLabel } from "#src/ui/text/words.ts";
 
 const LAST_HOUR = 23;
 

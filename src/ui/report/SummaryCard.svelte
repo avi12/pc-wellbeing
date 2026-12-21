@@ -4,11 +4,11 @@
   import type { DayKey } from "#src/core/usage/week.ts";
   import type { ModelState } from "#src/core/model-status.ts";
   import SummaryWords from "#src/ui/report/SummaryWords.svelte";
-  import WeekChart from "#src/ui/report/WeekChart.svelte";
+  import WeekChart from "#src/ui/report/chart/WeekChart.svelte";
   import IconText from "#src/ui/shared/IconText.svelte";
   import { ActionKind } from "#src/ui/view.ts";
   import type { Act, WeeklyView } from "#src/ui/view.ts";
-  import { changeLabel } from "#src/ui/words.ts";
+  import { changeLabel } from "#src/ui/text/words.ts";
   import {
     Border,
     Button,

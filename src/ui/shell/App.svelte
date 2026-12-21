@@ -2,8 +2,8 @@
   import { fileURLToPath } from "node:url";
 
   import { ICON_FILE, PRODUCT_NAME } from "#src/core/product.ts";
-  import { WINDOW_SIZE } from "#src/ui/window-size.ts";
-  import WellbeingView from "#src/ui/WellbeingView.svelte";
+  import { WINDOW_SIZE } from "#src/ui/shell/window-size.ts";
+  import WellbeingView from "#src/ui/shell/WellbeingView.svelte";
   import { Window } from "winui-svelte/components";
   import type { WindowHandle } from "winui-svelte/components";
   import { Backdrop } from "winui-svelte/enums";

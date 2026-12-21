@@ -3,11 +3,11 @@
   import AppsPage from "#src/ui/apps/AppsPage.svelte";
   import ReportPage from "#src/ui/report/ReportPage.svelte";
   import SettingsPage from "#src/ui/settings/SettingsPage.svelte";
-  import PageFrame from "#src/ui/shared/PageFrame.svelte";
+  import PageFrame from "#src/ui/shell/PageFrame.svelte";
   import TodayPage from "#src/ui/today/TodayPage.svelte";
   import { VIEW_NAME } from "#src/ui/view.ts";
   import type { Action, ViewState } from "#src/ui/view.ts";
-  import { displayLocale } from "#src/ui/display-locale.svelte.ts";
+  import { displayLocale } from "#src/ui/text/display-locale.svelte.ts";
   import { untrack } from "svelte";
   import { unboxed } from "winui-svelte";
   import { FontIcon, Grid, NavigationView, NavigationViewItem } from "winui-svelte/components";

@@ -3,7 +3,7 @@ import { test } from "node:test";
 
 import { Category } from "#src/core/categories/category.ts";
 import { wordsSchema } from "#src/core/insights/summary.ts";
-import { searchApps } from "#src/ui/shared/app-search.ts";
+import { searchApps } from "#src/ui/shared/search/app-search.ts";
 
 const LIMIT = 20;
 

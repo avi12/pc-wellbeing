@@ -2,9 +2,9 @@
   import { shortDuration } from "#src/core/duration.ts";
   import type { Report } from "#src/core/report/report.ts";
   import type { DayKey } from "#src/core/usage/week.ts";
-  import type { ReportDay } from "#src/ui/report/app-cards.ts";
-  import SeriesFill from "#src/ui/report/SeriesFill.svelte";
-  import { dayColumnName, dayDescription, seriesLabels, weekdayLabel } from "#src/ui/words.ts";
+  import type { ReportDay } from "#src/ui/report/app-cards/app-cards.ts";
+  import SeriesFill from "#src/ui/report/chart/SeriesFill.svelte";
+  import { dayColumnName, dayDescription, seriesLabels, weekdayLabel } from "#src/ui/text/words.ts";
   import { Border, Button, Grid, StackPanel, TextBlock } from "winui-svelte/components";
 
   const PLOT_HEIGHT = 170;

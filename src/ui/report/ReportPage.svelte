@@ -1,13 +1,13 @@
 <script lang="ts">
   import type { DayKey } from "#src/core/usage/week.ts";
-  import AppCards from "#src/ui/report/AppCards.svelte";
-  import { appName } from "#src/ui/report/app-cards.ts";
-  import SuggestionCard from "#src/ui/report/SuggestionCard.svelte";
+  import AppCards from "#src/ui/report/app-cards/AppCards.svelte";
+  import { appName } from "#src/ui/report/app-cards/app-cards.ts";
+  import SuggestionCard from "#src/ui/report/suggestion/SuggestionCard.svelte";
   import SummaryCard from "#src/ui/report/SummaryCard.svelte";
   import FilterChip from "#src/ui/shared/FilterChip.svelte";
   import { ActionKind } from "#src/ui/view.ts";
   import type { Act, ViewState } from "#src/ui/view.ts";
-  import { dateLabel, weekLabel } from "#src/ui/words.ts";
+  import { dateLabel, weekLabel } from "#src/ui/text/words.ts";
   import {
     ComboBox,
     ComboBoxItem,

@@ -5,9 +5,8 @@ import type { IsoTime } from "#src/core/duration.ts";
 import type { AppFigure, Report } from "#src/core/report/report.ts";
 import { addDays, DAYS_PER_WEEK, plainDateOf } from "#src/core/usage/week.ts";
 import type { DayKey } from "#src/core/usage/week.ts";
-
-import { displayLocale } from "./display-locale.svelte.ts";
-import type { WeekChoice } from "./view.ts";
+import { displayLocale } from "#src/ui/text/display-locale.svelte.ts";
+import type { WeekChoice } from "#src/ui/view.ts";
 
 const PERCENT = 100;
 const REST_LABEL = "Other";
