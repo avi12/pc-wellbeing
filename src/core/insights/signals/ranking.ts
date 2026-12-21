@@ -1,9 +1,8 @@
-import { Category, VAGUE_CATEGORIES } from "#src/core/categories/category.ts";
+import { UNNAMED_CATEGORIES, VAGUE_CATEGORIES } from "#src/core/categories/category.ts";
+import type { Category } from "#src/core/categories/category.ts";
 import type { UsageTotals, WeekUsage } from "#src/core/usage/week-usage.ts";
 
 import { MIN_TOP_CATEGORY_MS, TOP_CATEGORY_COUNT } from "./thresholds.ts";
-
-const UNKNOWN_ONLY: ReadonlySet<Category> = new Set([Category.UNKNOWN]);
 
 function topBy({
   week,
@@ -29,7 +28,7 @@ export function topCategories(week: WeekUsage) {
     week,
     measure: "milliseconds",
     minimum: MIN_TOP_CATEGORY_MS,
-    excluded: UNKNOWN_ONLY
+    excluded: UNNAMED_CATEGORIES
   });
 }
 

@@ -1,4 +1,4 @@
-import { categoryLabel } from "#src/core/categories/category.ts";
+import { categoryLabel } from "#src/ui/text/kinds/category-words.ts";
 import type { AppView } from "#src/ui/view.ts";
 
 /** The apps whose name or category holds every word of `query`, in their order; the first `limit` of them when it is empty */

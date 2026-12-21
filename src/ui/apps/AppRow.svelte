@@ -1,5 +1,6 @@
 <script lang="ts">
-  import { Category, categoryLabel } from "#src/core/categories/category.ts";
+  import { Category } from "#src/core/categories/category.ts";
+  import { categoryLabel } from "#src/ui/text/kinds/category-words.ts";
   import { MINUTE_MS, shortDuration } from "#src/core/duration.ts";
   import { appRulesSchema } from "#src/core/limits/app-rules.ts";
   import type { AppRuleChanges, AppRules } from "#src/core/limits/app-rules.ts";

@@ -1,8 +1,8 @@
-import { categoryLabel } from "#src/core/categories/category.ts";
 import type { Category } from "#src/core/categories/category.ts";
 import type { Report } from "#src/core/report/report.ts";
 import { usageLabel } from "#src/ui/text/amounts.ts";
 import { weekdayLabel } from "#src/ui/text/dates.ts";
+import { categoryLabel } from "#src/ui/text/kinds/category-words.ts";
 
 const REST_LABEL = "Other";
 
