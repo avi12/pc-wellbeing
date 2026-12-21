@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { untrack } from "svelte";
   import { localModelOf } from "#src/core/model-status.ts";
   import { PRODUCT_NAME } from "#src/core/product.ts";
   import ModelCard from "#src/ui/settings/ModelCard.svelte";
@@ -8,10 +9,10 @@
   import type { Act, ViewState } from "#src/ui/view.ts";
   import type { FluentGlyphName } from "winui-svelte/components";
   import { Button, StackPanel, TextBlock, ToggleSwitch } from "winui-svelte/components";
-  import { SECTION_SLIDE } from "#src/ui/shared/motion.ts";
-  import { slide } from "svelte/transition";
-  import { SettingsCard } from "winui-svelte/settings";
+  import { SettingsCard, SettingsExpander } from "winui-svelte/settings";
   import { exitApplication } from "winui-svelte/window";
+
+  const AI_HEADER = "AI summaries";
 
   interface Props {
     view: ViewState;
@@ -30,6 +31,16 @@
 
   const props: Props = $props();
   const localName = $derived(localModelOf(props.view.model).name);
+  // Open while summaries are on; the chevron can still fold it away
+  let isAiOpen = $state(untrack(() => props.view.isAiSummaryOn));
+
+  function setAiSummaries(isOn: boolean) {
+    isAiOpen = isOn;
+    void props.act({
+      kind: ActionKind.SET_AI_SUMMARIES,
+      isOn
+    });
+  }
 </script>
 
 {#snippet toggleCard(toggle: Toggle)}
@@ -65,26 +76,22 @@
           isEnabled
         })
     })}
-    {@render toggleCard({
-      header: "AI summaries",
-      description: "A few plain sentences about your week, written by the AI you pick. Off until you turn it on",
-      glyph: "Robot",
-      automationId: "ai-summaries",
-      isOn: props.view.isAiSummaryOn,
-      onchange: isOn =>
-        void props.act({
-          kind: ActionKind.SET_AI_SUMMARIES,
-          isOn
-        })
-    })}
-    {#if props.view.isAiSummaryOn}
-      <border transition:slide={SECTION_SLIDE}>
-        <StackPanel class="cards">
-          <SummarySourceCard act={props.act} {localName} source={props.view.summarySource} />
-          <ModelCard act={props.act} model={props.view.model} source={props.view.summarySource} />
-        </StackPanel>
-      </border>
-    {/if}
+    <SettingsExpander
+      description="A few plain sentences about your week, written by the AI you pick. Off until you turn it on"
+      header={AI_HEADER}
+      headerIcon="Robot"
+      bind:isExpanded={() => isAiOpen, isOpen => (isAiOpen = isOpen)}
+    >
+      <ToggleSwitch
+        automationId="ai-summaries"
+        automationName={AI_HEADER}
+        bind:isOn={() => props.view.isAiSummaryOn, setAiSummaries}
+      />
+      {#snippet items()}
+        <SummarySourceCard act={props.act} {localName} source={props.view.summarySource} />
+        <ModelCard act={props.act} model={props.view.model} source={props.view.summarySource} />
+      {/snippet}
+    </SettingsExpander>
   </StackPanel>
 
   <StackPanel class="group">
@@ -112,8 +119,7 @@
     gap: 20px;
   }
 
-  .group,
-  .cards {
+  .group {
     gap: 4px;
   }
 

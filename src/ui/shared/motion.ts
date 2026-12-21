@@ -6,9 +6,3 @@ export const ROW_GLIDE = {
   duration: 260,
   easing: cubicOut
 } as const;
-
-/** How a section of settings opens and closes under the switch that shows it */
-export const SECTION_SLIDE = {
-  duration: 240,
-  easing: cubicOut
-} as const;
