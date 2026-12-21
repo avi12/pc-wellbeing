@@ -64,7 +64,9 @@
 }
 
 /* Chart bars glide to a new height */
+/* interpolate-size lets the glide follow a height written inline per bar, not only one from a rule */
 .grow {
+  interpolate-size: allow-keywords;
   transition: height 320ms cubic-bezier(0.16, 1, 0.3, 1);
 }
 
