@@ -14,6 +14,10 @@
   import { ActionKind } from "#src/ui/view.ts";
   import type { Act, ViewState } from "#src/ui/view.ts";
   import type { Snippet } from "svelte";
+  import { control } from "winui-svelte";
+  import type { DependencyObject } from "winui-svelte/bindings/microsoft/ui/xaml/DependencyObject";
+  import { FlyoutPresenter } from "winui-svelte/bindings/microsoft/ui/xaml/controls/FlyoutPresenter";
+  import { VisualTreeHelper } from "winui-svelte/bindings/microsoft/ui/xaml/media/VisualTreeHelper";
   import { Button, Flyout, FontIcon, Grid, StackPanel, TextBlock } from "winui-svelte/components";
 
   interface Props {
@@ -26,6 +30,26 @@
 
   const props: Props = $props();
   let isOpen = $state(false);
+  let calendarPanel: DependencyObject | undefined;
+
+  function holdCalendarPanel(panel: DependencyObject) {
+    calendarPanel = panel;
+    return () => {
+      calendarPanel = undefined;
+    };
+  }
+
+  /** Turns off the shadow the flyout's frame draws: on HDR screens it showed as a pale glow round the calendar */
+  function dropFrameShadow() {
+    for (let node = calendarPanel; node; node = VisualTreeHelper.getParent(node)) {
+      const ancestor = node;
+      const isFrame = ancestor instanceof FlyoutPresenter;
+      if (isFrame) {
+        ancestor.isDefaultShadowEnabled = false;
+        return;
+      }
+    }
+  }
   let mode = $state<CalendarMode>(CalendarMode.DAYS);
   let slide = $state<Slide>(Slide.NONE);
 
@@ -144,8 +168,8 @@
     <FontIcon class="opener-icon" glyph="Calendar" />
   </StackPanel>
   {#snippet flyout()}
-    <Flyout placement="BottomEdgeAlignedRight" bind:open={isOpen}>
-      <StackPanel class="calendar">
+    <Flyout onopened={dropFrameShadow} placement="BottomEdgeAlignedRight" bind:open={isOpen}>
+      <StackPanel class="calendar" {@attach control<DependencyObject>(holdCalendarPanel)}>
         <CalendarHeader {...steps} onstep={step} onzoom={zoomOut} />
         <Grid class="body">
           {#key viewKey}
