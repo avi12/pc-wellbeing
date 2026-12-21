@@ -1,6 +1,7 @@
 <script lang="ts">
   import type { Snippet } from "svelte";
   import { Grid, ScrollViewer, StackPanel } from "winui-svelte/components";
+  import { ScrollBarVisibility, ScrollMode } from "winui-svelte/enums";
 
   interface Props {
     /** Whether the whole page scrolls; otherwise it fills the window and scrolls only its own list */
@@ -12,7 +13,7 @@
 </script>
 
 {#if props.isScrolling}
-  <ScrollViewer horizontalScrollBarVisibility="Disabled" horizontalScrollMode="Disabled">
+  <ScrollViewer horizontalScrollBarVisibility={ScrollBarVisibility.Disabled} horizontalScrollMode={ScrollMode.Disabled}>
     <StackPanel class="page enter">{@render props.children()}</StackPanel>
   </ScrollViewer>
 {:else}
