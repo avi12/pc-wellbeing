@@ -14,8 +14,32 @@ function percent(share: number) {
   return rounded > PERCENT ? ">100%" : `${rounded}%`;
 }
 
+/** How each direction of a change is said: compared, counted, as a jump, and against an average */
+const DIRECTION_WORDS = {
+  [Direction.UP]: {
+    compared: "higher",
+    counted: "more",
+    jumped: "spiked",
+    side: "above"
+  },
+  [Direction.DOWN]: {
+    compared: "lower",
+    counted: "less",
+    jumped: "dipped",
+    side: "below"
+  }
+} as const satisfies Record<
+  Direction,
+  {
+    compared: string;
+    counted: string;
+    jumped: string;
+    side: string;
+  }
+>;
+
 function higherOrLower(direction: Direction) {
-  return direction === Direction.UP ? "higher" : "lower";
+  return DIRECTION_WORDS[direction].compared;
 }
 
 function weekdayName(weekday: Weekday) {
@@ -63,11 +87,11 @@ export function sentenceOf(signal: Signal) {
       return `Apps in ${signal.category} (${rankClause({
         rank: signal.rank,
         measure: "opens"
-      })}) were opened ${signal.delta} times ${signal.direction === Direction.UP ? "more" : "less"} than last week (${categoryChangeClause(signal)}), ${signal.opens} times in all`;
+      })}) were opened ${signal.delta} times ${DIRECTION_WORDS[signal.direction].counted} than last week (${categoryChangeClause(signal)}), ${signal.opens} times in all`;
     case SignalKind.WEEKEND_VERSUS_WEEKDAYS:
       return `Weekend days had ${durationInWords(signal.dailyDelta)} ${higherOrLower(signal.direction)} screen time than weekdays (${percent(signal.share)})${driverClause(signal.driver)}`;
     case SignalKind.DAILY_OUTLIER:
-      return `Screen time ${signal.direction === Direction.UP ? "spiked" : "dipped"} to ${durationInWords(signal.milliseconds)} on ${weekdayName(signal.weekday)}, ${percent(signal.share)} ${signal.direction === Direction.UP ? "above" : "below"} the week's average${driverClause(signal.driver)}`;
+      return `Screen time ${DIRECTION_WORDS[signal.direction].jumped} to ${durationInWords(signal.milliseconds)} on ${weekdayName(signal.weekday)}, ${percent(signal.share)} ${DIRECTION_WORDS[signal.direction].side} the week's average${driverClause(signal.driver)}`;
     case SignalKind.RISING_STREAK:
       return `Screen time rose for ${signal.dayCount} days, from ${weekdayName(signal.firstWeekday)} to ${weekdayName(signal.lastWeekday)}, by ${percent(signal.share)} in total`;
     case SignalKind.TOP_CATEGORIES:

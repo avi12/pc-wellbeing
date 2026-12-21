@@ -7,6 +7,12 @@
   import { FontIcon, StackPanel, TextBlock } from "winui-svelte/components";
   import type { FluentGlyphName } from "winui-svelte/components";
 
+  /** The arrow beside a change, by which way it went */
+  const DIRECTION_GLYPHS = {
+    [Direction.UP]: "Up",
+    [Direction.DOWN]: "Down"
+  } as const satisfies Record<Direction, FluentGlyphName>;
+
   interface Props {
     /** The figure as it reads, such as "2h 10m" */
     value: string;
@@ -42,10 +48,8 @@
   <IconText glyph={props.glyph} isQuiet text={props.label} />
   {#if changed}
     <StackPanel class="change" automationId={`${props.automationId}-change`}>
-      {#if changed.direction === Direction.UP}
-        <FontIcon class="change-icon" glyph="Up" />
-      {:else if changed.direction === Direction.DOWN}
-        <FontIcon class="change-icon" glyph="Down" />
+      {#if changed.direction}
+        <FontIcon class="change-icon" glyph={DIRECTION_GLYPHS[changed.direction]} />
       {/if}
       <TextBlock class="small tabular">{changed.label}</TextBlock>
     </StackPanel>
