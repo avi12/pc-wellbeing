@@ -17,12 +17,6 @@ function spansWith(extra: SpanExtra) {
 }
 
 test("each span's extras come from its entry, not its name", () => {
-  Object.values(Span).filter(span =>
-    hasExtra({
-      span,
-      extra
-    })
-  );
   assert.deepEqual(spansWith(SpanExtra.HOURS), [Span.DAY]);
   assert.deepEqual(spansWith(SpanExtra.CALENDAR), [Span.DAY]);
   assert.deepEqual(spansWith(SpanExtra.WEEKLY_REPORT), [Span.WEEK]);
