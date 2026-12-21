@@ -1,0 +1,78 @@
+# Builds the setup program and the update feed for a version tag and attaches them to its GitHub release.
+# Installed copies read releases.json from the newest release, so a tag is all it takes to ship an update.
+#
+# package.json links winui-svelte from a sibling checkout (link:../winui-svelte), so this job checks both
+# repositories out side by side and builds winui-svelte first. Pin WINUI_SVELTE_REF to the commit or tag the
+# release was tested with.
+name: Release
+
+on:
+  push:
+    tags:
+      - "v*"
+
+permissions:
+  contents: write
+
+env:
+  WINUI_SVELTE_REF: main
+
+jobs:
+  release:
+    runs-on: windows-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          path: app
+      - uses: actions/checkout@v4
+        with:
+          repository: avi12/winui-svelte
+          ref: ${{ env.WINUI_SVELTE_REF }}
+          path: winui-svelte
+      - uses: pnpm/action-setup@v4
+        with:
+          package_json_file: winui-svelte/package.json
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version-file: app/package.json
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 26
+
+      - name: Build winui-svelte
+        working-directory: winui-svelte
+        run: |
+          pnpm install --frozen-lockfile
+          pnpm restore
+          pnpm build
+          pnpm build:native:x64
+
+      - name: Install the app's dependencies
+        working-directory: app
+        run: bun install --frozen-lockfile
+
+      - name: Check
+        working-directory: app
+        run: |
+          bun run lint:verify
+          bun run test
+
+      # Writes release/upload: PcWellbeing-Setup-<version>.exe, pc-wellbeing-<version>.zip and releases.json.
+      # The script stops when the tag is not v plus package.json's version
+      - name: Build the release
+        working-directory: app
+        run: bun run release
+
+      - name: Attach the files to the release
+        working-directory: app
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          $files = Get-ChildItem release/upload -File | ForEach-Object { $_.FullName }
+          gh release view $env:GITHUB_REF_NAME *> $null
+          if ($LASTEXITCODE -ne 0) {
+            gh release create $env:GITHUB_REF_NAME --title $env:GITHUB_REF_NAME --generate-notes
+          }
+          gh release upload $env:GITHUB_REF_NAME @files --clobber
