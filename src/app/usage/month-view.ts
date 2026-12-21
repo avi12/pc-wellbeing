@@ -1,6 +1,7 @@
 import { busiestDay, monthEndOf, monthGrid } from "#src/core/usage/calendar/month.ts";
-import { monthTotalsOf, yearBlockStartOf, YEARS_PER_BLOCK, yearTotalsOf } from "#src/core/usage/calendar/totals.ts";
-import { dayKeyOf } from "#src/core/usage/week.ts";
+import { periodOf, totalsByBar } from "#src/core/usage/span/span-tools.ts";
+import { Span } from "#src/core/usage/span/spans.ts";
+import { dayKeyOf, plainDateOf } from "#src/core/usage/week.ts";
 import type { DayKey, WeekRules } from "#src/core/usage/week.ts";
 
 import type { UsageHistory } from "./usage-history.ts";
@@ -48,33 +49,32 @@ export type MonthView = ReturnType<typeof monthViewOf>;
 /** The calendar's month and year pickers: each month of the shown month's year, and each year of its block */
 export function yearPickerOf({
   history,
+  rules,
   year,
   firstDay,
   today
 }: {
   history: UsageHistory;
+  rules: WeekRules;
   year: number;
   firstDay: DayKey;
   today: DayKey;
 }) {
-  const blockStart = yearBlockStartOf(year);
-  const blockFirst = dayKeyOf(
+  const yearStart = dayKeyOf(
     Temporal.PlainDate.from({
-      year: blockStart,
+      year,
       month: 1,
       day: 1
     })
   );
-  const blockLast = dayKeyOf(
-    Temporal.PlainDate.from({
-      year: blockStart + YEARS_PER_BLOCK,
-      month: 1,
-      day: 1
-    }).subtract({ days: 1 })
-  );
+  const block = periodOf({
+    span: Span.YEAR_BLOCK,
+    day: yearStart,
+    rules
+  });
   // Only measured days are read: the others hold nothing
-  const from = firstDay > blockFirst ? firstDay : blockFirst;
-  const to = today < blockLast ? today : blockLast;
+  const from = firstDay > block.first ? firstDay : block.first;
+  const to = today < block.last ? today : block.last;
   const isAnyMeasured = from <= to;
   const rows = isAnyMeasured
     ? history.between({
@@ -84,14 +84,20 @@ export function yearPickerOf({
     : [];
   return {
     year,
-    blockStart,
-    months: monthTotalsOf({
+    blockStart: plainDateOf(block.first).year,
+    months: totalsByBar({
+      period: periodOf({
+        span: Span.YEAR,
+        day: yearStart,
+        rules
+      }),
       rows,
-      year
+      rules
     }),
-    years: yearTotalsOf({
+    years: totalsByBar({
+      period: block,
       rows,
-      blockStart
+      rules
     })
   };
 }

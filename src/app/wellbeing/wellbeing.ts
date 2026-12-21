@@ -1,4 +1,4 @@
-import { Span } from "#src/core/usage/span/period.ts";
+import { Span } from "#src/core/usage/span/spans.ts";
 import type { DayKey } from "#src/core/usage/week.ts";
 import { ActionKind } from "#src/ui/view.ts";
 import type { Action, ViewState } from "#src/ui/view.ts";

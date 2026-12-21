@@ -1,5 +1,6 @@
 import { monthStartOf } from "#src/core/usage/calendar/month.ts";
-import { isInPeriod, periodOf } from "#src/core/usage/span/period.ts";
+import { isInPeriod } from "#src/core/usage/span/period.ts";
+import { periodOf } from "#src/core/usage/span/span-tools.ts";
 import { dayKeyOf } from "#src/core/usage/week.ts";
 import { ActionKind } from "#src/ui/view.ts";
 import type { Action } from "#src/ui/view.ts";

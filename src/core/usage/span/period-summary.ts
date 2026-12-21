@@ -4,11 +4,12 @@ import type { AppId } from "#src/core/usage/app-id.ts";
 import { longestFirst } from "#src/core/usage/week-usage.ts";
 import type { DayApp, UsageRow } from "#src/core/usage/week-usage.ts";
 import { dayKeySchema } from "#src/core/usage/week.ts";
-import type { DayKey } from "#src/core/usage/week.ts";
+import type { DayKey, WeekRules } from "#src/core/usage/week.ts";
 import { z } from "#src/core/zod.ts";
 
-import { barsOf, daysOfPeriod, isInPeriod, measuredDaysOf } from "./period.ts";
+import { isInPeriod, measuredDaysOf } from "./period.ts";
 import type { Period } from "./period.ts";
+import { rowsByBar } from "./span-tools.ts";
 
 const countSchema = z.number().int().nonnegative();
 
@@ -64,7 +65,7 @@ export function figuresOf({
   counts,
   measured
 }: {
-  period: Period;
+  period: Period<string>;
   rows: readonly UsageRow[];
   counts: readonly DayCounts[];
   measured: Measured;
@@ -100,24 +101,15 @@ export function figuresOf({
 }
 
 /** A period's apps, the longest first, and its bars, each with its own apps to narrow the list to */
-export function summarizePeriod({ period, rows }: { period: Period; rows: readonly UsageRow[] }) {
-  const bars = barsOf(period);
-  const barOfDay = new Map<DayKey, number>();
-  for (const [iBar, bar] of bars.entries()) {
-    for (const day of daysOfPeriod(bar)) {
-      barOfDay.set(day, iBar);
-    }
-  }
-
-  const barRows = bars.map(() => new Array<UsageRow>());
-  for (const row of rows) {
-    const iBar = barOfDay.get(row.day);
-    const isOfBar = iBar !== undefined;
-    if (isOfBar) {
-      barRows[iBar]?.push(row);
-    }
-  }
-
+export function summarizePeriod({
+  period,
+  rows,
+  rules
+}: {
+  period: Period;
+  rows: readonly UsageRow[];
+  rules: WeekRules;
+}) {
   return {
     apps: appsOf(
       rows.filter(({ day }) =>
@@ -127,15 +119,17 @@ export function summarizePeriod({ period, rows }: { period: Period; rows: readon
         })
       )
     ),
-    bars: bars.map((bar, iBar) => {
-      const ofBar = barRows[iBar] ?? [];
-      return {
-        first: bar.first,
-        last: bar.last,
-        milliseconds: timeOf(ofBar),
-        apps: appsOf(ofBar)
-      };
-    })
+    bars: rowsByBar({
+      period,
+      rows,
+      rules
+    }).map(bar => ({
+      span: bar.span,
+      first: bar.first,
+      last: bar.last,
+      milliseconds: timeOf(bar.rows),
+      apps: appsOf(bar.rows)
+    }))
   };
 }
 

@@ -1,7 +1,7 @@
 import { MINUTE_MS, shortDuration } from "#src/core/duration.ts";
 import { directionOf } from "#src/core/insights/signals/change.ts";
 import type { FigureChanges } from "#src/core/usage/span/period-summary.ts";
-import { Span } from "#src/core/usage/span/period.ts";
+import { Span } from "#src/core/usage/span/spans.ts";
 import type { Period } from "#src/core/usage/span/period.ts";
 import type { DayKey } from "#src/core/usage/week.ts";
 import { comparedLabel, sameAsLabel } from "#src/ui/text/amounts.ts";

@@ -1,8 +1,7 @@
 <script lang="ts">
   import { shortDuration } from "#src/core/duration.ts";
-  import { YEARS_PER_BLOCK } from "#src/core/usage/calendar/totals.ts";
-  import { addMonths, monthStartOf } from "#src/core/usage/calendar/month.ts";
-  import { MONTHS_PER_YEAR } from "#src/core/usage/span/period.ts";
+  import { addMonths, MONTHS_PER_YEAR, monthStartOf } from "#src/core/usage/calendar/month.ts";
+  import { YEARS_PER_BLOCK } from "#src/core/usage/span/spans.ts";
   import { plainDateOf } from "#src/core/usage/week.ts";
   import type { DayKey } from "#src/core/usage/week.ts";
   import CalendarHeader from "#src/ui/screen-time/day/calendar/CalendarHeader.svelte";

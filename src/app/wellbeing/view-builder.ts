@@ -90,6 +90,7 @@ export function createViewBuilder({
       }),
       yearPicker: yearPickerOf({
         history,
+        rules: weekRules,
         year: plainDateOf(shownMonth).year,
         firstDay,
         today

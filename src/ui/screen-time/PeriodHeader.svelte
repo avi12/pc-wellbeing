@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { Span } from "#src/core/usage/span/period.ts";
+  import { Span } from "#src/core/usage/span/spans.ts";
   import type { DayKey } from "#src/core/usage/week.ts";
   import MonthCalendar from "#src/ui/screen-time/day/calendar/MonthCalendar.svelte";
   import IconText from "#src/ui/shared/IconText.svelte";

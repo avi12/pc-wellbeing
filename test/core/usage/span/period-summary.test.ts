@@ -4,7 +4,8 @@ import { test } from "node:test";
 import { HOUR_MS } from "#src/core/duration.ts";
 import { appIdSchema } from "#src/core/usage/app-id.ts";
 import { changesOf, figuresOf, summarizePeriod } from "#src/core/usage/span/period-summary.ts";
-import { periodOf, Span } from "#src/core/usage/span/period.ts";
+import { periodOf } from "#src/core/usage/span/span-tools.ts";
+import { Span } from "#src/core/usage/span/spans.ts";
 import type { UsageRow } from "#src/core/usage/week-usage.ts";
 import { dayKeySchema } from "#src/core/usage/week.ts";
 import { MONDAY_WEEK } from "#test/support/weeks.ts";
@@ -49,7 +50,8 @@ const ROWS = [
 test("a year sums its apps and puts each month's apps on its bar", () => {
   const summary = summarizePeriod({
     period: YEAR,
-    rows: ROWS
+    rows: ROWS,
+    rules: MONDAY_WEEK
   });
   assert.deepEqual(
     summary.apps.map(({ appId, milliseconds }) => [appId, milliseconds / HOUR_MS]),

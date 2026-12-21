@@ -12,7 +12,7 @@ import type { ModelState } from "#src/core/model-status.ts";
 import type { Report } from "#src/core/report/report.ts";
 import { appIdSchema } from "#src/core/usage/app-id.ts";
 import { appSchema } from "#src/core/usage/app.ts";
-import { spanSchema } from "#src/core/usage/span/period.ts";
+import { spanSchema } from "#src/core/usage/span/spans.ts";
 import { usageTotalsSchema } from "#src/core/usage/week-usage.ts";
 import { dayKeySchema } from "#src/core/usage/week.ts";
 import type { DayKey } from "#src/core/usage/week.ts";

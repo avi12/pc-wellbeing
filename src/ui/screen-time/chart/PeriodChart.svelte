@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { Span } from "#src/core/usage/span/period.ts";
+  import { Span } from "#src/core/usage/span/spans.ts";
   import BarChart from "#src/ui/screen-time/chart/BarChart.svelte";
   import { clockHourSchema } from "#src/ui/screen-time/day/hours/clock-hour.ts";
   import HourChart from "#src/ui/screen-time/day/hours/HourChart.svelte";

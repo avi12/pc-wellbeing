@@ -1,6 +1,6 @@
 <script lang="ts">
   import { shortDuration } from "#src/core/duration.ts";
-  import { Span } from "#src/core/usage/span/period.ts";
+  import { Span } from "#src/core/usage/span/spans.ts";
   import Figure from "#src/ui/screen-time/figures/Figure.svelte";
   import type { ScreenTimeView } from "#src/ui/view.ts";
   import { StackPanel } from "winui-svelte/components";

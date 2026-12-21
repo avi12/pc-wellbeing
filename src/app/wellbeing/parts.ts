@@ -2,7 +2,7 @@ import type { Focus } from "#src/app/limits/focus.ts";
 import type { WeeklyReports } from "#src/app/report/weekly-reports.ts";
 import type { UsageHistory } from "#src/app/usage/usage-history.ts";
 import type { LocaleName } from "#src/core/display-locale.ts";
-import type { Span } from "#src/core/usage/span/period.ts";
+import type { Span } from "#src/core/usage/span/spans.ts";
 import type { DayKey, WeekRules } from "#src/core/usage/week.ts";
 import type { ModelInstaller } from "#src/host/ai/local/model-installer.ts";
 import type { AppStore } from "#src/host/storage/app-store.ts";

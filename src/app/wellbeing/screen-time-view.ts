@@ -2,8 +2,10 @@ import type { WeeklyReports } from "#src/app/report/weekly-reports.ts";
 import type { UsageHistory } from "#src/app/usage/usage-history.ts";
 import { changesOf, figuresOf, summarizePeriod } from "#src/core/usage/span/period-summary.ts";
 import type { PeriodFigures } from "#src/core/usage/span/period-summary.ts";
-import { isInPeriod, measuredDaysOf, periodOf, shiftPeriod, Span } from "#src/core/usage/span/period.ts";
+import { isInPeriod, measuredDaysOf } from "#src/core/usage/span/period.ts";
 import type { Period } from "#src/core/usage/span/period.ts";
+import { periodOf, shiftPeriod } from "#src/core/usage/span/span-tools.ts";
+import { hasExtra, Span, SpanExtra } from "#src/core/usage/span/spans.ts";
 import { dayKeyOf } from "#src/core/usage/week.ts";
 import type { DayKey, WeekRules } from "#src/core/usage/week.ts";
 
@@ -94,8 +96,14 @@ export function createScreenTimeView({
       count: 1,
       rules
     });
-    const isDay = period.span === Span.DAY;
-    const isWeek = period.span === Span.WEEK;
+    const hasHours = hasExtra({
+      span: period.span,
+      extra: SpanExtra.HOURS
+    });
+    const hasWeeklyReport = hasExtra({
+      span: period.span,
+      extra: SpanExtra.WEEKLY_REPORT
+    });
     return {
       period,
       anchor,
@@ -114,12 +122,13 @@ export function createScreenTimeView({
       }),
       ...summarizePeriod({
         period,
-        rows: shown?.rows ?? []
+        rows: shown?.rows ?? [],
+        rules
       }),
-      /** The day's hours and their apps, for a day */
-      day: isDay ? history.day(anchor) : null,
-      /** The week's report, for a week */
-      weekly: isWeek ? weekly.view(period.first) : null
+      /** The day's hours and their apps, for a span that shows them */
+      day: hasHours ? history.day(anchor) : null,
+      /** The week's report, for a span that shows it */
+      weekly: hasWeeklyReport ? weekly.view(period.first) : null
     };
   };
 }
