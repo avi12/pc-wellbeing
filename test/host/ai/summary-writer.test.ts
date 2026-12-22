@@ -12,6 +12,12 @@ const BRIEF = {
   signals: []
 };
 
+/** A writing nobody cancels */
+const WRITING = {
+  brief: BRIEF,
+  signal: new AbortController().signal
+};
+
 const LOCAL_SUMMARY = summarySchema.parse({
   headline: "From the local model",
   text: "Written on this PC."
@@ -60,7 +66,7 @@ test("Copilot's answer is the summary when it gives one", async () => {
     reply: "**A steady week**####Little changed.",
     isLocalModelReady: true
   });
-  assert.deepEqual(await writer.write(BRIEF), {
+  assert.deepEqual(await writer.write(WRITING), {
     headline: "A steady week",
     text: "Little changed."
   });
@@ -73,7 +79,7 @@ test("the local model writes when Copilot gives nothing", async () => {
     reply: null,
     isLocalModelReady: true
   });
-  assert.equal(await writer.write(BRIEF), LOCAL_SUMMARY);
+  assert.equal(await writer.write(WRITING), LOCAL_SUMMARY);
   assert.deepEqual(asked, [SummarySource.COPILOT, SummarySource.LOCAL]);
 });
 
@@ -84,7 +90,7 @@ test("without a local model, a Copilot that gives nothing fails the write, and t
     isLocalModelReady: false
   });
   assert.ok(writer.canWrite());
-  await assert.rejects(writer.write(BRIEF));
+  await assert.rejects(writer.write(WRITING));
 
   const { writer: localOnly } = writerWith({
     chosen: SummarySource.LOCAL,
@@ -92,4 +98,42 @@ test("without a local model, a Copilot that gives nothing fails the write, and t
     isLocalModelReady: false
   });
   assert.ok(!localOnly.canWrite());
+});
+
+test("cancelling stops the writer at work, rejects, and tries no other writer", async () => {
+  const controller = new AbortController();
+  const asked: string[] = [];
+  let seen: AbortSignal | null = null;
+  const writer = createSummaryWriter({
+    setting: {
+      isOn: () => true,
+      set() {}
+    },
+    source: {
+      get: () => SummarySource.COPILOT,
+      set() {}
+    },
+    isLocalModelReady: () => true,
+    async local() {
+      asked.push(SummarySource.LOCAL);
+      return LOCAL_SUMMARY;
+    },
+    copilot: {
+      async ask({ signal }) {
+        asked.push(SummarySource.COPILOT);
+        seen = signal;
+        controller.abort();
+        return null;
+      }
+    }
+  });
+  await assert.rejects(
+    writer.write({
+      brief: BRIEF,
+      signal: controller.signal
+    }),
+    { name: "AbortError" }
+  );
+  assert.equal(seen, controller.signal);
+  assert.deepEqual(asked, [SummarySource.COPILOT]);
 });

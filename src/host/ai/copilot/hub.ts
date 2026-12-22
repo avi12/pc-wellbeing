@@ -111,12 +111,15 @@ export function chat({
   hub,
   token,
   prompt,
-  timeLimitMs
+  timeLimitMs,
+  signal
 }: {
   hub: string;
   token: string;
   prompt: string;
   timeLimitMs: number;
+  /** Aborting it closes the socket and ends the chat with no reply */
+  signal: AbortSignal;
 }) {
   const { promise, resolve } = Promise.withResolvers<ChatResult>();
   const id = randomUUID().replaceAll("-", "");
@@ -147,11 +150,18 @@ export function chat({
   } satisfies Record<SignalrType, ((frame: Frame) => ChatResult) | null>;
 
   const timer = setTimeout(() => finish(lost()), timeLimitMs);
+  function cancel() {
+    finish(lost());
+  }
+
   function finish(result: ChatResult) {
     clearTimeout(timer);
+    signal.removeEventListener("abort", cancel);
     resolve(result);
     socket.close();
   }
+
+  signal.addEventListener("abort", cancel);
 
   function answer(text: string) {
     for (const { isHandshakeAnswer, frame } of readFrames(text)) {
@@ -194,5 +204,10 @@ export function chat({
   });
   socket.addEventListener("error", () => finish(lost()));
   socket.addEventListener("close", () => finish(lost()));
+
+  if (signal.aborted) {
+    cancel();
+  }
+
   return promise;
 }

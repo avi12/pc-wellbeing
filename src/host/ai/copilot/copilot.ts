@@ -47,7 +47,8 @@ export function createCopilot({ pause, now }: { pause: SettingsStore["copilotPau
   }
 
   return {
-    async ask(prompt: string) {
+    /** Aborting `signal` closes the chat and gives null */
+    async ask({ prompt, signal }: { prompt: string; signal: AbortSignal }) {
       const until = pause.get();
       const isParked =
         until !== null &&
@@ -60,7 +61,8 @@ export function createCopilot({ pause, now }: { pause: SettingsStore["copilotPau
       }
 
       const token = await tokens.get();
-      if (token === null) {
+      const canChat = token !== null && !signal.aborted;
+      if (!canChat) {
         return null;
       }
 
@@ -68,10 +70,16 @@ export function createCopilot({ pause, now }: { pause: SettingsStore["copilotPau
         hub: HUB,
         token,
         prompt,
-        timeLimitMs: CHAT_TIME_LIMIT_MS
+        timeLimitMs: CHAT_TIME_LIMIT_MS,
+        signal
       });
       if ("text" in result) {
         return result.text;
+      }
+
+      // A cancelled chat says nothing about Copilot, so it leaves nothing to recover from
+      if (signal.aborted) {
+        return null;
       }
 
       recover(result);

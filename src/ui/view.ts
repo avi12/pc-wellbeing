@@ -25,6 +25,7 @@ export const ActionKind = {
   SHOW_PERIOD: "showPeriod",
   SHOW_MONTH: "showMonth",
   REWRITE_SUMMARY: "rewriteSummary",
+  CANCEL_SUMMARY: "cancelSummary",
   INSTALL_MODEL: "installModel",
   CANCEL_INSTALL: "cancelInstall",
   SET_CATEGORY: "setCategory",
@@ -54,6 +55,7 @@ export const actionSchema = z.discriminatedUnion("kind", [
     monthStart: dayKeySchema
   }),
   z.object({ kind: z.literal(ActionKind.REWRITE_SUMMARY) }),
+  z.object({ kind: z.literal(ActionKind.CANCEL_SUMMARY) }),
   z.object({ kind: z.literal(ActionKind.INSTALL_MODEL) }),
   z.object({ kind: z.literal(ActionKind.CANCEL_INSTALL) }),
   z.object({

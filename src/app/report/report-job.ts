@@ -34,8 +34,8 @@ export function createReportJob({
   now(): Temporal.ZonedDateTime;
   writer: {
     isReady(): boolean;
-    /** Writes the summary of a period */
-    write(period: Period): Promise<Summary>;
+    /** Writes the summary of a period; null when the writing was cancelled, and the report goes without one */
+    write(period: Period): Promise<Summary | null>;
   };
   onReport(report: { period: Period; milliseconds: number; shouldNotify: boolean }): void;
   onError(error: unknown): void;

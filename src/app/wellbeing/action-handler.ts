@@ -34,6 +34,15 @@ export function createActionHandler({
     now
   } = parts;
 
+  /** The period the screen time page shows */
+  function shownPeriod() {
+    return periodOfSelection({
+      selection,
+      rules: weekRules,
+      today: dayKeyOf(now())
+    });
+  }
+
   function runQuietly(work: Promise<void>) {
     work.catch(onError);
   }
@@ -58,15 +67,10 @@ export function createActionHandler({
       selection.shownMonth = monthStartOf(action.monthStart);
     },
     [ActionKind.REWRITE_SUMMARY]() {
-      runQuietly(
-        insights.rewriteSummary(
-          periodOfSelection({
-            selection,
-            rules: weekRules,
-            today: dayKeyOf(now())
-          })
-        )
-      );
+      runQuietly(insights.rewriteSummary(shownPeriod()));
+    },
+    [ActionKind.CANCEL_SUMMARY]() {
+      insights.cancelSummary(shownPeriod());
     },
     [ActionKind.INSTALL_MODEL]() {
       model.installNow();

@@ -29,6 +29,8 @@
     openSettings(): void;
   }
 
+  const CANCEL_LABEL = "Cancel";
+
   const props: Props = $props();
   const insights = $derived(props.insights);
   const status = $derived(MODEL_STATUSES[props.model.status]);
@@ -61,7 +63,22 @@
 
   <SummaryWords {insights} />
 
-  {#if !props.isAiSummaryOn}
+  {#if insights.isWriting}
+    <StackPanel class="footer">
+      <Button
+        automationId={ScreenTimeId.CANCEL_SUMMARY}
+        automationName={CANCEL_LABEL}
+        isEnabled={insights.isWriting}
+        onclick={() => {
+          if (!insights.isWriting) {
+            return;
+          }
+
+          props.act({ kind: ActionKind.CANCEL_SUMMARY });
+        }}>{CANCEL_LABEL}</Button
+      >
+    </StackPanel>
+  {:else if !props.isAiSummaryOn}
     <StackPanel class="footer">
       <TextBlock class="quiet small footer-note">AI summaries are off</TextBlock>
       <HyperlinkButton automationId={ScreenTimeId.OPEN_AI_SETTINGS} onclick={props.openSettings}>Turn them on in Settings</HyperlinkButton>

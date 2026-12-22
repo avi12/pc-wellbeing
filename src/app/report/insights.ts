@@ -21,6 +21,11 @@ function isSamePeriod({ one, other }: { one: Period | null; other: Period }) {
   return one !== null && one.span === other.span && one.first === other.first;
 }
 
+/** One key per period, for the periods a run remembers */
+function keyOf(period: Period) {
+  return `${period.span}:${period.first}`;
+}
+
 /**
  * The insights of a period of any span: its report, the summary written for it on demand or on schedule, and
  * the writing of that summary
@@ -49,8 +54,11 @@ export function createInsights({
   onError(error: unknown): void;
   now(): Temporal.ZonedDateTime;
 }) {
-  // The period whose summary is being written, and the one the user asked for and could not get
-  let writingPeriod: Period | null = null;
+  // The summary being written, with what cancels it, and the period the user asked for and could not get
+  let writing: {
+    period: Period;
+    controller: AbortController;
+  } | null = null;
   let failedPeriod: Period | null = null;
   // Periods whose summary was started on its own this run, so a failing one is not tried again on every view
   const autoWritten = new Set<string>();
@@ -62,20 +70,52 @@ export function createInsights({
     });
   }
 
+  /** The summary of `period`, or null when its writing was cancelled */
   async function write(period: Period) {
-    writingPeriod = period;
+    const controller = new AbortController();
+    writing = {
+      period,
+      controller
+    };
     onChange();
     try {
-      return await writer.write(reader.brief(period));
+      return await writer.write({
+        brief: reader.brief(period),
+        signal: controller.signal
+      });
+    } catch (error) {
+      const isCancelled = controller.signal.aborted;
+      if (isCancelled) {
+        return null;
+      }
+
+      throw error;
     } finally {
-      writingPeriod = null;
+      writing = null;
       onChange();
     }
   }
 
+  function isWritingPeriod(period: Period) {
+    return isSamePeriod({
+      one: writing?.period ?? null,
+      other: period
+    });
+  }
+
+  /** Stops writing the summary of `period`, saving nothing, and keeps it from being written again on view */
+  function cancelSummary(period: Period) {
+    if (!isWritingPeriod(period)) {
+      return;
+    }
+
+    autoWritten.add(keyOf(period));
+    writing?.controller.abort();
+  }
+
   /** Writes, or writes again, the summary of a period that is over */
   async function rewriteSummary(period: Period) {
-    const canWrite = !isCurrent(period) && writingPeriod === null && writer.canWrite();
+    const canWrite = !isCurrent(period) && writing === null && writer.canWrite();
     if (!canWrite) {
       return;
     }
@@ -85,6 +125,11 @@ export function createInsights({
       failedPeriod = period;
       throw error;
     });
+    const isCancelled = summary === null;
+    if (isCancelled) {
+      return;
+    }
+
     reports.save({
       period,
       summary
@@ -111,12 +156,12 @@ export function createInsights({
 
   /** Writes the summary of a finished period on view when it has none, once per run, with no click */
   function writeOnView({ period, hasSummary }: { period: Period; hasSummary: boolean }) {
-    const key = `${period.span}:${period.first}`;
+    const key = keyOf(period);
     const shouldWrite =
       !hasSummary &&
       setting.isOn() &&
       !isCurrent(period) &&
-      writingPeriod === null &&
+      writing === null &&
       writer.canWrite() &&
       !autoWritten.has(key);
     if (!shouldWrite) {
@@ -156,6 +201,7 @@ export function createInsights({
   return {
     job,
     rewriteSummary,
+    cancelSummary,
     writeWaitingSummaries,
     /** Starts the report schedule, and writes a summary that waited for a writer when the host last stopped */
     start() {
@@ -185,10 +231,7 @@ export function createInsights({
         report: reader.report(period),
         summary,
         isCurrent: isCurrent(period),
-        isWriting: isSamePeriod({
-          one: writingPeriod,
-          other: period
-        }),
+        isWriting: isWritingPeriod(period),
         hasWriteFailed: isSamePeriod({
           one: failedPeriod,
           other: period

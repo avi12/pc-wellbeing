@@ -97,7 +97,9 @@ async function ask({ url, key, prompt, signal }: { url: string; key: string; pro
  * no memory; it listens on this PC only
  */
 export function createSummarizer({ paths, installed }: { paths: ModelPaths; installed(): LocalModel | null }) {
-  return async function summarize(brief: Brief) {
+  /** Writes the summary; aborting `signal` stops the runner at once and rejects */
+  return async function summarize({ brief, signal: cancel }: { brief: Brief; signal: AbortSignal }) {
+    cancel.throwIfAborted();
     const model = installed();
     if (model === null) {
       throw new Error("no model is on this PC");
@@ -106,7 +108,7 @@ export function createSummarizer({ paths, installed }: { paths: ModelPaths; inst
     const port = await freePort();
     const url = `http://${LOCALHOST}:${port}`;
     const key = randomBytes(KEY_BYTES).toString("hex");
-    const signal = AbortSignal.timeout(TIME_LIMIT_MS);
+    const signal = AbortSignal.any([cancel, AbortSignal.timeout(TIME_LIMIT_MS)]);
     const server = spawn(
       paths.server,
       ["-m", paths.modelFileOf(model), "--host", LOCALHOST, "--port", String(port), "-c", CONTEXT_TOKENS, "--no-webui"],
@@ -124,8 +126,9 @@ export function createSummarizer({ paths, installed }: { paths: ModelPaths; inst
     }
 
     process.once("exit", stopServer);
+    signal.addEventListener("abort", stopServer);
     try {
-      await once(server, "spawn");
+      await once(server, "spawn", { signal });
       await waitUntilReady({
         server,
         url,
@@ -148,6 +151,7 @@ export function createSummarizer({ paths, installed }: { paths: ModelPaths; inst
       throw new Error("the model kept breaking the format");
     } finally {
       process.off("exit", stopServer);
+      signal.removeEventListener("abort", stopServer);
       stopServer();
     }
   };

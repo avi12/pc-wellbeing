@@ -7,6 +7,12 @@ import type { SettingsStore } from "#src/host/storage/settings-store.ts";
 
 import type { Copilot } from "./copilot/copilot.ts";
 
+/** What a writer is asked to write, and the signal that cancels the writing */
+interface Writing {
+  brief: Brief;
+  signal: AbortSignal;
+}
+
 /** Bold and italic marks Copilot may add, though the prompt asks for plain text */
 const EMPHASIS = /\*{1,2}|_{2}/gu;
 
@@ -25,7 +31,7 @@ export function createSummaryWriter({
   source: SettingsStore["summarySource"];
   isLocalModelReady(): boolean;
   /** Writes with the model on this PC */
-  local(brief: Brief): Promise<Summary>;
+  local(writing: Writing): Promise<Summary>;
   copilot: Copilot;
 }) {
   function sources() {
@@ -36,8 +42,11 @@ export function createSummaryWriter({
     });
   }
 
-  async function askCopilot(brief: Brief) {
-    const reply = await copilot.ask(buildPrompt(brief));
+  async function askCopilot({ brief, signal }: Writing) {
+    const reply = await copilot.ask({
+      prompt: buildPrompt(brief),
+      signal
+    });
     return reply === null ? null : parseSummary(reply.replaceAll(EMPHASIS, ""));
   }
 
@@ -45,16 +54,20 @@ export function createSummaryWriter({
   const writers = {
     [SummarySource.COPILOT]: askCopilot,
     [SummarySource.LOCAL]: local
-  } satisfies Record<SummarySource, (brief: Brief) => Promise<Summary | null>>;
+  } satisfies Record<SummarySource, (writing: Writing) => Promise<Summary | null>>;
 
   return {
     /** Whether any writer can be tried; without one the report goes without words */
     canWrite() {
       return sources().length > 0;
     },
-    async write(brief: Brief) {
+    /** Writes the summary; aborting `signal` stops the writer at work and rejects, trying no other writer */
+    async write(writing: Writing) {
+      writing.signal.throwIfAborted();
       for (const writer of sources()) {
-        const summary = await writers[writer](brief);
+        const summary = await writers[writer](writing);
+        writing.signal.throwIfAborted();
+
         if (summary !== null) {
           return summary;
         }
