@@ -10,6 +10,11 @@ export const CURRENT_CELL_LABELS = {
 /** The legend's word for the star on the busiest cell */
 export const MOST_TIME_LABEL = "Most time";
 
+/** The calendar button's name: what it does, then the day it shows */
+export function pickDayLabel(shownDay: string) {
+  return `Pick a day, now ${shownDay}`;
+}
+
 const SELECTED_LABEL = "Selected";
 const MARK_SEPARATOR = ", ";
 

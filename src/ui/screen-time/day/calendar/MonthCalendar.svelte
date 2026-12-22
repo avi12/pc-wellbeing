@@ -1,4 +1,6 @@
 <script lang="ts">
+  import { pickDayLabel } from "#src/ui/text/calendar-words.ts";
+  import { FlyoutPlacementMode } from "winui-svelte/enums";
   import { shortDuration } from "#src/core/duration.ts";
   import type { DayKey } from "#src/core/usage/week.ts";
   import CalendarHeader from "#src/ui/screen-time/day/calendar/CalendarHeader.svelte";
@@ -159,7 +161,7 @@
 {/snippet}
 
 <Button
-  class="tabular" automationId={CalendarId.PICK_DAY} onclick={() => {
+  class="tabular" automationId={CalendarId.PICK_DAY} automationName={pickDayLabel(shortDateLabel(props.day))} onclick={() => {
     mode = CalendarMode.DAYS;
     slide = Slide.NONE;
     isOpen = true;
@@ -169,7 +171,7 @@
     <FontIcon class="opener-icon" glyph={Glyph.CALENDAR} />
   </StackPanel>
   {#snippet flyout()}
-    <Flyout onopened={dropFrameShadow} placement="BottomEdgeAlignedRight" bind:open={isOpen}>
+    <Flyout onopened={dropFrameShadow} placement={FlyoutPlacementMode.BottomEdgeAlignedRight} bind:open={isOpen}>
       <StackPanel class="calendar" {@attach control<DependencyObject>(holdCalendarPanel)}>
         <CalendarHeader {...steps} onstep={step} onzoom={zoomOut}>{title}</CalendarHeader>
         <Grid class="body">
