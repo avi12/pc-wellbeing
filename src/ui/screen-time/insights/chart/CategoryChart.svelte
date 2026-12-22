@@ -15,8 +15,6 @@
 
   const PLOT_HEIGHT = 170;
   const MIN_PART_HEIGHT = 2;
-  const FULL_OPACITY = 1;
-  const DIMMED_OPACITY = 0.35;
 
   interface Props {
     report: Report;
@@ -48,9 +46,8 @@
     return Math.max(Math.round((milliseconds / longestDay) * PLOT_HEIGHT), MIN_PART_HEIGHT);
   }
 
-  function opacityOf(day: DayKey) {
-    const isDimmed = props.selectedDay !== null && props.selectedDay !== day;
-    return isDimmed ? DIMMED_OPACITY : FULL_OPACITY;
+  function isDimmed(day: DayKey) {
+    return props.selectedDay !== null && props.selectedDay !== day;
   }
 
   // The first part stands on the baseline, so the stack is drawn from its last part down
@@ -82,27 +79,15 @@
 <StackPanel class="chart">
   <Grid class="days" tabFocusNavigation={KeyboardNavigationMode.Once} xYFocusKeyboardNavigation={XYFocusKeyboardNavigationMode.Enabled}>
     {#each report.bars as day, iDay (day.first)}
-      {#if day.milliseconds > 0}
-        <Button
-          style:grid-column={iDay + 1}
-          style:opacity={opacityOf(day.first)}
-          class="day"
-          automationId={automationIdOf({ prefix: ScreenTimeIdPrefix.WEEK_DAY, key: iDay })}
-          automationName={columnName(day)}
-          horizontalContentAlignment="Stretch"
-          onclick={() => props.onpick(day.first)}
-          toolTip={dayDescription({
-            report,
-            day
-          })}
-          verticalContentAlignment="Stretch"
-        >
-          {@render column(day)}
-        </Button>
+      <!-- A column dims while another day is picked -->
+      {#if day.milliseconds > 0 && isDimmed(day.first)}
+        <Button style:grid-column={iDay + 1} class="day dimmed" automationId={automationIdOf({ prefix: ScreenTimeIdPrefix.WEEK_DAY, key: iDay })} automationName={columnName(day)} onclick={() => props.onpick(day.first)} toolTip={dayDescription({ report, day })}>{@render column(day)}</Button>
+      {:else if day.milliseconds > 0}
+        <Button style:grid-column={iDay + 1} class="day" automationId={automationIdOf({ prefix: ScreenTimeIdPrefix.WEEK_DAY, key: iDay })} automationName={columnName(day)} onclick={() => props.onpick(day.first)} toolTip={dayDescription({ report, day })}>{@render column(day)}</Button>
+      {:else if isDimmed(day.first)}
+        <Grid style:grid-column={iDay + 1} class="inert dimmed" automationId={automationIdOf({ prefix: ScreenTimeIdPrefix.WEEK_DAY, key: iDay })} automationName={columnName(day)}>{@render column(day)}</Grid>
       {:else}
-        <Grid style:grid-column={iDay + 1} style:opacity={opacityOf(day.first)} class="inert" automationId={automationIdOf({ prefix: ScreenTimeIdPrefix.WEEK_DAY, key: iDay })} automationName={columnName(day)}>
-          {@render column(day)}
-        </Grid>
+        <Grid style:grid-column={iDay + 1} class="inert" automationId={automationIdOf({ prefix: ScreenTimeIdPrefix.WEEK_DAY, key: iDay })} automationName={columnName(day)}>{@render column(day)}</Grid>
       {/if}
     {/each}
   </Grid>
@@ -130,18 +115,14 @@
     height: 236px;
   }
 
-  /* A column dims while another day is picked */
   .day,
   .inert {
     background-color: transparent;
-    transition: opacity 160ms;
-
-    @media (prefers-reduced-motion: reduce) {
-      transition: none;
-    }
   }
 
   .day {
+    justify-content: stretch;
+    align-items: stretch;
     align-self: stretch;
     justify-self: stretch;
     padding: 0;
