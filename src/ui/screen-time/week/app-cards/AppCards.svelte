@@ -30,10 +30,16 @@
 {#if hasCards}
   <Grid class="pair">
     {#if time}
-      <BarCard bars={time.bars} caption={`App time · ${focus}`} title={time.title} />
+      <BarCard bars={time.bars}>
+        {#snippet caption()}App time · {focus}{/snippet}
+        {#snippet title()}{time.title}{/snippet}
+      </BarCard>
     {/if}
     {#if opens}
-      <BarCard bars={opens.bars} caption={`App opens · ${focus}`} column={opensColumn} title={opens.title} />
+      <BarCard bars={opens.bars} column={opensColumn}>
+        {#snippet caption()}App opens · {focus}{/snippet}
+        {#snippet title()}{opens.title}{/snippet}
+      </BarCard>
     {/if}
   </Grid>
 {:else if isQuietDay}

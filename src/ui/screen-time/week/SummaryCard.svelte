@@ -47,10 +47,10 @@
     <StackPanel class="footer">
       {#if isModelReady}
         <Button automationId={ScreenTimeId.REWRITE} onclick={() => props.act({ kind: ActionKind.REWRITE_SUMMARY })}>
-          <IconText glyph={Glyph.REWRITE} text={writeLabel} />
+          <IconText glyph={Glyph.REWRITE}>{writeLabel}</IconText>
         </Button>
       {:else}
-        <Button automationId={ScreenTimeId.GET_MODEL} onclick={props.openSettings}><IconText glyph={Glyph.DOWNLOAD} text="Get AI summaries" /></Button>
+        <Button automationId={ScreenTimeId.GET_MODEL} onclick={props.openSettings}><IconText glyph={Glyph.DOWNLOAD}>Get AI summaries</IconText></Button>
       {/if}
       <TextBlock class="quiet small footer-note">
         {#if weekly.hasWriteFailed}

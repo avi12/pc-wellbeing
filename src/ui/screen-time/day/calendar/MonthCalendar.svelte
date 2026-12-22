@@ -185,7 +185,7 @@
         </Grid>
         <CalendarLegend currentLabel={details.currentLabel} longest={details.longest(shown)} />
         {#if busiest && hasBusiest}
-          <IconText glyph={Glyph.BUSIEST} isQuiet text={`Most time: ${dateLabel(busiest.day)}, ${shortDuration(busiest.milliseconds)}`} />
+          <IconText glyph={Glyph.BUSIEST} isQuiet>Most time: {dateLabel(busiest.day)}, {shortDuration(busiest.milliseconds)}</IconText>
         {/if}
       </StackPanel>
     </Flyout>

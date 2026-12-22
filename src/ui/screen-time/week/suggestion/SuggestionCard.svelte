@@ -25,7 +25,7 @@
   <TextBlock class="quiet small strong">Suggestion</TextBlock>
   <TextBlock class="card-title">{suggestion.text}</TextBlock>
   <StackPanel class="actions">
-    <Button automationId={ScreenTimeId.SUGGESTION} onclick={() => launchUri(suggestion.url)}><IconText glyph={Glyph.OPEN_ELSEWHERE} text={suggestion.button} /></Button>
+    <Button automationId={ScreenTimeId.SUGGESTION} onclick={() => launchUri(suggestion.url)}><IconText glyph={Glyph.OPEN_ELSEWHERE}>{suggestion.button}</IconText></Button>
   </StackPanel>
 </StackPanel>
 

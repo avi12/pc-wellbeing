@@ -14,6 +14,6 @@
 </script>
 
 <!-- Shows the time a list is narrowed to; pressing it shows the whole span again -->
-<Button class="tabular" automationId={props.automationId} automationName={`Show all, not only ${props.text}`} onclick={props.onclear}>
-  <IconText glyph={Glyph.CLEAR} text={props.text} />
+<Button class="tabular" automationId={props.automationId} automationName="Show all, not only {props.text}" onclick={props.onclear}>
+  <IconText glyph={Glyph.CLEAR}>{props.text}</IconText>
 </Button>

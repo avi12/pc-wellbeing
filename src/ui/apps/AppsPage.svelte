@@ -51,7 +51,7 @@
     <SettingsCard description={focusNote} header="Focus mode" headerIcon={Glyph.FOCUS_MODE}>
       <StackPanel class="focus">
         {#if canTakeBreak}
-          <Button automationId={AppsId.TAKE_BREAK} onclick={() => props.act({ kind: ActionKind.TAKE_BREAK })}><IconText glyph={Glyph.TAKE_BREAK} text="Take 5 minutes" /></Button>
+          <Button automationId={AppsId.TAKE_BREAK} onclick={() => props.act({ kind: ActionKind.TAKE_BREAK })}><IconText glyph={Glyph.TAKE_BREAK}>Take 5 minutes</IconText></Button>
         {/if}
         <Switch
           automationId={AppsId.FOCUS}

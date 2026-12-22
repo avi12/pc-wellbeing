@@ -14,8 +14,9 @@
   }
 
   interface Props {
-    caption: string;
-    title: string;
+    /** The small line above the title */
+    caption: Snippet;
+    title: Snippet;
     bars: readonly Bar[];
     /** Its place when two cards share a row */
     column?: number;
@@ -34,9 +35,9 @@
 </script>
 
 <Grid style:grid-column={props.column ?? 1} style:grid-row={props.row ?? 1} class="panel card">
-  <TextBlock class="quiet small strong">{props.caption}</TextBlock>
+  <TextBlock class="quiet small strong">{@render props.caption()}</TextBlock>
   <Grid class="title-row">
-    <TextBlock class="card-title">{props.title}</TextBlock>
+    <TextBlock class="card-title">{@render props.title()}</TextBlock>
     {#if props.action}
       <StackPanel class="action">{@render props.action()}</StackPanel>
     {/if}
@@ -53,7 +54,7 @@
                 <TextBlock class="bar-name">{bar.name}</TextBlock>
                 <TextBlock class="quiet bar-amount tabular">{bar.label}</TextBlock>
               </Grid>
-              <ProgressBar automationName={`${bar.name}: ${bar.label}`} maximum={longest} value={bar.amount} />
+              <ProgressBar automationName="{bar.name}: {bar.label}" maximum={longest} value={bar.amount} />
             </StackPanel>
           </Grid>
         </border>

@@ -48,7 +48,7 @@
 
 <StackPanel class="figure-box">
   <TextBlock class="figure tabular" automationId={props.automationId}>{@render props.children()}</TextBlock>
-  <IconText glyph={props.glyph} isQuiet text={props.label} />
+  <IconText glyph={props.glyph} isQuiet>{props.label}</IconText>
   {#if changed}
     <StackPanel class="change" automationId={automationIdOf({ prefix: props.automationId, key: CHANGE_SUFFIX })}>
       {#if changed.direction}

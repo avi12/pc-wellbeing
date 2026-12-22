@@ -1,10 +1,12 @@
 <script lang="ts">
   import { FontIcon, StackPanel, TextBlock } from "winui-svelte/components";
+  import type { Snippet } from "svelte";
   import type { FluentGlyphName } from "winui-svelte/components";
 
   interface Props {
     glyph: FluentGlyphName;
-    text: string;
+    /** The words beside the icon */
+    children: Snippet;
     /** Secondary text, as under a figure */
     isQuiet?: boolean;
   }
@@ -15,10 +17,10 @@
 <StackPanel class="icon-text">
   {#if props.isQuiet}
     <FontIcon class="icon quiet-icon" glyph={props.glyph} />
-    <TextBlock class="quiet">{props.text}</TextBlock>
+    <TextBlock class="quiet">{@render props.children()}</TextBlock>
   {:else}
     <FontIcon class="icon" glyph={props.glyph} />
-    <TextBlock>{props.text}</TextBlock>
+    <TextBlock>{@render props.children()}</TextBlock>
   {/if}
 </StackPanel>
 

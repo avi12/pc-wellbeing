@@ -77,11 +77,12 @@
       }}
       toolTip={periodLabel(screenTime.previous)}
     >
-      <IconText
-        glyph={Glyph.STEP_BACK} text={previousLabel({
+      <IconText glyph={Glyph.STEP_BACK}>
+        {previousLabel({
           span: period.span,
           isCurrent: screenTime.isCurrent
-        })} />
+        })}
+      </IconText>
     </Button>
     <Button
       automationId={ScreenTimeId.CURRENT_PERIOD}
@@ -95,7 +96,7 @@
         }
       }}
     >
-      <IconText glyph={Glyph.CURRENT_PERIOD} text={currentLabel(period.span)} />
+      <IconText glyph={Glyph.CURRENT_PERIOD}>{currentLabel(period.span)}</IconText>
     </Button>
     <Button
       automationId={ScreenTimeId.NEXT_PERIOD}
@@ -110,7 +111,7 @@
       }}
       toolTip={periodLabel(screenTime.next)}
     >
-      <IconText glyph={Glyph.STEP_ON} text={nextLabel(period.span)} />
+      <IconText glyph={Glyph.STEP_ON}>{nextLabel(period.span)}</IconText>
     </Button>
     {#if hasCalendar}
       <MonthCalendar act={props.act} day={period.first} select={showDay} view={props.view} />

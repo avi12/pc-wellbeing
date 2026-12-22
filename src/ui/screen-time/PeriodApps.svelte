@@ -43,7 +43,9 @@
   const longest = $derived(longestOf(allBars.map(bar => bar.amount)));
 </script>
 
-<BarCard {bars} caption="Apps" maximum={longest} row={2} title="Where the time went">
+<BarCard {bars} maximum={longest} row={2}>
+  {#snippet caption()}Apps{/snippet}
+  {#snippet title()}Where the time went{/snippet}
   {#snippet action()}
     <StackPanel class="filters">
       {#if props.narrowedTo !== null}
