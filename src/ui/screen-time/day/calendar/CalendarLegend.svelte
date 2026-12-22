@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { MOST_TIME_LABEL } from "#src/ui/text/calendar-words.ts";
   import { Glyph } from "#src/ui/shared/glyphs.ts";
   import { shortDuration } from "#src/core/duration.ts";
   import { HEAT_STOPS } from "#src/core/usage/calendar/heat.ts";
@@ -34,7 +35,7 @@
     </StackPanel>
     <StackPanel class="marker">
       <FontIcon class="star" glyph={Glyph.BUSIEST} />
-      <TextBlock class="quiet small">Most time</TextBlock>
+      <TextBlock class="quiet small">{MOST_TIME_LABEL}</TextBlock>
     </StackPanel>
   </StackPanel>
 </Grid>

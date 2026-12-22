@@ -60,8 +60,9 @@
     }
   }
 
+  /* The ring is drawn in text colour, so it shows on a hot cell's accent fill too */
   .selected {
-    border-color: var(--accent-fill-color-default);
+    border-color: var(--text-fill-color-primary);
     border-width: 2px;
   }
 

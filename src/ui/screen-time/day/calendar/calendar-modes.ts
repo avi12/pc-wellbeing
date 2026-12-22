@@ -2,7 +2,8 @@ import { addMonths, MONTHS_PER_YEAR, monthStartOf } from "#src/core/usage/calend
 import { YEARS_PER_BLOCK } from "#src/core/usage/span/spans.ts";
 import { plainDateOf } from "#src/core/usage/week.ts";
 import type { DayKey } from "#src/core/usage/week.ts";
-import { monthLabel, TODAY_LABEL, yearNumberLabel } from "#src/ui/text/dates.ts";
+import { CURRENT_CELL_LABELS } from "#src/ui/text/calendar-words.ts";
+import { monthLabel, yearNumberLabel } from "#src/ui/text/dates.ts";
 import type { ViewState } from "#src/ui/view.ts";
 
 import { CalendarMode } from "./calendar-mode.ts";
@@ -75,7 +76,7 @@ export const CALENDAR_MODES = {
   [CalendarMode.DAYS]: {
     zoomOut: CalendarMode.MONTHS,
     zoomIn: null,
-    currentLabel: TODAY_LABEL,
+    currentLabel: CURRENT_CELL_LABELS.day,
     hasBusiest: true,
     key: ({ month }) => month.start,
     steps: shown => ({
@@ -102,7 +103,7 @@ export const CALENDAR_MODES = {
   [CalendarMode.MONTHS]: {
     zoomOut: CalendarMode.YEARS,
     zoomIn: CalendarMode.DAYS,
-    currentLabel: "This month",
+    currentLabel: CURRENT_CELL_LABELS.month,
     hasBusiest: false,
     key: ({ picker }) => String(picker.year),
     steps: ({ picker, firstDay, today }) => ({
@@ -123,7 +124,7 @@ export const CALENDAR_MODES = {
   [CalendarMode.YEARS]: {
     zoomOut: null,
     zoomIn: CalendarMode.MONTHS,
-    currentLabel: "This year",
+    currentLabel: CURRENT_CELL_LABELS.year,
     hasBusiest: false,
     key: ({ picker }) => String(picker.blockStart),
     steps: ({ picker, firstDay, today }) => ({

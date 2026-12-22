@@ -4,6 +4,7 @@ import { plainDateOf } from "#src/core/usage/week.ts";
 import type { DayKey } from "#src/core/usage/week.ts";
 import type { CalendarCell } from "#src/ui/screen-time/day/calendar/calendar-mode.ts";
 import { usageLabel } from "#src/ui/text/amounts.ts";
+import { cellNameLabel, CURRENT_CELL_LABELS } from "#src/ui/text/calendar-words.ts";
 import { dateLabel, dayOfMonthLabel, monthLabel, shortMonthLabel, yearNumberLabel } from "#src/ui/text/dates.ts";
 import type { ViewState } from "#src/ui/view.ts";
 
@@ -20,6 +21,7 @@ function cellOf({
   isFuture,
   isCurrent,
   isSelected,
+  currentLabel,
   onpick
 }: {
   key: string;
@@ -31,25 +33,34 @@ function cellOf({
   isFuture: boolean;
   isCurrent: boolean;
   isSelected: boolean;
+  /** What the current cell is called: "Today", "This month" */
+  currentLabel: string;
   onpick(): void;
 }) {
   const isUsed = amount > 0;
+  const isLongest = isUsed && amount === longest;
   return {
     key,
     label,
-    summary: isFuture
-      ? name
-      : usageLabel({
-          name,
-          milliseconds: amount
-        }),
+    summary: cellNameLabel({
+      usage: isFuture
+        ? name
+        : usageLabel({
+            name,
+            milliseconds: amount
+          }),
+      currentLabel,
+      isCurrent,
+      isLongest,
+      isSelected
+    }),
     ...heatOf({
       amount,
       longest
     }),
     isCurrent,
     isSelected,
-    isLongest: isUsed && amount === longest,
+    isLongest,
     isEnabled: isUsed && !isFuture,
     onpick
   } satisfies CalendarCell;
@@ -85,6 +96,7 @@ export function dayCellsOf({
         isFuture: day > today,
         isCurrent: day === today,
         isSelected: day === selected,
+        currentLabel: CURRENT_CELL_LABELS.day,
         onpick: () => onpick(day)
       })
     ])
@@ -120,6 +132,7 @@ export function monthCellsOf({
       isFuture: monthStart > thisMonth,
       isCurrent: monthStart === thisMonth,
       isSelected: monthStart === shownMonth,
+      currentLabel: CURRENT_CELL_LABELS.month,
       onpick: () => onpick(monthStart)
     });
   });
@@ -151,6 +164,7 @@ export function yearCellsOf({
       isFuture: year > thisYear,
       isCurrent: year === thisYear,
       isSelected: year === plainDateOf(shownMonth).year,
+      currentLabel: CURRENT_CELL_LABELS.year,
       onpick: () => onpick(year)
     });
   });

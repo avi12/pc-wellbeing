@@ -1,0 +1,47 @@
+import { TODAY_LABEL } from "#src/ui/text/dates.ts";
+
+/** What the calendar calls the current day, month and year, on its legend and its cells */
+export const CURRENT_CELL_LABELS = {
+  day: TODAY_LABEL,
+  month: "This month",
+  year: "This year"
+} as const;
+
+/** The legend's word for the star on the busiest cell */
+export const MOST_TIME_LABEL = "Most time";
+
+const SELECTED_LABEL = "Selected";
+const MARK_SEPARATOR = ", ";
+
+/** A cell's name for screen readers and its tooltip: its time, then the marks drawn on it, so none is told by look alone */
+export function cellNameLabel({
+  usage,
+  currentLabel,
+  isCurrent,
+  isLongest,
+  isSelected
+}: {
+  /** "Friday, Dec 18: 2h 5m" */
+  usage: string;
+  currentLabel: string;
+  isCurrent: boolean;
+  isLongest: boolean;
+  isSelected: boolean;
+}) {
+  // A day already called "Today" needs no second "Today"
+  const isCurrentUnsaid = isCurrent && !usage.startsWith(currentLabel);
+  const marks = [usage];
+  if (isCurrentUnsaid) {
+    marks.push(currentLabel);
+  }
+
+  if (isLongest) {
+    marks.push(MOST_TIME_LABEL);
+  }
+
+  if (isSelected) {
+    marks.push(SELECTED_LABEL);
+  }
+
+  return marks.join(MARK_SEPARATOR);
+}
