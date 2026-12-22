@@ -108,23 +108,28 @@
 
   /* Reaches over the card's padding, so nothing scrolls past above or beside it */
   .head {
+    container-type: scroll-state;
     position: sticky;
     top: 0;
     margin-top: -24px;
     margin-inline: -24px;
   }
 
+  /* At rest the card shows through; only while the header is held does it get a ground for the rows to pass under */
   .head-ground,
   .head-tint {
     border-radius: 8px 8px 0 0;
+    background-color: transparent;
   }
 
-  .head-ground {
-    background-color: var(--solid-background-fill-color-quarternary);
-  }
+  @container scroll-state(stuck: top) {
+    .head-ground {
+      background-color: var(--solid-background-fill-color-quarternary);
+    }
 
-  .head-tint {
-    background-color: var(--card-background-fill-color-default);
+    .head-tint {
+      background-color: var(--card-background-fill-color-default);
+    }
   }
 
   .head-words {
