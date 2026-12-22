@@ -5,7 +5,9 @@
   import { automationIdOf } from "#src/ui/shared/automation-id.ts";
   import { SUBTLE_HOVER } from "#src/ui/shared/hover.ts";
   import AppIcon from "#src/ui/shared/AppIcon.svelte";
+  import DatedTitle from "#src/ui/shared/DatedTitle.svelte";
   import { ROW_FADE, ROW_GLIDE } from "#src/ui/shared/motion.ts";
+  import type { DatedWords } from "#src/ui/text/periods.ts";
   import type { AppView } from "#src/ui/view.ts";
   import type { Snippet } from "svelte";
   import { flip } from "svelte/animate";
@@ -29,12 +31,12 @@
   interface Props {
     /** The small line above the title */
     caption: Snippet;
-    title: Snippet;
+    title: string;
     bars: readonly Bar[];
     /** The amount a full bar stands for; the longest bar by default, so a filtered list keeps its scale when given */
     maximum?: number;
-    /** Shown on hovering the title: the dates behind a "yesterday" in it */
-    titleTip?: string | null;
+    /** The title's last words when they stand for a date, such as "yesterday": hovering them tells it */
+    titleEnd?: DatedWords | null;
     /** A control beside the title, such as a search box */
     action?: Snippet;
     /** What shows when there are no bars */
@@ -86,7 +88,11 @@
   <StackPanel class="head-words">
     <TextBlock class="quiet small strong">{@render props.caption()}</TextBlock>
     <Grid class="title-row">
-      <TextBlock class="card-title" {@attach liveRegion({ priority: LivePriority.POLITE })} automationHeadingLevel={AutomationHeadingLevel.Level2} toolTip={props.titleTip ?? undefined}>{@render props.title()}</TextBlock>
+      {#if props.titleEnd}
+        <DatedTitle dated={props.titleEnd} title={props.title} />
+      {:else}
+        <TextBlock class="card-title" {@attach liveRegion({ priority: LivePriority.POLITE })} automationHeadingLevel={AutomationHeadingLevel.Level2}>{props.title}</TextBlock>
+      {/if}
       {#if props.action}
         <StackPanel class="action">{@render props.action()}</StackPanel>
       {/if}

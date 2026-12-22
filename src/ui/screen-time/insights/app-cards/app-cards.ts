@@ -6,7 +6,7 @@ import { SPANS } from "#src/core/usage/span/spans.ts";
 import { appBar, appName } from "#src/ui/shared/app-bars.ts";
 import type { AppsById } from "#src/ui/shared/app-bars.ts";
 import { opensLabel, perDayLabel } from "#src/ui/text/amounts.ts";
-import { comparedWithLabel } from "#src/ui/text/periods.ts";
+import { datedBefore } from "#src/ui/text/periods.ts";
 import {
   appOpensSentence,
   appTimeSentence,
@@ -46,7 +46,12 @@ function periodTimeCard({ report, appsById, isCurrent, previous }: CardSource) {
       span: report.period.span,
       isCurrent
     }),
-    titleTip: hasTimeChange(top) ? comparedWithLabel(previous) : null,
+    titleEnd: hasTimeChange(top)
+      ? datedBefore({
+          previous,
+          isCurrent
+        })
+      : null,
     bars: report.topByTime.map(app =>
       appBar({
         appsById,
@@ -67,7 +72,7 @@ function barTimeCard({ bar, appsById }: { bar: ReportBar; appsById: AppsById }) 
   }
 
   return {
-    titleTip: null,
+    titleEnd: null,
     title: dayAppTimeSentence({
       milliseconds: top.milliseconds,
       name: appName({

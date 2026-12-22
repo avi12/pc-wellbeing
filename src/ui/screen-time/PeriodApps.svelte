@@ -57,9 +57,8 @@
 
 <!-- The list fills the page's second row when the page does not scroll -->
 <Grid class="apps">
-  <BarCard {bars} maximum={longest} {opener}>
+  <BarCard {bars} maximum={longest} {opener} title="Where the time went">
     {#snippet caption()}Apps{/snippet}
-    {#snippet title()}Where the time went{/snippet}
     {#snippet action()}
       <StackPanel class="filters">
         {#if props.narrowedTo !== null}

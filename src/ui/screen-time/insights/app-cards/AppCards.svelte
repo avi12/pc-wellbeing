@@ -37,18 +37,16 @@
 </script>
 
 {#snippet opensBars(card: NonNullable<typeof opens>)}
-  <BarCard bars={card.bars}>
+  <BarCard bars={card.bars} title={card.title}>
     {#snippet caption()}App opens · {focus}{/snippet}
-    {#snippet title()}{card.title}{/snippet}
   </BarCard>
 {/snippet}
 
 {#if hasCards}
   <Grid class="pair">
     {#if time}
-      <BarCard bars={time.bars} titleTip={time.titleTip}>
+      <BarCard bars={time.bars} title={time.title} titleEnd={time.titleEnd}>
         {#snippet caption()}App time · {focus}{/snippet}
-        {#snippet title()}{time.title}{/snippet}
       </BarCard>
     {/if}
     {#if opens && time}

@@ -159,10 +159,25 @@ export function beforeName({ span, isCurrent }: { span: Span; isCurrent: boolean
   return isCurrent ? words.lastOne() : words.before;
 }
 
-/** "Compared with Mon, 21 Dec": the date behind "yesterday" or "the previous day", on hover; null for other spans */
-export function comparedWithLabel(previous: Period) {
-  const words = SPAN_WORDS[previous.span];
-  return words.isBeforeDated ? `Compared with ${words.label(previous)}` : null;
+/** Words that stand for a date, and that date: "yesterday" and "Monday, 21 Dec" */
+export interface DatedWords {
+  readonly words: string;
+  readonly date: string;
+}
+
+/** The name of the period before, with the date it hides; null for a span whose name says enough */
+export function datedBefore({ previous, isCurrent }: { previous: Period; isCurrent: boolean }) {
+  const { span } = previous;
+  const { isBeforeDated, label } = SPAN_WORDS[span];
+  return isBeforeDated
+    ? ({
+        words: beforeName({
+          span,
+          isCurrent
+        }),
+        date: label(previous)
+      } satisfies DatedWords)
+    : null;
 }
 
 /** "week": what a span's period is called in a sentence */
