@@ -7,6 +7,7 @@ import { createFocus } from "#src/app/limits/focus.ts";
 import { noticeText } from "#src/app/limits/notice-text.ts";
 import type { TrayNotice } from "#src/app/limits/notice-text.ts";
 import { createInsights } from "#src/app/report/insights.ts";
+import { createModelAutoInstall } from "#src/app/report/model-auto-install.ts";
 import { createPeriodReader } from "#src/app/report/period-reader.ts";
 import { createAutoUpdate } from "#src/app/update/auto-update.ts";
 import { createFrontAppReader } from "#src/app/usage/front-app.ts";
@@ -32,6 +33,7 @@ import { createSettingsStore } from "#src/host/storage/settings-store.ts";
 import { autostartCommand, createAutostart } from "#src/host/system/autostart.ts";
 import { writeTrayIcons } from "#src/host/system/icons/tray-icons.ts";
 import { createMinimizer } from "#src/host/system/minimize.ts";
+import { isConnectionMetered } from "#src/host/system/network-cost.ts";
 import { createRegion } from "#src/host/system/region.ts";
 import { createAppDetailsReader } from "#src/host/tracking/apps/app-details.ts";
 import { createFrontWindowReader } from "#src/host/tracking/front-window.ts";
@@ -144,6 +146,15 @@ export function wireHost({
     onError: logError,
     now
   });
+  const model = createModelAutoInstall({
+    installer,
+    setting: settings.aiSummaries,
+    source: settings.summarySource,
+    isMetered: isConnectionMetered,
+    install: () => insights.installModel(),
+    onChange: () => wellbeing.publish(),
+    onError: logError
+  });
   const parts: WellbeingParts = {
     apps,
     history,
@@ -154,7 +165,7 @@ export function wireHost({
     summarySource: settings.summarySource,
     displayLocale: region.displayLocale,
     weekRules: rules,
-    installer,
+    model,
     autostart,
     updates,
     now
@@ -212,6 +223,7 @@ export function wireHost({
     database,
     region,
     insights,
+    model,
     updates,
     wellbeing,
     session,

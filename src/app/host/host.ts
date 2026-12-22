@@ -20,7 +20,7 @@ export function startHost({
   isDev: boolean;
 }) {
   const { promise: done, resolve: quit } = Promise.withResolvers<void>();
-  const { database, region, insights, updates, wellbeing, session, recorder, tray } = wireHost({
+  const { database, region, insights, model, updates, wellbeing, session, recorder, tray } = wireHost({
     dataFolder,
     appFolder,
     isDev,
@@ -28,7 +28,8 @@ export function startHost({
   });
 
   recorder.start();
-  insights.job.start();
+  insights.start();
+  model.start();
   updates.start();
   // A changed region changes how dates read and where the week starts: the window shows it at once
   const regionTimer = setInterval(() => {
@@ -47,7 +48,8 @@ export function startHost({
     handOver: updates.handOver,
     stop() {
       updates.stop();
-      insights.job.stop();
+      insights.stop();
+      model.stop();
       recorder.stop();
       clearInterval(regionTimer);
       session.close();

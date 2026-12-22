@@ -1,11 +1,11 @@
 import type { Focus } from "#src/app/limits/focus.ts";
 import type { Insights } from "#src/app/report/insights.ts";
+import type { ModelAutoInstall } from "#src/app/report/model-auto-install.ts";
 import type { AutoUpdate } from "#src/app/update/auto-update.ts";
 import type { UsageHistory } from "#src/app/usage/usage-history.ts";
 import type { LocaleName } from "#src/core/display-locale.ts";
 import type { Span } from "#src/core/usage/span/spans.ts";
 import type { DayKey, WeekRules } from "#src/core/usage/week.ts";
-import type { ModelInstaller } from "#src/host/ai/local/model-installer.ts";
 import type { AppStore } from "#src/host/storage/app-store.ts";
 import type { SettingsStore } from "#src/host/storage/settings-store.ts";
 import type { Autostart } from "#src/host/system/autostart.ts";
@@ -23,7 +23,8 @@ export interface WellbeingParts {
   displayLocale: () => LocaleName;
   /** The region's week, which the month calendar's rows follow */
   weekRules: WeekRules;
-  installer: ModelInstaller;
+  /** The local model, downloaded by itself when summaries need it */
+  model: ModelAutoInstall;
   autostart: Autostart;
   updates: AutoUpdate;
   now(): Temporal.ZonedDateTime;

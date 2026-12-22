@@ -4,6 +4,8 @@ import { z } from "#src/core/zod.ts";
 /** Where the model download stands */
 export const ModelStatus = {
   MISSING: "missing",
+  /** Missing, and the automatic download waits for a connection that is not metered */
+  WAITING: "waiting",
   DOWNLOADING: "downloading",
   READY: "ready",
   FAILED: "failed"
@@ -14,6 +16,10 @@ export type ModelStatus = (typeof ModelStatus)[keyof typeof ModelStatus];
 /** What each status allows: writing with the model, and following a running download */
 export const MODEL_STATUSES = {
   [ModelStatus.MISSING]: {
+    canWrite: false,
+    isDownloading: false
+  },
+  [ModelStatus.WAITING]: {
     canWrite: false,
     isDownloading: false
   },

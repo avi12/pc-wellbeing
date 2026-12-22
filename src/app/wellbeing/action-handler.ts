@@ -24,7 +24,7 @@ export function createActionHandler({
     apps,
     insights,
     focus,
-    installer,
+    model,
     insightsSetting,
     aiSummaries,
     summarySource,
@@ -69,10 +69,10 @@ export function createActionHandler({
       );
     },
     [ActionKind.INSTALL_MODEL]() {
-      runQuietly(insights.installModel());
+      model.installNow();
     },
     [ActionKind.CANCEL_INSTALL]() {
-      installer.cancel();
+      model.cancel();
     },
     [ActionKind.SET_CATEGORY](action) {
       apps.setCategory(action);
@@ -92,13 +92,15 @@ export function createActionHandler({
     },
     [ActionKind.SET_AI_SUMMARIES](action) {
       aiSummaries.set(action.isOn);
+      model.recheck();
       // A report waiting for a writer may have one now
-      runQuietly(insights.job.check());
+      runQuietly(insights.job.check().then(insights.writeWaitingSummaries));
     },
     [ActionKind.SET_SUMMARY_SOURCE](action) {
       summarySource.set(action.source);
+      model.recheck();
       // A report waiting for a writer may have one now
-      runQuietly(insights.job.check());
+      runQuietly(insights.job.check().then(insights.writeWaitingSummaries));
     },
     [ActionKind.SET_AUTOSTART](action) {
       autostart.setEnabled(action.isEnabled);

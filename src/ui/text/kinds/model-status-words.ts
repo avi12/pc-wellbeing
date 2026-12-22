@@ -22,6 +22,10 @@ const MODEL_STATUS_WORDS = {
     install: "Download",
     describe: downloadOnce
   },
+  [ModelStatus.WAITING]: {
+    install: "Download now",
+    describe: facts => `Waits for a connection that is not metered. ${downloadOnce(facts)}`
+  },
   [ModelStatus.DOWNLOADING]: {
     install: "Download",
     describe: downloadOnce
@@ -43,7 +47,7 @@ const MODEL_STATUS_WORDS = {
   }
 >;
 
-/** "Download" or "Try again": the install button in `status` */
+/** "Download", "Download now" or "Try again": the install button in `status` */
 export function installLabelOf(status: ModelStatus) {
   return MODEL_STATUS_WORDS[status].install;
 }

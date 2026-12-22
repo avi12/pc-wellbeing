@@ -90,6 +90,23 @@ export function createInsights({
     onChange();
   }
 
+  /** Writes the summaries of the latest scheduled reports that went without one while no writer was ready */
+  async function writeWaitingSummaries() {
+    for (const span of SCHEDULED_SPANS) {
+      const latest = reports.ofSpan(span).at(0);
+      const isSummaryMissing = latest !== undefined && latest.summary === null;
+      if (isSummaryMissing) {
+        await rewriteSummary(
+          periodOf({
+            span,
+            day: latest.first,
+            rules
+          })
+        );
+      }
+    }
+  }
+
   const job = createReportJob({
     reader,
     reports,
@@ -119,25 +136,18 @@ export function createInsights({
   return {
     job,
     rewriteSummary,
+    writeWaitingSummaries,
+    /** Starts the report schedule, and writes a summary that waited for a writer when the host last stopped */
+    start() {
+      job.start();
+      writeWaitingSummaries().catch(onError);
+    },
+    stop: job.stop,
     /** Downloads the model, then writes the summaries of the latest scheduled reports that were waiting for it */
     async installModel() {
       const isReady = await installer.install();
-      if (!isReady) {
-        return;
-      }
-
-      for (const span of SCHEDULED_SPANS) {
-        const latest = reports.ofSpan(span).at(0);
-        const isSummaryMissing = latest !== undefined && latest.summary === null;
-        if (isSummaryMissing) {
-          await rewriteSummary(
-            periodOf({
-              span,
-              day: latest.first,
-              rules
-            })
-          );
-        }
+      if (isReady) {
+        await writeWaitingSummaries();
       }
     },
     /** The insights of `period`, set against the period before it */
