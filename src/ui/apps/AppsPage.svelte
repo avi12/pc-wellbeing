@@ -35,11 +35,10 @@
       query,
       limit: LISTED_APPS
     });
-    // The app the page was opened on is listed even when it is not among the most used
-    const openedOn = props.apps.find(app => app.id === props.itemId);
-    const isOpenedOnMissing = query === "" && openedOn !== undefined && !found.includes(openedOn);
+    const openedOnApp = props.apps.find(app => app.id === props.itemId);
+    const isOpenedOnMissing = query === "" && openedOnApp !== undefined && !found.includes(openedOnApp);
     if (isOpenedOnMissing) {
-      return [...found, openedOn];
+      return [...found, openedOnApp];
     }
 
     return found;
