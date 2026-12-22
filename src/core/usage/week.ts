@@ -13,7 +13,6 @@ export const weekdaySchema = z
   .min(0)
   .max(DAYS_PER_WEEK - 1)
   .brand("Weekday");
-export type Weekday = z.infer<typeof weekdaySchema>;
 
 /** When a week starts and which of its days are the weekend */
 export const weekRulesSchema = z
@@ -55,32 +54,6 @@ export function weekStartOf({ date, rules }: { date: Temporal.PlainDate | Tempor
   const day = Temporal.PlainDate.from(date);
   const daysIn = (weekdayOfIsoDay(day.dayOfWeek) - rules.firstDay + DAYS_PER_WEEK) % DAYS_PER_WEEK;
   return dayKeyOf(day.subtract({ days: daysIn }));
-}
-
-/** The start of the week before the one that starts on `weekStart` */
-export function previousWeek(weekStart: DayKey) {
-  return addDays({
-    dayKey: weekStart,
-    count: -DAYS_PER_WEEK
-  });
-}
-
-/** The start of the week after the one that starts on `weekStart` */
-export function nextWeek(weekStart: DayKey) {
-  return addDays({
-    dayKey: weekStart,
-    count: DAYS_PER_WEEK
-  });
-}
-
-/** The seven days of the week that starts on `weekStart` */
-export function daysOfWeek(weekStart: DayKey) {
-  return Array.from({ length: DAYS_PER_WEEK }, (_, i) =>
-    addDays({
-      dayKey: weekStart,
-      count: i
-    })
-  );
 }
 
 /** The week of a locale, such as Sunday to Saturday with a Friday and Saturday weekend for `he-IL` */
