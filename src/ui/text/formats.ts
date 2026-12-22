@@ -6,8 +6,18 @@ function isDayClock(locale: string) {
   return hourCycle === "h23" || hourCycle === "h24";
 }
 
+// The window's words are English; Intl writes its relative words ("yesterday", "last week") in English too,
+// as the region says them
+const COPY_LANGUAGE = "en";
+
+function copyLocaleOf(locale: string) {
+  const { region } = new Intl.Locale(locale).maximize();
+  return region === undefined ? COPY_LANGUAGE : `${COPY_LANGUAGE}-${region}`;
+}
+
 function formatsIn(locale: string) {
   return {
+    relative: new Intl.RelativeTimeFormat(copyLocaleOf(locale), { numeric: "auto" }),
     day: new Intl.DateTimeFormat(locale, {
       month: "short",
       day: "numeric"

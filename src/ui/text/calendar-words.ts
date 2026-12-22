@@ -1,11 +1,26 @@
-import { TODAY_LABEL } from "#src/ui/text/dates.ts";
+import { relativeTitle } from "#src/ui/text/dates.ts";
 
-/** What the calendar calls the current day, month and year, on its legend and its cells */
+/** What the calendar calls the current day, month and year, on its legend and its cells, as Intl words them */
 export const CURRENT_CELL_LABELS = {
-  day: TODAY_LABEL,
-  month: "This month",
-  year: "This year"
-} as const;
+  get day() {
+    return relativeTitle({
+      offset: 0,
+      unit: "day"
+    });
+  },
+  get month() {
+    return relativeTitle({
+      offset: 0,
+      unit: "month"
+    });
+  },
+  get year() {
+    return relativeTitle({
+      offset: 0,
+      unit: "year"
+    });
+  }
+};
 
 /** The legend's word for the star on the busiest cell */
 export const MOST_TIME_LABEL = "Most time";

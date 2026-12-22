@@ -9,16 +9,32 @@ export function rangeLabel({ first, last }: { first: DayKey; last: DayKey }) {
   return `${formats().day.format(plainDateOf(first))} – ${formats().day.format(plainDateOf(last))}`;
 }
 
-/** The name of the day it is */
-export const TODAY_LABEL = "Today";
+/** "yesterday", "this week", "last month": the period `offset` units from the current one, as Intl words it */
+export function relativeLabel({ offset, unit }: { offset: number; unit: Intl.RelativeTimeFormatUnit }) {
+  return formats().relative.format(offset, unit);
+}
 
-/** The name of the day before today */
-export const YESTERDAY_LABEL = "Yesterday";
+/** "Yesterday", "This week": a relative label that opens a title or a button */
+export function relativeTitle({ offset, unit }: { offset: number; unit: Intl.RelativeTimeFormatUnit }) {
+  const label = relativeLabel({
+    offset,
+    unit
+  });
+  return `${label.slice(0, 1).toLocaleUpperCase()}${label.slice(1)}`;
+}
+
+/** "Today" */
+function todayLabel() {
+  return relativeTitle({
+    offset: 0,
+    unit: "day"
+  });
+}
 
 /** "Today", "Yesterday" or "Friday, Dec 18" */
 export function dayLabel({ day, today }: { day: DayKey; today: DayKey }) {
   if (day === today) {
-    return TODAY_LABEL;
+    return todayLabel();
   }
 
   const isYesterday =
@@ -28,7 +44,10 @@ export function dayLabel({ day, today }: { day: DayKey; today: DayKey }) {
       count: -1
     });
   if (isYesterday) {
-    return YESTERDAY_LABEL;
+    return relativeTitle({
+      offset: -1,
+      unit: "day"
+    });
   }
 
   return dateLabel(day);
