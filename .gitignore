@@ -1,8 +1,43 @@
+# Dependencies
 node_modules
+
+# Build output: the app (winui.config.ts outDirectory) and the release zip and setup
 dist-app
-.verify
+/release
+
+# Tool caches
 .fallow
 .oxlint-cache
+.eslintcache
+.stylelintcache
 .svelte-check/
 .winui/
-/release
+*.tsbuildinfo
+
+# Local verification captures and scratch helpers
+.verify
+
+# Profiles, logs and coverage from performance or test runs
+*.cpuprofile
+*.heapprofile
+*.heapsnapshot
+*.log
+coverage/
+
+# A usage database copied in for testing: real usage never belongs in the repo
+*.db
+*.db-shm
+*.db-wal
+
+# Local settings and secrets
+.env
+.env.*
+.claude/settings.local.json
+
+# Editor and OS clutter
+.vscode/*
+!.vscode/extensions.json
+.idea/
+Thumbs.db
+Desktop.ini
+.DS_Store
