@@ -23,11 +23,11 @@
   const screenTime = $derived(props.view.screenTime);
   const period = $derived(screenTime.period);
   const previousWords = $derived(
-                          previousLabel({
-    span: period.span,
-    isCurrent: screenTime.isCurrent
-  })
-                        );
+    previousLabel({
+      span: period.span,
+      isCurrent: screenTime.isCurrent
+    })
+  );
   const currentWords = $derived(currentLabel(period.span));
   const nextWords = $derived(nextLabel(period.span));
   const hasCalendar = $derived(
