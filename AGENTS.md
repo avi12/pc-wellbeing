@@ -72,6 +72,7 @@ Gates before a commit: `bunx avi12-lint`, `bun run check`, `bun run test`, `bunx
 - Class attributes are static strings. Branch with `{#if}` per look; a class expression breaks winui-svelte's build-time selectors
 - A global class must only set properties every control it lands on has (`text-wrap` on a `FontIcon` breaks styling)
 - Svelte transitions and `animate:` work only on raw `<border>` elements
+- Presentational values (sizes, spacing, alignment, colour, opacity, scroll bars and the like) go in the component's `<style>` block, never as control attributes or inline `style`. A value that varies among a few known cases is a static class per case, picked with `{#if}`. Only continuous data (a bar's height from minutes) or a grid place counted from a list index stays inline, as the smallest `style:` directive: winui-svelte reads no runtime custom property, so a `style:--x` bridge is not available. An attribute stays only where winui-svelte's CSS has no mapping (`horizontalScrollMode`, `openPaneLength`, a window's size)
 - Layout, state and motion in CSS, never measured in JS. Native CSS nesting. Individual `translate`/`rotate`/`scale`, never `transform`. Every animation has a `prefers-reduced-motion` off switch (the library also flattens Svelte transitions)
 - Numbers in UI use the `tabular` class
 - Dates and times format through `src/ui/text/`, which follows the region the host reports
