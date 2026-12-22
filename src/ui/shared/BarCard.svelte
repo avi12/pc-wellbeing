@@ -1,4 +1,6 @@
 <script lang="ts">
+  import { AutomationHeadingLevel, LivePriority } from "winui-svelte/enums";
+  import { liveRegion } from "winui-svelte/accessibility";
   import { longestOf } from "#src/ui/shared/app-bars.ts";
   import AppIcon from "#src/ui/shared/AppIcon.svelte";
   import { ROW_FADE, ROW_GLIDE } from "#src/ui/shared/motion.ts";
@@ -37,7 +39,7 @@
 <Grid style:grid-column={props.column ?? 1} style:grid-row={props.row ?? 1} class="panel card">
   <TextBlock class="quiet small strong">{@render props.caption()}</TextBlock>
   <Grid class="title-row">
-    <TextBlock class="card-title">{@render props.title()}</TextBlock>
+    <TextBlock class="card-title" {@attach liveRegion({ priority: LivePriority.POLITE })} automationHeadingLevel={AutomationHeadingLevel.Level2}>{@render props.title()}</TextBlock>
     {#if props.action}
       <StackPanel class="action">{@render props.action()}</StackPanel>
     {/if}

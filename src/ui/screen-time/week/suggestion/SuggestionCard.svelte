@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { AutomationHeadingLevel } from "winui-svelte/enums";
   import { Glyph } from "#src/ui/shared/glyphs.ts";
   import { ScreenTimeId } from "#src/ui/screen-time/automation-ids.ts";
   import IconText from "#src/ui/shared/IconText.svelte";
@@ -23,7 +24,7 @@
 
 <StackPanel class="panel">
   <TextBlock class="quiet small strong">Suggestion</TextBlock>
-  <TextBlock class="card-title">{suggestion.text}</TextBlock>
+  <TextBlock class="card-title" automationHeadingLevel={AutomationHeadingLevel.Level2}>{suggestion.text}</TextBlock>
   <StackPanel class="actions">
     <Button automationId={ScreenTimeId.SUGGESTION} onclick={() => launchUri(suggestion.url)}><IconText glyph={Glyph.OPEN_ELSEWHERE}>{suggestion.button}</IconText></Button>
   </StackPanel>

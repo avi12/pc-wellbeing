@@ -114,6 +114,7 @@
   <CheckBox
     class="focus"
     automationId={automationIdOf({ prefix: AppRowIdPrefix.FOCUS, key: app.id })}
+    automationName="Focus: {app.name}"
     toolTip="Put it away while focus mode is on"
     bind:isChecked={() => app.rules.isDistracting, isChecked => change({ isDistracting: isChecked === true })}
   >
@@ -122,6 +123,7 @@
   <CheckBox
     class="remind"
     automationId={automationIdOf({ prefix: AppRowIdPrefix.REMIND, key: app.id })}
+    automationName="Remind: {app.name}"
     toolTip="Say every 15 minutes how long you have been in it"
     bind:isChecked={() => app.rules.hasReminders, isChecked => change({ hasReminders: isChecked === true })}
   >

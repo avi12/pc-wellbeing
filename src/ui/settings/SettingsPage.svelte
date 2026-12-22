@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { AutomationHeadingLevel } from "winui-svelte/enums";
   import { Glyph } from "#src/ui/shared/glyphs.ts";
   import { SettingsId } from "#src/ui/settings/automation-ids.ts";
   import Switch from "#src/ui/shared/Switch.svelte";
@@ -56,7 +57,7 @@
 {/snippet}
 
 <StackPanel class="groups">
-  <TextBlock class="page-title">{PAGE_DETAILS[Page.SETTINGS].label}</TextBlock>
+  <TextBlock class="page-title" automationHeadingLevel={AutomationHeadingLevel.Level1}>{PAGE_DETAILS[Page.SETTINGS].label}</TextBlock>
   <StackPanel class="group">
     {@render toggleCard({
       header: "Make a report every week",

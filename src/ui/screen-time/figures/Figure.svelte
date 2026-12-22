@@ -1,4 +1,6 @@
 <script lang="ts">
+  import { LivePriority } from "winui-svelte/enums";
+  import { liveRegion } from "winui-svelte/accessibility";
   import type { Snippet } from "svelte";
   import { automationIdOf } from "#src/ui/shared/automation-id.ts";
   import { CHANGE_SUFFIX } from "#src/ui/screen-time/automation-ids.ts";
@@ -47,7 +49,7 @@
 </script>
 
 <StackPanel class="figure-box">
-  <TextBlock class="figure tabular" automationId={props.automationId}>{@render props.children()}</TextBlock>
+  <TextBlock class="figure tabular" {@attach liveRegion({ priority: LivePriority.POLITE })} automationId={props.automationId}>{@render props.children()}</TextBlock>
   <IconText glyph={props.glyph} isQuiet>{props.label}</IconText>
   {#if changed}
     <StackPanel class="change" automationId={automationIdOf({ prefix: props.automationId, key: CHANGE_SUFFIX })}>

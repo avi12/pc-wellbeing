@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { AutomationHeadingLevel } from "winui-svelte/enums";
   import { Glyph } from "#src/ui/shared/glyphs.ts";
   import { AppsId } from "#src/ui/apps/automation-ids.ts";
   import Switch from "#src/ui/shared/Switch.svelte";
@@ -46,7 +47,7 @@
 </script>
 
 <Grid class="groups">
-  <TextBlock class="page-title">{PAGE_DETAILS[Page.APPS].label}</TextBlock>
+  <TextBlock class="page-title" automationHeadingLevel={AutomationHeadingLevel.Level1}>{PAGE_DETAILS[Page.APPS].label}</TextBlock>
   <StackPanel class="focus-card">
     <SettingsCard description={focusNote} header="Focus mode" headerIcon={Glyph.FOCUS_MODE}>
       <StackPanel class="focus">
@@ -68,7 +69,7 @@
 
   <Grid class="apps">
     <Grid class="apps-header">
-      <TextBlock class="card-title">Your apps</TextBlock>
+      <TextBlock class="card-title" automationHeadingLevel={AutomationHeadingLevel.Level2}>Your apps</TextBlock>
       <StackPanel class="search-cell">
         <AppSearchBox automationId={AppsId.APP_SEARCH} bind:query />
       </StackPanel>

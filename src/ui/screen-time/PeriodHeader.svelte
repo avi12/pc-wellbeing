@@ -1,4 +1,6 @@
 <script lang="ts">
+  import { AutomationHeadingLevel, LivePriority } from "winui-svelte/enums";
+  import { liveRegion } from "winui-svelte/accessibility";
   import { Glyph } from "#src/ui/shared/glyphs.ts";
   import { automationIdOf } from "#src/ui/shared/automation-id.ts";
   import { ScreenTimeId, ScreenTimeIdPrefix } from "#src/ui/screen-time/automation-ids.ts";
@@ -58,7 +60,7 @@
 </script>
 
 <Grid class="header">
-  <TextBlock class="page-title" automationId={ScreenTimeId.PERIOD}>{periodTitle({
+  <TextBlock class="page-title" {@attach liveRegion({ priority: LivePriority.POLITE })} automationHeadingLevel={AutomationHeadingLevel.Level1} automationId={ScreenTimeId.PERIOD}>{periodTitle({
     period,
     today: props.view.today,
     isCurrent: screenTime.isCurrent
