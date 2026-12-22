@@ -61,7 +61,7 @@
     </StackPanel>
   </Grid>
   <!-- Only the bars scroll, when the card is given less height than they need -->
-  <ScrollViewer class="bars" horizontalScrollBarVisibility="Disabled" horizontalScrollMode="Disabled">
+  <ScrollViewer class="bars" horizontalScrollMode="Disabled">
     <StackPanel class="bar-list">
       {#each props.bars as bar (bar.id)}
         <border transition:fade={ROW_FADE} animate:flip={ROW_GLIDE}>
@@ -145,6 +145,7 @@
   /* The scroll bar sits in the card's right padding, so it never covers the amounts */
   .bars {
     grid-row: 2;
+    overflow-x: hidden;
     margin-right: -16px;
   }
 

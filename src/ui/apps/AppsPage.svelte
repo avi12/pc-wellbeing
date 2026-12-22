@@ -89,7 +89,7 @@
     <TextBlock class="quiet note">
       The ones you used most in the last four weeks. When a timer runs out, the app is put away until midnight.
     </TextBlock>
-    <ScrollViewer class="app-list" horizontalScrollBarVisibility="Disabled" horizontalScrollMode="Disabled">
+    <ScrollViewer class="app-list" horizontalScrollMode="Disabled">
       <StackPanel class="rows">
         {#each shownApps as app (app.id)}
           <border transition:fade={ROW_FADE} animate:flip={ROW_GLIDE}>
@@ -131,6 +131,7 @@
 
   .app-list {
     grid-row: 3;
+    overflow-x: hidden;
   }
 
   .rows {
