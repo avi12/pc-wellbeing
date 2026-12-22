@@ -2,9 +2,9 @@ import type { RegistryBackend } from "winui-svelte/app/activation";
 import type { Release } from "winui-svelte/updater";
 
 import { handOverTo } from "#src/app/update/hand-over.ts";
+import { percentOf, percentSchema } from "#src/core/ai-model/model-status.ts";
 import { HOUR_MS, isoTimeOf, MINUTE_MS } from "#src/core/duration.ts";
 import type { IsoTime } from "#src/core/duration.ts";
-import { percentOf, percentSchema } from "#src/core/ai-model/model-status.ts";
 import { installationOf } from "#src/core/release/release.ts";
 import { UpdateStatus } from "#src/core/release/update-status.ts";
 import type { UpdateState } from "#src/core/release/update-status.ts";

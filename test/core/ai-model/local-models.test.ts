@@ -1,7 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 
-import { storedSummarySourceSchema, SummarySource, summarySourceSchema } from "#src/core/insights/summary-source.ts";
 import {
   CURRENT_LOCAL_MODEL,
   installedModelIn,
@@ -11,6 +10,7 @@ import {
 } from "#src/core/ai-model/local-models.ts";
 import type { LocalModel } from "#src/core/ai-model/local-models.ts";
 import { isUpdateOffered, localModelOf, ModelStatus, percentSchema } from "#src/core/ai-model/model-status.ts";
+import { storedSummarySourceSchema, SummarySource, summarySourceSchema } from "#src/core/insights/summary-source.ts";
 
 const OLDER = localModelSchema.parse({
   id: "gemma-old",

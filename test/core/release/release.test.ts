@@ -2,7 +2,13 @@ import assert from "node:assert/strict";
 import path from "node:path";
 import { test } from "node:test";
 
-import { executableOf, installationOf, installRootIn, isSoundRelease, offeredRelease } from "#src/core/release/release.ts";
+import {
+  executableOf,
+  installationOf,
+  installRootIn,
+  isSoundRelease,
+  offeredRelease
+} from "#src/core/release/release.ts";
 
 const ROOT = path.join("C:", "Users", "someone", "AppData", "Local", "Programs", "PcWellbeing");
 

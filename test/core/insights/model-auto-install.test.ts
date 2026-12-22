@@ -1,9 +1,9 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 
+import { ModelStatus } from "#src/core/ai-model/model-status.ts";
 import { AutoInstallStep, autoInstallStepOf } from "#src/core/insights/model-auto-install.ts";
 import { SummarySource } from "#src/core/insights/summary-source.ts";
-import { ModelStatus } from "#src/core/ai-model/model-status.ts";
 
 const NEEDED = {
   isOn: true,

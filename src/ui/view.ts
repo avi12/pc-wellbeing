@@ -1,13 +1,13 @@
 import type { MonthView, YearPicker } from "#src/app/usage/month-view.ts";
 import type { ScreenTimeView } from "#src/app/wellbeing/screen-time-view.ts";
+import type { ModelState } from "#src/core/ai-model/model-status.ts";
 import { categorySchema } from "#src/core/categories/category.ts";
-import type { LocaleName } from "#src/core/system/display-locale.ts";
 import { isoTimeSchema } from "#src/core/duration.ts";
 import { summarySourceSchema } from "#src/core/insights/summary-source.ts";
 import type { SummarySource } from "#src/core/insights/summary-source.ts";
 import { appRuleChangesSchema } from "#src/core/limits/app-rules.ts";
-import type { ModelState } from "#src/core/ai-model/model-status.ts";
 import type { UpdateState } from "#src/core/release/update-status.ts";
+import type { LocaleName } from "#src/core/system/display-locale.ts";
 import { appIdSchema } from "#src/core/usage/app-id.ts";
 import { appSchema } from "#src/core/usage/app.ts";
 import { spanSchema } from "#src/core/usage/span/spans.ts";

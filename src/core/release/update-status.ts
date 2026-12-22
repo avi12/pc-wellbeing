@@ -1,5 +1,5 @@
-import { isoTimeSchema } from "#src/core/duration.ts";
 import { percentSchema } from "#src/core/ai-model/model-status.ts";
+import { isoTimeSchema } from "#src/core/duration.ts";
 import { z } from "#src/core/zod.ts";
 
 /** Where keeping the app current stands */
