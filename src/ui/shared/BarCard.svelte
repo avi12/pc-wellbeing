@@ -51,7 +51,6 @@
   {#if props.isHeaderHeld}
     <Grid class="head held-head">
       <Border class="head-ground" />
-      <Border class="head-tint" />
       {@render headWords()}
     </Grid>
   {:else}
@@ -128,20 +127,16 @@
     top: 0;
   }
 
-  /* At rest the card shows through; only while the header is held does it get a ground for the rows to pass under */
-  .head-ground,
-  .head-tint {
+  /* At rest the card shows through; while the header is held the rows pass under frosted glass, as under the calendar */
+  .head-ground {
     border-radius: 8px 8px 0 0;
     background-color: transparent;
+    backdrop-filter: blur(24px) saturate(150%);
   }
 
   @container scroll-state(stuck: top) {
     .head-ground {
-      background-color: var(--solid-background-fill-color-quarternary);
-    }
-
-    .head-tint {
-      background-color: var(--card-background-fill-color-default);
+      background-color: var(--layer-fill-color-default);
     }
   }
 
