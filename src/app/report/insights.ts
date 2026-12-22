@@ -52,6 +52,8 @@ export function createInsights({
   // The period whose summary is being written, and the one the user asked for and could not get
   let writingPeriod: Period | null = null;
   let failedPeriod: Period | null = null;
+  // Periods whose summary was started on its own this run, so a failing one is not tried again on every view
+  const autoWritten = new Set<string>();
 
   function isCurrent(period: Period) {
     return isInPeriod({
@@ -107,6 +109,24 @@ export function createInsights({
     }
   }
 
+  /** Writes the summary of a finished period on view when it has none, once per run, with no click */
+  function writeOnView({ period, hasSummary }: { period: Period; hasSummary: boolean }) {
+    const key = `${period.span}:${period.first}`;
+    const shouldWrite =
+      !hasSummary &&
+      setting.isOn() &&
+      !isCurrent(period) &&
+      writingPeriod === null &&
+      writer.canWrite() &&
+      !autoWritten.has(key);
+    if (!shouldWrite) {
+      return;
+    }
+
+    autoWritten.add(key);
+    rewriteSummary(period).catch(onError);
+  }
+
   const job = createReportJob({
     reader,
     reports,
@@ -156,9 +176,14 @@ export function createInsights({
         span: period.span,
         extra: SpanExtra.SCHEDULED_REPORT
       });
+      const summary = reports.find(period)?.summary ?? null;
+      writeOnView({
+        period,
+        hasSummary: summary !== null
+      });
       return {
         report: reader.report(period),
-        summary: reports.find(period)?.summary ?? null,
+        summary,
         isCurrent: isCurrent(period),
         isWriting: isSamePeriod({
           one: writingPeriod,
