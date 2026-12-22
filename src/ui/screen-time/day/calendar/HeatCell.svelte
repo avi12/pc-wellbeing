@@ -11,14 +11,17 @@
     height: number;
   }
 
+  /** How far the selected cell's face sits inside its button: the 2px ring plus a 2px gap */
+  const SELECTED_INSET = 4;
+
   const props: Props = $props();
   const cell = $derived(props.cell);
   // The accent drawn at the cell's heat; no heat draws nothing
   const fill = $derived(HEAT_STOPS[cell.level - 1] ?? 0);
 </script>
 
-{#snippet face()}
-  <Grid style:width="{props.width}px" style:height="{props.height}px" class="face">
+{#snippet face(inset: number)}
+  <Grid style:width="{props.width - inset * 2}px" style:height="{props.height - inset * 2}px" class="face">
     <Border style:opacity={fill} class="heat" />
     <StackPanel class="words">
       {#if cell.isHighHeat}
@@ -43,9 +46,9 @@
 {/snippet}
 
 {#if cell.isSelected}
-  <Button class="cell selected" automationId={props.automationId} automationName={cell.summary} isEnabled={cell.isEnabled} onclick={cell.onpick} toolTip={cell.summary}>{@render face()}</Button>
+  <Button class="cell selected" automationId={props.automationId} automationName={cell.summary} isEnabled={cell.isEnabled} onclick={cell.onpick} toolTip={cell.summary}>{@render face(SELECTED_INSET)}</Button>
 {:else}
-  <Button class="cell" automationId={props.automationId} automationName={cell.summary} isEnabled={cell.isEnabled} onclick={cell.onpick} toolTip={cell.summary}>{@render face()}</Button>
+  <Button class="cell" automationId={props.automationId} automationName={cell.summary} isEnabled={cell.isEnabled} onclick={cell.onpick} toolTip={cell.summary}>{@render face(0)}</Button>
 {/if}
 
 <style>
@@ -60,10 +63,12 @@
     }
   }
 
-  /* The ring is drawn in text colour, so it shows on a hot cell's accent fill too */
+  /* An accent ring with a gap before the heat, so it shows on a hot cell too and never looks like the white focus ring */
   .selected {
-    border-color: var(--text-fill-color-primary);
+    padding: 2px;
+    border-color: var(--accent-text-fill-color-primary);
     border-width: 2px;
+    border-radius: 6px;
   }
 
   .face {
