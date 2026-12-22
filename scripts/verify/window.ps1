@@ -19,6 +19,7 @@ function Get-WellbeingWindow {
 
 # WinUI focuses a control that UI Automation selects or invokes, and focusing activates its window.
 # Steps run through Invoke-InBackground, which hands the foreground back to whatever had it before.
+# Never call Select or Invoke without it: the window then takes the keyboard from whoever is typing.
 Add-Type -Namespace Verify -Name Foreground -MemberDefinition @'
 [DllImport("user32.dll")] public static extern System.IntPtr GetForegroundWindow();
 [DllImport("user32.dll")] public static extern bool SetForegroundWindow(System.IntPtr window);
