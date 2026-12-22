@@ -1,5 +1,6 @@
 import { sumOf } from "#src/core/duration.ts";
 
+/** Which way a change went */
 export const Direction = {
   UP: "up",
   DOWN: "down"
@@ -23,10 +24,12 @@ export function changeShareFromNothing({ now, before }: { now: number; before: n
   );
 }
 
+/** Up for a rise, down for anything else */
 export function directionOf(delta: number) {
   return delta > 0 ? Direction.UP : Direction.DOWN;
 }
 
+/** The average of the amounts; 0 when there are none */
 export function mean(amounts: readonly number[]) {
   return sumOf(amounts) / Math.max(amounts.length, 1);
 }

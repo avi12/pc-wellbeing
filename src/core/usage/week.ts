@@ -1,5 +1,6 @@
 import { z } from "#src/core/zod.ts";
 
+/** Days in a week */
 export const DAYS_PER_WEEK = 7;
 
 /** A local calendar day, `YYYY-MM-DD`: the key every stored day and week has */

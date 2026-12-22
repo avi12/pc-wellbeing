@@ -21,6 +21,7 @@ export type { ScreenTimeView };
 /** The name of the one state the host sends the window */
 export const VIEW_NAME = "wellbeing";
 
+/** What the window can ask the host to do */
 export const ActionKind = {
   SHOW_PERIOD: "showPeriod",
   SHOW_MONTH: "showMonth",

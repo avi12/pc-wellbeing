@@ -19,6 +19,7 @@ const FOCUS_CATEGORY_COUNT = 2;
 const MIN_FOCUS_CATEGORY_DAILY_MS = (10 * MINUTE_MS) / DAYS_PER_WEEK;
 const MIN_TOP_APP_DAILY_MS = HOUR_MS / DAYS_PER_WEEK;
 const MIN_TOP_APP_DAILY_OPENS = 20 / DAYS_PER_WEEK;
+/** Apps a report card names at most */
 export const APPS_PER_CARD = 3;
 
 const usageTotalsShape = usageTotalsSchema.unwrap();

@@ -26,6 +26,7 @@ export const appRuleChangesSchema = z.object({
 
 export type AppRuleChanges = z.infer<typeof appRuleChangesSchema>;
 
+/** An app no one set a rule on: no timer, not distracting, no reminders */
 export const NO_RULES: AppRules = {
   limitMinutes: null,
   isDistracting: false,

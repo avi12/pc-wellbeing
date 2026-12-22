@@ -10,6 +10,7 @@ const BITS_PER_CHANNEL = 8;
 const RGBA = 6;
 const ICO_HEADER_BYTES = 22;
 
+/** Bytes of one 32-bit pixel */
 export const PIXEL_BYTES = 4;
 
 function pngChunk({ type, data }: { type: string; data: Buffer }) {

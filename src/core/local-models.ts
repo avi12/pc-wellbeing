@@ -11,6 +11,7 @@ const remoteFileObject = z.object({
   sha256: z.string().regex(/^[\da-f]{64}$/u)
 });
 
+/** A file to download, checked and frozen */
 export const remoteFileSchema = remoteFileObject.readonly();
 
 export type RemoteFile = z.infer<typeof remoteFileSchema>;

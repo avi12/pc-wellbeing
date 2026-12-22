@@ -6,11 +6,17 @@ import { MINUTE_MS } from "#src/core/duration.ts";
 /** Daily difference below which no change in time counts */
 export const MIN_DAILY_CHANGE_MS = 20 * MINUTE_MS;
 
+/** Share by which screen time must change against the period before */
 export const SCREEN_TIME_CHANGE = 0.1;
+/** Share by which the end of a period must differ from its start */
 export const START_VERSUS_END_CHANGE = 0.2;
+/** Share by which a category's time must change against the period before */
 export const CATEGORY_TIME_CHANGE = 0.2;
+/** Share by which a category's opens must change against the period before */
 export const CATEGORY_OPENS_CHANGE = 0.2;
+/** Fewest opens a change in a category's opens must add up to */
 export const MIN_OPENS_CHANGE = 5;
+/** Share by which weekend days must differ from weekdays */
 export const WEEKEND_CHANGE = 0.5;
 
 /** How far a day is from the average to be a spike or a dip */
@@ -33,5 +39,7 @@ export const DRIVER_SHARE = 0.5;
 /** The plain list of top categories is added only to a week with at most this many signals */
 export const MAX_SIGNALS_FOR_TOP_LIST = 2;
 
+/** How many categories the top list names */
 export const TOP_CATEGORY_COUNT = 3;
+/** Least time a category needs to be in the top list */
 export const MIN_TOP_CATEGORY_MS = MINUTE_MS;

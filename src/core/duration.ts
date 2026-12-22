@@ -39,11 +39,15 @@ export function sumOf(amounts: Iterable<number>) {
   return total;
 }
 
+/** One second, in milliseconds */
 export const SECOND_MS = 1000;
+/** One minute, in milliseconds */
 export const MINUTE_MS = 60 * SECOND_MS;
+/** One hour, in milliseconds */
 export const HOUR_MS = 60 * MINUTE_MS;
 /** Hours in a day as a clock counts them; a day the clock changes on may live 23 or 25 */
 export const HOURS_PER_DAY = 24;
+/** One day of 24 hours, in milliseconds */
 export const DAY_MS = HOURS_PER_DAY * HOUR_MS;
 
 const MINUTES_PER_HOUR = 60;

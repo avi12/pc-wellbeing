@@ -11,6 +11,7 @@ export const SummarySource = {
 /** What was stored for the model on this PC before the writer was named for where it runs */
 const LEGACY_LOCAL = "gemma";
 
+/** One of the summary writers */
 export const summarySourceSchema = z.enum(SummarySource);
 
 /** A stored writer, which also reads the value older versions stored */

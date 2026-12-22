@@ -15,6 +15,7 @@ export const Span = {
 
 export type Span = (typeof Span)[keyof typeof Span];
 
+/** Checks a span from outside, such as an action from the window */
 export const spanSchema = z.enum(Span);
 
 /** What a span's screen time page shows beside its figures, bars and apps */
