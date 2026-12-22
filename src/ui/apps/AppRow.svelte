@@ -94,37 +94,39 @@
   <ComboBox
     class="category"
     automationId={automationIdOf({ prefix: AppRowIdPrefix.CATEGORY, key: app.id })}
-    automationName={`Category of ${app.name}`}
+    automationName="Category of {app.name}"
     bind:selectedIndex={() => CATEGORIES.indexOf(app.category), pickCategory}
   >
     {#each CATEGORIES as category (category)}
-      <ComboBoxItem content={categoryLabel(category)} />
+      <ComboBoxItem>{categoryLabel(category)}</ComboBoxItem>
     {/each}
   </ComboBox>
   <ComboBox
     class="limit"
     automationId={automationIdOf({ prefix: AppRowIdPrefix.LIMIT, key: app.id })}
-    automationName={`Timer of ${app.name}`}
+    automationName="Timer of {app.name}"
     bind:selectedIndex={() => LIMITS.indexOf(app.rules.limitMinutes), pickLimit}
   >
     {#each LIMITS as minutes (minutes)}
-      <ComboBoxItem content={limitLabel(minutes)} />
+      <ComboBoxItem>{limitLabel(minutes)}</ComboBoxItem>
     {/each}
   </ComboBox>
   <CheckBox
     class="focus"
     automationId={automationIdOf({ prefix: AppRowIdPrefix.FOCUS, key: app.id })}
-    content="Focus"
     toolTip="Put it away while focus mode is on"
     bind:isChecked={() => app.rules.isDistracting, isChecked => change({ isDistracting: isChecked === true })}
-  />
+  >
+    Focus
+  </CheckBox>
   <CheckBox
     class="remind"
     automationId={automationIdOf({ prefix: AppRowIdPrefix.REMIND, key: app.id })}
-    content="Remind"
     toolTip="Say every 15 minutes how long you have been in it"
     bind:isChecked={() => app.rules.hasReminders, isChecked => change({ hasReminders: isChecked === true })}
-  />
+  >
+    Remind
+  </CheckBox>
 </Grid>
 
 <style>

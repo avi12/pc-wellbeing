@@ -91,13 +91,13 @@
     {#each Object.values(Page) as id (id)}
       <NavigationViewItem
         automationId={automationIdOf({ prefix: PAGE_ID_PREFIX, key: id })}
-        content={PAGE_DETAILS[id].label}
         isSelected={page === id}
         tag={id}
       >
         {#snippet icon()}
           <FontIcon glyph={PAGE_DETAILS[id].glyph} />
         {/snippet}
+        {PAGE_DETAILS[id].label}
       </NavigationViewItem>
     {/each}
   {/snippet}
