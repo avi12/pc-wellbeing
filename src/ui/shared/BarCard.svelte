@@ -39,6 +39,8 @@
     empty?: Snippet;
     /** Turns each bar into a button that opens its app; plain bars without it */
     opener?: BarOpener;
+    /** Holds the header at the top of the page while a list longer than the window scrolls under it */
+    isHeaderHeld?: boolean;
   }
 
   const props: Props = $props();
@@ -46,20 +48,15 @@
 </script>
 
 <Grid class="panel card">
-  <!-- The header holds at the top of the page while a long list scrolls under it, on a ground as opaque as the card looks -->
-  <Grid class="head">
-    <Border class="head-ground" />
-    <Border class="head-tint" />
-    <StackPanel class="head-words">
-      <TextBlock class="quiet small strong">{@render props.caption()}</TextBlock>
-      <Grid class="title-row">
-        <TextBlock class="card-title" {@attach liveRegion({ priority: LivePriority.POLITE })} automationHeadingLevel={AutomationHeadingLevel.Level2}>{@render props.title()}</TextBlock>
-        {#if props.action}
-          <StackPanel class="action">{@render props.action()}</StackPanel>
-        {/if}
-      </Grid>
-    </StackPanel>
-  </Grid>
+  {#if props.isHeaderHeld}
+    <Grid class="head held-head">
+      <Border class="head-ground" />
+      <Border class="head-tint" />
+      {@render headWords()}
+    </Grid>
+  {:else}
+    <Grid class="head">{@render headWords()}</Grid>
+  {/if}
   <!-- Only the bars scroll, when the card is given less height than they need -->
   <ScrollViewer class="bars" horizontalScrollMode="Disabled">
     <StackPanel class="bar-list">
@@ -88,6 +85,18 @@
   </ScrollViewer>
 </Grid>
 
+{#snippet headWords()}
+  <StackPanel class="head-words">
+    <TextBlock class="quiet small strong">{@render props.caption()}</TextBlock>
+    <Grid class="title-row">
+      <TextBlock class="card-title" {@attach liveRegion({ priority: LivePriority.POLITE })} automationHeadingLevel={AutomationHeadingLevel.Level2}>{@render props.title()}</TextBlock>
+      {#if props.action}
+        <StackPanel class="action">{@render props.action()}</StackPanel>
+      {/if}
+    </Grid>
+  </StackPanel>
+{/snippet}
+
 {#snippet barRow(bar: Bar)}
   <Grid class="bar">
     <AppIcon name={bar.name} icon={bar.icon} />
@@ -106,13 +115,17 @@
     grid-template-rows: auto 1fr;
   }
 
-  /* Reaches over the card's padding, so nothing scrolls past above or beside it */
+  /* Reaches over the card's padding, so nothing scrolls past above or beside a held header */
   .head {
+    margin-top: -24px;
+    margin-inline: -24px;
+  }
+
+  /* Only a long list holds its header: on a short card a held header would cover the little the card shows */
+  .held-head {
     container-type: scroll-state;
     position: sticky;
     top: 0;
-    margin-top: -24px;
-    margin-inline: -24px;
   }
 
   /* At rest the card shows through; only while the header is held does it get a ground for the rows to pass under */

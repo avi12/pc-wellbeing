@@ -125,13 +125,16 @@
     row-gap: 16px;
   }
 
+  /* The scroll bar gets a gutter of its own beside the cards, so it never sits on their edge */
   .body-scroll {
     grid-row: 2;
     overflow-x: hidden;
+    margin-right: -16px;
   }
 
   .body {
     gap: 16px;
+    padding-right: 16px;
   }
 
   .filled-body {
