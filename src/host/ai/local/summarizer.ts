@@ -7,11 +7,11 @@ import { setTimeout as wait } from "node:timers/promises";
 
 import { MINUTE_MS } from "#src/core/duration.ts";
 import { buildPrompt } from "#src/core/insights/prompt.ts";
-import type { Brief } from "#src/core/insights/prompt.ts";
+import type { Brief, Prompt } from "#src/core/insights/prompt.ts";
 import { parseSummary } from "#src/core/insights/summary.ts";
 import type { LocalModel } from "#src/core/local-models.ts";
-import { z } from "#src/core/zod.ts";
 
+import { answerOf, completionBody, isHealthy } from "./llama-api.ts";
 import type { ModelPaths } from "./model-assets.ts";
 
 const LOCALHOST = "127.0.0.1";
@@ -21,17 +21,6 @@ const READY_POLL_MS = 250;
 /** The first run on a PC compiles the graphics card's programs, which takes a while */
 const TIME_LIMIT_MS = 10 * MINUTE_MS;
 const MAX_TRIES = 4;
-// The sampling Android asks of Gemini Nano
-const SAMPLING = {
-  temperature: 0.5,
-  top_k: 3,
-  top_p: 1,
-  max_tokens: 400
-} as const;
-
-const answerSchema = z.object({
-  choices: z.tuple([z.object({ message: z.object({ content: z.string() }) })]).rest(z.unknown())
-});
 
 async function freePort() {
   const server = createServer().listen(0, LOCALHOST);
@@ -50,7 +39,7 @@ async function freePort() {
 async function waitUntilReady({ server, url, signal }: { server: ChildProcess; url: string; signal: AbortSignal }) {
   while (server.exitCode === null) {
     const isReady = await fetch(`${url}/health`, { signal }).then(
-      response => response.ok,
+      async response => response.ok && isHealthy(await response.json().catch(() => null)),
       () => false
     );
     if (isReady) {
@@ -62,33 +51,22 @@ async function waitUntilReady({ server, url, signal }: { server: ChildProcess; u
   throw new Error(`the model's runner ended with code ${server.exitCode}`);
 }
 
-async function ask({ url, key, prompt, signal }: { url: string; key: string; prompt: string; signal: AbortSignal }) {
+/** The model's answer to `prompt`, or null when the runner's reply holds none */
+async function ask({ url, key, prompt, signal }: { url: string; key: string; prompt: Prompt; signal: AbortSignal }) {
   const response = await fetch(`${url}/v1/chat/completions`, {
     method: "POST",
     headers: {
       "content-type": "application/json",
       authorization: `Bearer ${key}`
     },
-    body: JSON.stringify({
-      ...SAMPLING,
-      messages: [
-        {
-          role: "user",
-          content: prompt
-        }
-      ],
-      chat_template_kwargs: {
-        enable_thinking: false
-      }
-    }),
+    body: completionBody(prompt),
     signal
   });
   if (!response.ok) {
     throw new Error(`the model's runner answered ${response.status}`);
   }
 
-  const { choices } = answerSchema.parse(await response.json());
-  return choices[0].message.content;
+  return answerOf(await response.json().catch(() => null));
 }
 
 /**
@@ -136,14 +114,13 @@ export function createSummarizer({ paths, installed }: { paths: ModelPaths; inst
       });
       const prompt = buildPrompt(brief);
       for (let i = 0; i < MAX_TRIES; i++) {
-        const summary = parseSummary(
-          await ask({
-            url,
-            key,
-            prompt,
-            signal
-          })
-        );
+        const answer = await ask({
+          url,
+          key,
+          prompt,
+          signal
+        });
+        const summary = answer === null ? null : parseSummary(answer);
         if (summary !== null) {
           return summary;
         }
