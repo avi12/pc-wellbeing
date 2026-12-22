@@ -1,13 +1,9 @@
 <script lang="ts">
   import { BarLook } from "#src/ui/screen-time/chart/bar-look.ts";
+  import { SUBTLE_HOVER } from "#src/ui/shared/hover.ts";
   import { Border, Button, Grid } from "winui-svelte/components";
 
   const PLOT_HEIGHT = 110;
-  // A neutral grey at low alpha reads on both themes
-  const HOVER_RESOURCES = {
-    "--button-background-pointer-over": "rgba(128, 128, 128, 0.22)",
-    "--button-background-pressed": "rgba(128, 128, 128, 0.32)"
-  };
   const MIN_BAR_HEIGHT = 2;
 
   interface Props {
@@ -33,15 +29,15 @@
 {#if isUnused}
   <Grid style:width style:min-width={width} class="slot" automationId={props.automationId} automationName={props.summary} />
 {:else if props.look === BarLook.PICKED}
-  <Button style:width style:min-width={width} class="slot" automationId={props.automationId} automationName="{props.summary}, showing its apps" onclick={props.onpick} resources={HOVER_RESOURCES} toolTip={props.summary}>
+  <Button style:width style:min-width={width} class="slot" automationId={props.automationId} automationName="{props.summary}, showing its apps" onclick={props.onpick} resources={SUBTLE_HOVER} toolTip={props.summary}>
     <Grid style:width={barWidth} class="plot"><Border style:height class="bar grow" /></Grid>
   </Button>
 {:else if props.look === BarLook.DIMMED}
-  <Button style:width style:min-width={width} class="slot" automationId={props.automationId} automationName={props.summary} onclick={props.onpick} resources={HOVER_RESOURCES} toolTip={props.summary}>
+  <Button style:width style:min-width={width} class="slot" automationId={props.automationId} automationName={props.summary} onclick={props.onpick} resources={SUBTLE_HOVER} toolTip={props.summary}>
     <Grid style:width={barWidth} class="plot"><Border style:height class="bar grow dimmed" /></Grid>
   </Button>
 {:else}
-  <Button style:width style:min-width={width} class="slot" automationId={props.automationId} automationName={props.summary} onclick={props.onpick} resources={HOVER_RESOURCES} toolTip={props.summary}>
+  <Button style:width style:min-width={width} class="slot" automationId={props.automationId} automationName={props.summary} onclick={props.onpick} resources={SUBTLE_HOVER} toolTip={props.summary}>
     <Grid style:width={barWidth} class="plot"><Border style:height class="bar grow" /></Grid>
   </Button>
 {/if}
