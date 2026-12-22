@@ -2,7 +2,7 @@
 
 /** A Win32 `BOOL` that failed */
 export const WIN32_FALSE = 0;
-/** Bytes of a `DWORD` */
+/** Bytes of a `DWORD`, Win32's unsigned 32-bit integer */
 export const DWORD_BYTES = 4;
 /** Bytes of a pointer on 64-bit Windows */
 export const POINTER_BYTES = 8;

@@ -14,6 +14,7 @@ const BITMAP_HEADER_BYTES = 40;
 const PLANES_AND_BITS = 0x00_20_00_01;
 const WIDTH_AT = 4;
 const HEIGHT_AT = 8;
+const TOP_ROW_FIRST_HEIGHT = -ICON_SIZE;
 const PLANES_AT = 12;
 const RED = 2;
 const ALPHA = 3;
@@ -71,8 +72,7 @@ export function createAppIconReader() {
               header.writeBytes(0, Buffer.alloc(BITMAP_HEADER_BYTES));
               header.writeU32(0, BITMAP_HEADER_BYTES);
               header.writeU32(WIDTH_AT, ICON_SIZE);
-              // A negative height asks for the top row first
-              header.writeI32(HEIGHT_AT, -ICON_SIZE);
+              header.writeI32(HEIGHT_AT, TOP_ROW_FIRST_HEIGHT);
               header.writeU32(PLANES_AT, PLANES_AND_BITS);
               const rows = gdi.bits(screen, bitmap, 0, ICON_SIZE, pixels, header, 0);
               return rows === ICON_SIZE

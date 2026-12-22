@@ -15,18 +15,17 @@ function readRegion(registry: Registry) {
       key: REGION_KEY,
       name: "LocaleName"
     }) ?? FALLBACK_LOCALE;
-  // Windows counts the days from Monday
-  const firstDay = registry.readString({
+  const firstDayFromMonday = registry.readString({
     key: REGION_KEY,
     name: "iFirstDayOfWeek"
   });
   const rules = weekRulesOf(locale);
-  const isPicked = firstDay !== undefined && /^[0-6]$/u.test(firstDay);
+  const isPicked = firstDayFromMonday !== undefined && /^[0-6]$/u.test(firstDayFromMonday);
   return {
     displayLocale: displayLocaleOf(locale),
     rules: {
       ...rules,
-      firstDay: isPicked ? weekdaySchema.parse((Number(firstDay) + 1) % DAYS_PER_WEEK) : rules.firstDay
+      firstDay: isPicked ? weekdaySchema.parse((Number(firstDayFromMonday) + 1) % DAYS_PER_WEEK) : rules.firstDay
     } satisfies WeekRules
   };
 }

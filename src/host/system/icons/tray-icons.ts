@@ -5,8 +5,7 @@ import { icoOf, PIXEL_BYTES, pngOf } from "./image-files.ts";
 
 const SIZE = 32;
 const BASELINE = 28;
-// Three bars of a week's chart: where each starts and how tall it is
-const BARS = [
+const WEEK_CHART_BARS = [
   {
     left: 4,
     height: 11
@@ -25,7 +24,7 @@ const INK_ON_LIGHT = 0x1a_1a_1a_ff;
 const INK_ON_DARK = 0xff_ff_ff_ff;
 
 function isInBar({ x, y }: { x: number; y: number }) {
-  return BARS.some(({ left, height }) => {
+  return WEEK_CHART_BARS.some(({ left, height }) => {
     const isInColumn = x >= left && x < left + BAR_WIDTH;
     return isInColumn && y >= BASELINE - height && y < BASELINE;
   });
