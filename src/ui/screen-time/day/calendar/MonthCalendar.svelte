@@ -197,9 +197,14 @@
     font-size: 14px;
   }
 
+  /* Translucent: a light tint over a blur of the page behind, in place of the frame's own acrylic */
   .calendar {
     gap: 12px;
-    width: 332px;
+    width: 364px;
+    padding: 16px;
+    border-radius: 8px;
+    background-color: var(--layer-fill-color-default);
+    backdrop-filter: blur(24px) saturate(150%);
   }
 
   /* A step slides the new view in from the side it went to */
@@ -244,9 +249,11 @@
 
   /* The flyout's frame casts no shadow: on HDR screens it showed as a pale glow round the calendar */
 
-  /* Without the shadow the frame's edge carries the boundary: a strong stroke round the flyout's own acrylic */
+  /* Without the shadow the frame's edge carries the boundary; the panel inside draws the translucent fill */
   .calendar-frame {
+    padding: 0;
     border: 1px solid var(--control-strong-stroke-color-default);
+    background-color: transparent;
     box-shadow: none;
   }
 </style>
