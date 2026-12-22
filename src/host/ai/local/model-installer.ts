@@ -4,9 +4,9 @@ import { mkdir, rename, rm } from "node:fs/promises";
 import path from "node:path";
 import { promisify } from "node:util";
 
-import { CURRENT_LOCAL_MODEL, installedModelIn, LOCAL_MODELS } from "#src/core/local-models.ts";
-import { ModelStatus, percentOf, percentSchema } from "#src/core/model-status.ts";
-import type { ModelState } from "#src/core/model-status.ts";
+import { CURRENT_LOCAL_MODEL, installedModelIn, LOCAL_MODELS } from "#src/core/ai-model/local-models.ts";
+import { ModelStatus, percentOf, percentSchema } from "#src/core/ai-model/model-status.ts";
+import type { ModelState } from "#src/core/ai-model/model-status.ts";
 
 import { downloadVerified } from "./download.ts";
 import { RUNNER } from "./model-assets.ts";

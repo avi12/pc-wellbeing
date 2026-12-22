@@ -3,7 +3,7 @@ import { test } from "node:test";
 
 import { AutoInstallStep, autoInstallStepOf } from "#src/core/insights/model-auto-install.ts";
 import { SummarySource } from "#src/core/insights/summary-source.ts";
-import { ModelStatus } from "#src/core/model-status.ts";
+import { ModelStatus } from "#src/core/ai-model/model-status.ts";
 
 const NEEDED = {
   isOn: true,

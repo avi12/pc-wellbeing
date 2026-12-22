@@ -4,8 +4,8 @@ import { createWindowsRegistry } from "winui-svelte/app/activation";
 import { compareVersions, handleLifecycle, installedVersions, LifecycleEvent } from "winui-svelte/updater";
 
 import { START_GRACE_MS } from "#src/app/update/hand-over.ts";
-import { EXECUTABLE_NAME } from "#src/core/product.ts";
-import { executableOf, installationOf, installRootIn } from "#src/core/release.ts";
+import { EXECUTABLE_NAME } from "#src/core/release/product.ts";
+import { executableOf, installationOf, installRootIn } from "#src/core/release/release.ts";
 import { createAutostart } from "#src/host/system/autostart.ts";
 import { isBadVersion, markBadVersion } from "#src/host/update/bad-versions.ts";
 import { startAndConfirm, startDetached } from "#src/host/update/detached.ts";

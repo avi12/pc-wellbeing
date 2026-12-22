@@ -1,7 +1,7 @@
 import type { IsoTime } from "#src/core/duration.ts";
-import { PRODUCT_NAME } from "#src/core/product.ts";
-import { UpdateStatus } from "#src/core/update-status.ts";
-import type { UpdateState } from "#src/core/update-status.ts";
+import { PRODUCT_NAME } from "#src/core/release/product.ts";
+import { UpdateStatus } from "#src/core/release/update-status.ts";
+import type { UpdateState } from "#src/core/release/update-status.ts";
 import { reportTimeLabel } from "#src/ui/text/dates.ts";
 
 /** "Last looked Monday 9:00 AM", or nothing before the first look */

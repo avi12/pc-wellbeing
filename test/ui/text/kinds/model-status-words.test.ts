@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 
-import { MODEL_STATUSES, ModelStatus } from "#src/core/model-status.ts";
+import { MODEL_STATUSES, ModelStatus } from "#src/core/ai-model/model-status.ts";
 import { installLabelOf, modelDescriptionOf } from "#src/ui/text/kinds/model-status-words.ts";
 
 const FACTS = {

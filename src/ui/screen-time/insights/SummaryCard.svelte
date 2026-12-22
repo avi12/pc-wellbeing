@@ -3,8 +3,8 @@
   import { ScreenTimeId } from "#src/ui/screen-time/automation-ids.ts";
   import { sourcesToTry } from "#src/core/insights/summary-source.ts";
   import type { SummarySource } from "#src/core/insights/summary-source.ts";
-  import { MODEL_STATUSES, ModelStatus } from "#src/core/model-status.ts";
-  import type { ModelState } from "#src/core/model-status.ts";
+  import { MODEL_STATUSES, ModelStatus } from "#src/core/ai-model/model-status.ts";
+  import type { ModelState } from "#src/core/ai-model/model-status.ts";
   import SummaryWords from "#src/ui/screen-time/insights/SummaryWords.svelte";
   import IconText from "#src/ui/shared/IconText.svelte";
   import { installLabelOf } from "#src/ui/text/kinds/model-status-words.ts";

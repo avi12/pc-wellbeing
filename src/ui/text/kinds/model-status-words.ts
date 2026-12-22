@@ -1,4 +1,4 @@
-import { ModelStatus } from "#src/core/model-status.ts";
+import { ModelStatus } from "#src/core/ai-model/model-status.ts";
 
 /** What a model card's words are made from */
 interface ModelFacts {

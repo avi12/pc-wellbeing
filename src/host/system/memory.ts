@@ -1,6 +1,6 @@
 import { freemem, totalmem } from "node:os";
 
-import type { MemoryReading } from "#src/core/memory-pressure.ts";
+import type { MemoryReading } from "#src/core/system/memory-pressure.ts";
 
 /**
  * The machine's free and total memory and what this process holds. libuv reads them from the system in one call each,

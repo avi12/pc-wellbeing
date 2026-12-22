@@ -1,6 +1,6 @@
 import { defineMenu, MenuItemKind } from "winui-svelte/tray/menu";
 
-import { PRODUCT_NAME } from "#src/core/product.ts";
+import { PRODUCT_NAME } from "#src/core/release/product.ts";
 
 const SEPARATOR = MenuItemKind.SEPARATOR;
 

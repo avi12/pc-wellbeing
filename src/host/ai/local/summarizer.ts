@@ -9,7 +9,7 @@ import { MINUTE_MS } from "#src/core/duration.ts";
 import { buildPrompt } from "#src/core/insights/prompt.ts";
 import type { Brief, Prompt } from "#src/core/insights/prompt.ts";
 import { parseSummary } from "#src/core/insights/summary.ts";
-import type { LocalModel } from "#src/core/local-models.ts";
+import type { LocalModel } from "#src/core/ai-model/local-models.ts";
 
 import { answerOf, completionBody, isHealthy } from "./llama-api.ts";
 import type { ModelPaths } from "./model-assets.ts";

@@ -3,7 +3,7 @@ import { tmpdir } from "node:os";
 import path from "node:path";
 import { test } from "node:test";
 
-import { CURRENT_LOCAL_MODEL } from "#src/core/local-models.ts";
+import { CURRENT_LOCAL_MODEL } from "#src/core/ai-model/local-models.ts";
 import { Span } from "#src/core/usage/span/spans.ts";
 import { modelPathsIn } from "#src/host/ai/local/model-assets.ts";
 import { createSummarizer } from "#src/host/ai/local/summarizer.ts";

@@ -89,7 +89,7 @@ bun run dev
 
 ### Releasing
 
-1. Set the GitHub repository in `SOURCE_REPOSITORY` in `src/core/product.ts`; the update feed is read from its releases
+1. Set the GitHub repository in `SOURCE_REPOSITORY` in `src/core/release/product.ts`; the update feed is read from its releases
 2. Bump `version` in `package.json` and commit
 3. Push a tag `v<version>`; `.github/workflows/release.yml` builds and attaches the files to the release
 

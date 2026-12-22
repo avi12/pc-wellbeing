@@ -5,7 +5,7 @@ import { test } from "node:test";
 import { createCacheRegistry } from "#src/app/usage/finished-days.ts";
 import { createUsageHistory } from "#src/app/usage/usage-history.ts";
 import { DAY_MS, HOUR_MS, MINUTE_MS, timestampSchema } from "#src/core/duration.ts";
-import { CacheAction } from "#src/core/memory-pressure.ts";
+import { CacheAction } from "#src/core/system/memory-pressure.ts";
 import { EventType } from "#src/core/usage/events.ts";
 import { addDays } from "#src/core/usage/week.ts";
 import { createEventStore } from "#src/host/storage/event-store.ts";

@@ -1,7 +1,7 @@
 import path from "node:path";
 
-import { remoteFileSchema } from "#src/core/local-models.ts";
-import type { LocalModel } from "#src/core/local-models.ts";
+import { remoteFileSchema } from "#src/core/ai-model/local-models.ts";
+import type { LocalModel } from "#src/core/ai-model/local-models.ts";
 
 /** llama.cpp, which runs the model on the graphics card through Vulkan, or on the processor without one */
 export const RUNNER = remoteFileSchema.parse({

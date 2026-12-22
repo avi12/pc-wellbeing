@@ -4,9 +4,9 @@
   import { SettingsId } from "#src/ui/settings/automation-ids.ts";
   import Switch from "#src/ui/shared/Switch.svelte";
   import { untrack } from "svelte";
-  import { localModelOf } from "#src/core/model-status.ts";
+  import { localModelOf } from "#src/core/ai-model/model-status.ts";
   import { SUMMARY_SOURCES } from "#src/core/insights/summary-source.ts";
-  import { PRODUCT_NAME } from "#src/core/product.ts";
+  import { PRODUCT_NAME } from "#src/core/release/product.ts";
   import ModelCard from "#src/ui/settings/ModelCard.svelte";
   import UpdateCard from "#src/ui/settings/UpdateCard.svelte";
   import SummarySourceCard from "#src/ui/settings/SummarySourceCard.svelte";

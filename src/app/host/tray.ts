@@ -5,7 +5,7 @@ import type { WellbeingParts } from "#src/app/wellbeing/parts.ts";
 import type { Wellbeing } from "#src/app/wellbeing/wellbeing.ts";
 import { createTrayMenu, TrayItemId } from "#src/app/window/tray-menu.ts";
 import type { WindowSession } from "#src/app/window/window-session.ts";
-import { PRODUCT_NAME } from "#src/core/product.ts";
+import { PRODUCT_NAME } from "#src/core/release/product.ts";
 import { ActionKind } from "#src/ui/view.ts";
 
 /** The tray icon and its menu; each switch goes through `wellbeing` like the window's own */

@@ -8,9 +8,9 @@ import {
   LOCAL_MODELS,
   localModelSchema,
   sizeLabelOf
-} from "#src/core/local-models.ts";
-import type { LocalModel } from "#src/core/local-models.ts";
-import { isUpdateOffered, localModelOf, ModelStatus, percentSchema } from "#src/core/model-status.ts";
+} from "#src/core/ai-model/local-models.ts";
+import type { LocalModel } from "#src/core/ai-model/local-models.ts";
+import { isUpdateOffered, localModelOf, ModelStatus, percentSchema } from "#src/core/ai-model/model-status.ts";
 
 const OLDER = localModelSchema.parse({
   id: "gemma-old",

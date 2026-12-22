@@ -6,9 +6,9 @@ import { createRelease } from "winui-svelte/updater";
 import { buildApp } from "winui-svelte/vite";
 
 import config from "#root/winui.config.ts";
-import { EXECUTABLE_NAME, PRODUCT_ID, PRODUCT_NAME } from "#src/core/product.ts";
-import { ICON_FILE } from "#src/core/product.ts";
-import { RELEASE_NAME, VERSION_FILE } from "#src/core/release.ts";
+import { EXECUTABLE_NAME, PRODUCT_ID, PRODUCT_NAME } from "#src/core/release/product.ts";
+import { ICON_FILE } from "#src/core/release/product.ts";
+import { RELEASE_NAME, VERSION_FILE } from "#src/core/release/release.ts";
 import { z } from "#src/core/zod.ts";
 
 import { buildSetupProgram } from "./release/setup-program.ts";

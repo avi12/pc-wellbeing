@@ -1,4 +1,4 @@
-import { localModelSchema } from "#src/core/local-models.ts";
+import { localModelSchema } from "#src/core/ai-model/local-models.ts";
 import { z } from "#src/core/zod.ts";
 
 /** Where the model download stands */

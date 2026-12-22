@@ -1,6 +1,6 @@
 import path from "node:path";
 
-import { sha256Schema } from "./local-models.ts";
+import { sha256Schema } from "#src/core/ai-model/local-models.ts";
 import { EXECUTABLE_NAME, PRODUCT_ID, SOURCE_REPOSITORY } from "./product.ts";
 
 /** The base name of each release's zip and of its setup program */

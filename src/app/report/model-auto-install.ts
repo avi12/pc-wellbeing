@@ -1,7 +1,7 @@
 import { MINUTE_MS } from "#src/core/duration.ts";
 import { AutoInstallStep, autoInstallStepOf } from "#src/core/insights/model-auto-install.ts";
-import { ModelStatus } from "#src/core/model-status.ts";
-import type { ModelState } from "#src/core/model-status.ts";
+import { ModelStatus } from "#src/core/ai-model/model-status.ts";
+import type { ModelState } from "#src/core/ai-model/model-status.ts";
 import type { ModelInstaller } from "#src/host/ai/local/model-installer.ts";
 import type { SettingsStore } from "#src/host/storage/settings-store.ts";
 

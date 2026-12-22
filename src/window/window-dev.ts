@@ -2,7 +2,7 @@ import path from "node:path";
 
 import { startDev } from "winui-svelte/dev";
 
-import { PRODUCT_NAME } from "#src/core/product.ts";
+import { PRODUCT_NAME } from "#src/core/release/product.ts";
 import { WINDOW_SIZE } from "#src/ui/shell/window-size.ts";
 
 // The window's process under `bun run dev`: the host starts it in place of the

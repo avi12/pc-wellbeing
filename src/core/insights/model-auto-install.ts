@@ -1,6 +1,6 @@
 import { SUMMARY_SOURCES } from "#src/core/insights/summary-source.ts";
 import type { SummarySource } from "#src/core/insights/summary-source.ts";
-import { ModelStatus } from "#src/core/model-status.ts";
+import { ModelStatus } from "#src/core/ai-model/model-status.ts";
 
 /** What the host does about a missing model on its own */
 export const AutoInstallStep = {

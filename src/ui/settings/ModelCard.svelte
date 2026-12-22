@@ -1,9 +1,9 @@
 <script lang="ts">
   import { Glyph } from "#src/ui/shared/glyphs.ts";
   import { SettingsId } from "#src/ui/settings/automation-ids.ts";
-  import { sizeLabelOf } from "#src/core/local-models.ts";
-  import { isUpdateOffered, localModelOf, MODEL_STATUSES } from "#src/core/model-status.ts";
-  import type { ModelState } from "#src/core/model-status.ts";
+  import { sizeLabelOf } from "#src/core/ai-model/local-models.ts";
+  import { isUpdateOffered, localModelOf, MODEL_STATUSES } from "#src/core/ai-model/model-status.ts";
+  import type { ModelState } from "#src/core/ai-model/model-status.ts";
   import { installLabelOf, modelDescriptionOf } from "#src/ui/text/kinds/model-status-words.ts";
   import { ActionKind } from "#src/ui/view.ts";
   import type { Act } from "#src/ui/view.ts";

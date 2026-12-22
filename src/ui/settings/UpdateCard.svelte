@@ -2,8 +2,8 @@
   import { Glyph } from "#src/ui/shared/glyphs.ts";
   import { SettingsId } from "#src/ui/settings/automation-ids.ts";
   import Switch from "#src/ui/shared/Switch.svelte";
-  import { UPDATE_STATUSES, UpdateStatus } from "#src/core/update-status.ts";
-  import type { UpdateState } from "#src/core/update-status.ts";
+  import { UPDATE_STATUSES, UpdateStatus } from "#src/core/release/update-status.ts";
+  import type { UpdateState } from "#src/core/release/update-status.ts";
   import { updateDescriptionOf } from "#src/ui/text/kinds/update-status-words.ts";
   import { ActionKind } from "#src/ui/view.ts";
   import type { Act } from "#src/ui/view.ts";

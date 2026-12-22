@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 
-import { CacheAction, decideCaching } from "#src/core/memory-pressure.ts";
+import { CacheAction, decideCaching } from "#src/core/system/memory-pressure.ts";
 
 const MEGABYTE = 1024 * 1024;
 const TOTAL = 16_384 * MEGABYTE;

@@ -1,7 +1,7 @@
 <script lang="ts">
   import { fileURLToPath } from "node:url";
 
-  import { ICON_FILE, PRODUCT_NAME } from "#src/core/product.ts";
+  import { ICON_FILE, PRODUCT_NAME } from "#src/core/release/product.ts";
   import { WINDOW_SIZE } from "#src/ui/shell/window-size.ts";
   import WellbeingView from "#src/ui/shell/WellbeingView.svelte";
   import { Window } from "winui-svelte/components";

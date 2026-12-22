@@ -4,7 +4,7 @@ import path from "node:path";
 
 import { fetchFeed } from "winui-svelte/updater";
 
-import { FEED_URL, feedUrlOfTag, isSoundRelease } from "#src/core/release.ts";
+import { FEED_URL, feedUrlOfTag, isSoundRelease } from "#src/core/release/release.ts";
 import { z } from "#src/core/zod.ts";
 
 // Runs after a release's files are uploaded: reads them back the way an installed copy does, so a tag never ships a

@@ -3,7 +3,7 @@ import type { Insights } from "#src/app/report/insights.ts";
 import type { ModelAutoInstall } from "#src/app/report/model-auto-install.ts";
 import type { AutoUpdate } from "#src/app/update/auto-update.ts";
 import type { UsageHistory } from "#src/app/usage/usage-history.ts";
-import type { LocaleName } from "#src/core/display-locale.ts";
+import type { LocaleName } from "#src/core/system/display-locale.ts";
 import type { Span } from "#src/core/usage/span/spans.ts";
 import type { DayKey, WeekRules } from "#src/core/usage/week.ts";
 import type { AppStore } from "#src/host/storage/app-store.ts";

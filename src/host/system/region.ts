@@ -1,6 +1,6 @@
 import type { RegistryBackend } from "winui-svelte/app/activation";
 
-import { displayLocaleOf } from "#src/core/display-locale.ts";
+import { displayLocaleOf } from "#src/core/system/display-locale.ts";
 import { DAYS_PER_WEEK, weekdaySchema, weekRulesOf } from "#src/core/usage/week.ts";
 import type { WeekRules } from "#src/core/usage/week.ts";
 

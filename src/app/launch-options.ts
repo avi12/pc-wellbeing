@@ -2,7 +2,7 @@ import { createHash } from "node:crypto";
 import path from "node:path";
 import { parseArgs } from "node:util";
 
-import { PRODUCT_ID } from "#src/core/product.ts";
+import { PRODUCT_ID } from "#src/core/release/product.ts";
 import { z } from "#src/core/zod.ts";
 import { dataFolderSchema, folderSchema } from "#src/host/storage/data-folder.ts";
 import type { DataFolder } from "#src/host/storage/data-folder.ts";

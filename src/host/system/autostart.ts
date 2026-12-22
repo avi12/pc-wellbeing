@@ -2,7 +2,7 @@ import path from "node:path";
 
 import type { RegistryBackend } from "winui-svelte/app/activation";
 
-import { PRODUCT_ID } from "#src/core/product.ts";
+import { PRODUCT_ID } from "#src/core/release/product.ts";
 
 /** What Start with Windows launches the app with: the tray only, no window */
 export const BACKGROUND_FLAG = "--background";

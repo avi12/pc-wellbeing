@@ -4,7 +4,7 @@ import { rename, rm, stat } from "node:fs/promises";
 import { Transform } from "node:stream";
 import { pipeline } from "node:stream/promises";
 
-import type { RemoteFile } from "#src/core/local-models.ts";
+import type { RemoteFile } from "#src/core/ai-model/local-models.ts";
 
 const HTTP_PARTIAL_CONTENT = 206;
 

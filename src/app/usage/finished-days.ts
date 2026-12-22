@@ -1,4 +1,4 @@
-import { CacheAction } from "#src/core/memory-pressure.ts";
+import { CacheAction } from "#src/core/system/memory-pressure.ts";
 import { addDays, dayKeyOf } from "#src/core/usage/week.ts";
 import type { DayKey } from "#src/core/usage/week.ts";
 

@@ -1,5 +1,5 @@
-import { decideCaching } from "#src/core/memory-pressure.ts";
-import type { MemoryReading } from "#src/core/memory-pressure.ts";
+import { decideCaching } from "#src/core/system/memory-pressure.ts";
+import type { MemoryReading } from "#src/core/system/memory-pressure.ts";
 
 import type { CacheRegistry } from "./finished-days.ts";
 

@@ -1,7 +1,7 @@
 import { existsSync, writeFileSync } from "node:fs";
 import path from "node:path";
 
-import { BAD_VERSION_MARKER, versionFolderOf } from "#src/core/release.ts";
+import { BAD_VERSION_MARKER, versionFolderOf } from "#src/core/release/release.ts";
 
 /** Whether an installed version failed to start after an update */
 export function isBadVersion({ root, version }: { root: string; version: string }) {

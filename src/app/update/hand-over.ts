@@ -1,7 +1,7 @@
 import type { RegistryBackend } from "winui-svelte/app/activation";
 
 import { SECOND_MS } from "#src/core/duration.ts";
-import { executableOf, versionFolderOf } from "#src/core/release.ts";
+import { executableOf, versionFolderOf } from "#src/core/release/release.ts";
 import { autostartCommand, createAutostart } from "#src/host/system/autostart.ts";
 import { markBadVersion } from "#src/host/update/bad-versions.ts";
 import { startAndConfirm, startDetached } from "#src/host/update/detached.ts";

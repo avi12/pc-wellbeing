@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 
-import { percentOf } from "#src/core/model-status.ts";
+import { percentOf } from "#src/core/ai-model/model-status.ts";
 
 test("a share is a whole percent, rounded down and never past the whole", () => {
   const cases = [

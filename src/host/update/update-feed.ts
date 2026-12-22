@@ -2,8 +2,8 @@ import { Updater } from "winui-svelte/updater";
 import type { Release } from "winui-svelte/updater";
 
 import { MINUTE_MS } from "#src/core/duration.ts";
-import { EXECUTABLE_NAME } from "#src/core/product.ts";
-import { FEED_URL, offeredRelease } from "#src/core/release.ts";
+import { EXECUTABLE_NAME } from "#src/core/release/product.ts";
+import { FEED_URL, offeredRelease } from "#src/core/release/release.ts";
 import { isBadVersion } from "#src/host/update/bad-versions.ts";
 
 const HTTP_NOT_FOUND = 404;
