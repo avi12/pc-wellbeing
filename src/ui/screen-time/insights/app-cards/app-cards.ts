@@ -1,11 +1,19 @@
 import { shortDuration } from "#src/core/duration.ts";
 import { APPS_PER_CARD } from "#src/core/report/report.ts";
 import type { Report } from "#src/core/report/report.ts";
+import type { Period } from "#src/core/usage/span/period.ts";
 import { SPANS } from "#src/core/usage/span/spans.ts";
 import { appBar, appName } from "#src/ui/shared/app-bars.ts";
 import type { AppsById } from "#src/ui/shared/app-bars.ts";
 import { opensLabel, perDayLabel } from "#src/ui/text/amounts.ts";
-import { appOpensSentence, appTimeSentence, dayAppOpensSentence, dayAppTimeSentence } from "#src/ui/text/sentences.ts";
+import { comparedWithLabel } from "#src/ui/text/periods.ts";
+import {
+  appOpensSentence,
+  appTimeSentence,
+  dayAppOpensSentence,
+  dayAppTimeSentence,
+  hasTimeChange
+} from "#src/ui/text/sentences.ts";
 
 /** One bar of the report's chart: a day of a week or month, or a month of a year */
 export type ReportBar = Report["bars"][number];
@@ -15,9 +23,13 @@ interface CardSource {
   report: Report;
   bar: ReportBar | null;
   appsById: AppsById;
+  /** Whether the period holds today, so the one before it is "yesterday" or "last week" */
+  isCurrent: boolean;
+  /** The period the report is set against */
+  previous: Period;
 }
 
-function periodTimeCard({ report, appsById }: CardSource) {
+function periodTimeCard({ report, appsById, isCurrent, previous }: CardSource) {
   const top = report.topByTime.at(0);
   const hasTop = top !== undefined;
   if (!hasTop) {
@@ -31,8 +43,10 @@ function periodTimeCard({ report, appsById }: CardSource) {
         appsById,
         appId: top.appId
       }),
-      period: report.period
+      span: report.period.span,
+      isCurrent
     }),
+    titleTip: hasTimeChange(top) ? comparedWithLabel(previous) : null,
     bars: report.topByTime.map(app =>
       appBar({
         appsById,
@@ -53,6 +67,7 @@ function barTimeCard({ bar, appsById }: { bar: ReportBar; appsById: AppsById }) 
   }
 
   return {
+    titleTip: null,
     title: dayAppTimeSentence({
       milliseconds: top.milliseconds,
       name: appName({

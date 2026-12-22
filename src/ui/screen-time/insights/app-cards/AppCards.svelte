@@ -1,5 +1,6 @@
 <script lang="ts">
   import type { Report } from "#src/core/report/report.ts";
+  import type { Period } from "#src/core/usage/span/period.ts";
   import { opensCard, timeCard } from "#src/ui/screen-time/insights/app-cards/app-cards.ts";
   import type { ReportBar } from "#src/ui/screen-time/insights/app-cards/app-cards.ts";
   import type { AppsById } from "#src/ui/shared/app-bars.ts";
@@ -13,6 +14,10 @@
     /** The bar the cards are narrowed to, or null for the whole period */
     bar: ReportBar | null;
     appsById: AppsById;
+    /** Whether the period holds today */
+    isCurrent: boolean;
+    /** The period the report is set against */
+    previous: Period;
   }
 
   const props: Props = $props();
@@ -41,7 +46,7 @@
 {#if hasCards}
   <Grid class="pair">
     {#if time}
-      <BarCard bars={time.bars}>
+      <BarCard bars={time.bars} titleTip={time.titleTip}>
         {#snippet caption()}App time · {focus}{/snippet}
         {#snippet title()}{time.title}{/snippet}
       </BarCard>

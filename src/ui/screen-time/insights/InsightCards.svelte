@@ -4,6 +4,7 @@
   import { appName } from "#src/ui/shared/app-bars.ts";
   import type { AppsById } from "#src/ui/shared/app-bars.ts";
   import type { InsightsView } from "#src/ui/view.ts";
+  import type { Period } from "#src/core/usage/span/period.ts";
   import { StackPanel } from "winui-svelte/components";
 
   interface Props {
@@ -11,6 +12,10 @@
     appsById: AppsById;
     /** The bar of the period's chart that is picked, or null */
     pickedBar: number | null;
+    /** Whether the period holds today */
+    isCurrent: boolean;
+    /** The period the report is set against */
+    previous: Period;
   }
 
   const props: Props = $props();
@@ -27,7 +32,7 @@
 </script>
 
 <StackPanel class="cards">
-  <AppCards appsById={props.appsById} {bar} {report} />
+  <AppCards appsById={props.appsById} {bar} isCurrent={props.isCurrent} previous={props.previous} {report} />
   {#if suggestedApp}
     <SuggestionCard
       appName={appName({

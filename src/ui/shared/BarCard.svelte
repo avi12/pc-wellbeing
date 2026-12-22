@@ -33,6 +33,8 @@
     bars: readonly Bar[];
     /** The amount a full bar stands for; the longest bar by default, so a filtered list keeps its scale when given */
     maximum?: number;
+    /** Shown on hovering the title: the dates behind a "yesterday" in it */
+    titleTip?: string | null;
     /** A control beside the title, such as a search box */
     action?: Snippet;
     /** What shows when there are no bars */
@@ -84,7 +86,7 @@
   <StackPanel class="head-words">
     <TextBlock class="quiet small strong">{@render props.caption()}</TextBlock>
     <Grid class="title-row">
-      <TextBlock class="card-title" {@attach liveRegion({ priority: LivePriority.POLITE })} automationHeadingLevel={AutomationHeadingLevel.Level2}>{@render props.title()}</TextBlock>
+      <TextBlock class="card-title" {@attach liveRegion({ priority: LivePriority.POLITE })} automationHeadingLevel={AutomationHeadingLevel.Level2} toolTip={props.titleTip ?? undefined}>{@render props.title()}</TextBlock>
       {#if props.action}
         <StackPanel class="action">{@render props.action()}</StackPanel>
       {/if}

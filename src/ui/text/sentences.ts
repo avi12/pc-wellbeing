@@ -1,17 +1,32 @@
 import { shortDuration } from "#src/core/duration.ts";
 import type { AppFigure } from "#src/core/report/report.ts";
-import type { Period } from "#src/core/usage/span/period.ts";
+import type { Span } from "#src/core/usage/span/spans.ts";
 import { comparedLabel, perDayLabel, timesLabel } from "#src/ui/text/amounts.ts";
-import { insightsBeforeLabel } from "#src/ui/text/periods.ts";
+import { beforeName } from "#src/ui/text/periods.ts";
 
-/** "You spent 9h 10m in Discord, 1h 5m more than Sunday" */
-export function appTimeSentence({ app, name, period }: { app: AppFigure; name: string; period: Period }) {
+/** Whether an app's time differs from the period before, so its sentence says by how much */
+export function hasTimeChange({ milliseconds, millisecondsBefore }: AppFigure) {
+  return millisecondsBefore !== null && millisecondsBefore !== 0 && milliseconds !== millisecondsBefore;
+}
+
+/** "You spent 9h 10m in Discord, 1h 5m more than yesterday" */
+export function appTimeSentence({
+  app,
+  name,
+  span,
+  isCurrent
+}: {
+  app: AppFigure;
+  name: string;
+  span: Span;
+  isCurrent: boolean;
+}) {
   const { milliseconds, millisecondsBefore } = app;
   const spent = dayAppTimeSentence({
     milliseconds,
     name
   });
-  const hasChange = millisecondsBefore !== null && millisecondsBefore !== 0 && milliseconds !== millisecondsBefore;
+  const hasChange = hasTimeChange(app) && millisecondsBefore !== null;
   if (!hasChange) {
     return spent;
   }
@@ -20,7 +35,10 @@ export function appTimeSentence({ app, name, period }: { app: AppFigure; name: s
   const change = comparedLabel({
     amount: shortDuration(Math.abs(difference)),
     isMore: difference > 0,
-    before: insightsBeforeLabel(period)
+    before: beforeName({
+      span,
+      isCurrent
+    })
   });
   return `${spent}, ${change}`;
 }

@@ -105,7 +105,7 @@
         <StackPanel class="body enter">
           <SummaryCard act={props.act} {insights} isAiSummaryOn={props.view.isAiSummaryOn} model={props.view.model} openSettings={props.openSettings} summarySource={props.view.summarySource} />
           {@render figures()}
-          <InsightCards {appsById} {insights} {pickedBar} />
+          <InsightCards {appsById} {insights} isCurrent={screenTime.isCurrent} {pickedBar} previous={screenTime.previous} />
           {@render apps()}
         </StackPanel>
       </ScrollViewer>
