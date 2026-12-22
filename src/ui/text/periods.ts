@@ -38,6 +38,8 @@ interface SpanWords {
   readonly lastOne: string;
   /** The period before a past one: "the previous day", "the week before" */
   readonly before: string;
+  /** Whether "yesterday" and "the previous day" hide a date worth showing on hover; "last week" says enough */
+  readonly isBeforeDated: boolean;
   /** What Previous reads from the current period, when it has a name of its own: "Yesterday" */
   readonly previousFromCurrent: string | null;
   /** A period by its dates: "Dec 7 – Dec 13" */
@@ -61,6 +63,7 @@ const SPAN_WORDS = {
     current: TODAY_LABEL,
     lastOne: "yesterday",
     before: "the previous day",
+    isBeforeDated: true,
     previousFromCurrent: YESTERDAY_LABEL,
     label: ({ first }) => dateLabel(first),
     shortLabel: dayOfMonthLabel,
@@ -76,6 +79,7 @@ const SPAN_WORDS = {
     current: THIS_WEEK,
     lastOne: "last week",
     before: "the week before",
+    isBeforeDated: false,
     previousFromCurrent: null,
     label: rangeLabel,
     shortLabel: dayOfMonthLabel,
@@ -87,6 +91,7 @@ const SPAN_WORDS = {
     current: "This month",
     lastOne: "last month",
     before: "the month before",
+    isBeforeDated: false,
     previousFromCurrent: null,
     label: ({ first }) => monthLabel(first),
     shortLabel: shortMonthLabel,
@@ -98,6 +103,7 @@ const SPAN_WORDS = {
     current: "This year",
     lastOne: "last year",
     before: "the year before",
+    isBeforeDated: false,
     previousFromCurrent: null,
     label: ({ first }) => yearLabel(first),
     shortLabel: yearLabel,
@@ -109,6 +115,7 @@ const SPAN_WORDS = {
     current: "These years",
     lastOne: "the years before",
     before: "the years before",
+    isBeforeDated: false,
     previousFromCurrent: null,
     label: yearsLabel,
     shortLabel: yearLabel,
@@ -132,9 +139,10 @@ export function beforeName({ span, isCurrent }: { span: Span; isCurrent: boolean
   return isCurrent ? words.lastOne : words.before;
 }
 
-/** "Compared with Mon, 21 Dec": the dates behind "yesterday" or "the week before", on hover */
+/** "Compared with Mon, 21 Dec": the date behind "yesterday" or "the previous day", on hover; null for other spans */
 export function comparedWithLabel(previous: Period) {
-  return `Compared with ${SPAN_WORDS[previous.span].label(previous)}`;
+  const words = SPAN_WORDS[previous.span];
+  return words.isBeforeDated ? `Compared with ${words.label(previous)}` : null;
 }
 
 /** "week": what a span's period is called in a sentence */
