@@ -43,8 +43,8 @@ const RECOVERED: Limits = {
   processBytes: 768 * BYTES_PER_MB
 };
 
-/** Whether a reading is past all of `limits` */
-function isWithin({ reading, limits }: { reading: MemoryReading; limits: Limits }) {
+/** Whether a reading is on the safe side of every one of `limits` */
+function isClearOf({ reading, limits }: { reading: MemoryReading; limits: Limits }) {
   return (
     reading.freeBytes >= reading.totalBytes * limits.freeShare &&
     reading.freeBytes >= limits.freeBytes &&
@@ -57,7 +57,7 @@ function isWithin({ reading, limits }: { reading: MemoryReading; limits: Limits 
  * the reading clears `RECOVERED`
  */
 export function decideCaching({ reading, isLowSoFar }: { reading: MemoryReading; isLowSoFar: boolean }) {
-  const isLow = !isWithin({
+  const isLow = !isClearOf({
     reading,
     limits: isLowSoFar ? RECOVERED : LOW
   });

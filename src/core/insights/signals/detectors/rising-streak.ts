@@ -5,8 +5,8 @@ import {
   MIN_DAILY_CHANGE_MS,
   STREAK_MAX_DIP,
   STREAK_MIN_STEPS,
-  STREAK_STEP,
-  STREAK_TOTAL
+  STREAK_MIN_TOTAL_RISE,
+  STREAK_STEP
 } from "#src/core/insights/signals/thresholds.ts";
 import type { PeriodUsage } from "#src/core/usage/span/period-usage.ts";
 
@@ -62,7 +62,10 @@ function streaksFrom({ first, times }: { first: number; times: readonly number[]
   })
     .filter(({ index, step }) => {
       const rise = (times[index] ?? 0) - base;
-      return step >= STREAK_STEP && index - first >= STREAK_MIN_STEPS && rise >= MIN_DAILY_CHANGE_MS;
+      const isSteepEnough = step >= STREAK_STEP;
+      const isLongEnough = index - first >= STREAK_MIN_STEPS;
+      const hasRisenEnough = rise >= MIN_DAILY_CHANGE_MS;
+      return isSteepEnough && isLongEnough && hasRisenEnough;
     })
     .map(
       ({ index }) =>
@@ -95,7 +98,7 @@ export function detectRisingStreak({ days }: PeriodUsage) {
 
   const firstDay = days[strongest.first];
   const lastDay = days[strongest.last];
-  const isWeak = strongest.share < STREAK_TOTAL;
+  const isWeak = strongest.share < STREAK_MIN_TOTAL_RISE;
   if (isWeak || firstDay === undefined || lastDay === undefined) {
     return null;
   }

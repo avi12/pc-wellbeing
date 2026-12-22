@@ -30,8 +30,8 @@ export const STREAK_STEP = 0.1;
 export const STREAK_MAX_DIP = 0.2;
 /** Days of a streak after its first */
 export const STREAK_MIN_STEPS = 3;
-/** The whole rise of a streak */
-export const STREAK_TOTAL = 0.3;
+/** Share a whole streak must rise by, from its first day to its last */
+export const STREAK_MIN_TOTAL_RISE = 0.3;
 
 /** Share of a change one category must explain to be named as its reason */
 export const DRIVER_SHARE = 0.5;

@@ -1,11 +1,9 @@
 import { z } from "#src/core/zod.ts";
 
+const LOWER_CASE_FILE_NAME_WITHOUT_FOLDER = /^[^\\/:*?"<>|A-Z]+$/u;
+
 /** The id an app is stored under: its executable's name, in lower case, which stays when an update moves it */
-export const appIdSchema = z
-  .string()
-  // A file name, in lower case: no folder, nothing Windows forbids in a name
-  .regex(/^[^\\/:*?"<>|A-Z]+$/u)
-  .brand("AppId");
+export const appIdSchema = z.string().regex(LOWER_CASE_FILE_NAME_WITHOUT_FOLDER).brand("AppId");
 export type AppId = z.infer<typeof appIdSchema>;
 
 /** The full path of an app's executable, as Windows reports the process behind a window */

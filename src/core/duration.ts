@@ -20,12 +20,12 @@ export function isoTimeOf(moment: Temporal.Instant | Temporal.ZonedDateTime) {
 export const timestampSchema = z.number().int().nonnegative().brand("Timestamp");
 export type Timestamp = z.infer<typeof timestampSchema>;
 
-/** A moment as a `Timestamp` */
+/** A moment as a `Timestamp`, dropping anything finer than a millisecond */
 export function timestampOf(moment: Temporal.Instant | Temporal.ZonedDateTime) {
   return timestampSchema.parse(moment.epochMilliseconds);
 }
 
-/** The moment of a `Timestamp` */
+/** A `Timestamp` back as a Temporal moment, for calendar and time zone maths */
 export function instantOf(timestamp: Timestamp) {
   return Temporal.Instant.fromEpochMilliseconds(timestamp);
 }

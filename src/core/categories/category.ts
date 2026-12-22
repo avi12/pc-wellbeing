@@ -27,8 +27,7 @@ export const Category = {
 export const categorySchema = z.enum(Category);
 export type Category = z.infer<typeof categorySchema>;
 
-// Where game stores install: an app under one of these is a game even when its name is in no list
-const GAME_FOLDERS = [
+const GAME_STORE_INSTALL_FOLDERS = [
   String.raw`\steamapps\common`,
   String.raw`\epic games`,
   String.raw`\gog games`,
@@ -133,7 +132,7 @@ export const CATEGORY_DETAILS = {
   [Category.GAMING]: {
     executables:
       "steam,steamwebhelper,epicgameslauncher,battle.net,riotclientux,leagueclientux,league of legends,valorant-win64-shipping,galaxyclient,eadesktop,ubisoftconnect,upc,xboxpcapp,gamebar,minecraft,minecraft.windows,minecraftlauncher,robloxplayerbeta,cs2,dota2,gta5,fortniteclient-win64-shipping,overwatch,playnite.desktopapp,playnite.fullscreenapp,retroarch,dolphin",
-    folders: GAME_FOLDERS,
+    folders: GAME_STORE_INSTALL_FOLDERS,
     isNamed: true,
     isVague: false,
     focusRank: 5
