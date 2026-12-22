@@ -27,8 +27,13 @@
     select(day: DayKey): void;
   }
 
+  /** How long after the opener the flyout's cells are built: past the day's first layout, well before a click */
+  const CELLS_DELAY_MS = 50;
+
   const props: Props = $props();
   let isOpen = $state(false);
+  /** Whether the flyout's cells exist: they are built just after the opener, so a switch to a day lays out without them */
+  let isBuilt = $state(false);
   let mode = $state<CalendarMode>(CalendarMode.DAYS);
   let slide = $state<Slide>(Slide.NONE);
 
@@ -83,6 +88,13 @@
     })
   );
   const hasBusiest = $derived(busiest !== undefined && details.hasBusiest);
+
+  $effect(() => {
+    const timer = setTimeout(() => {
+      isBuilt = true;
+    }, CELLS_DELAY_MS);
+    return () => clearTimeout(timer);
+  });
 
   function showMonth(monthStart: DayKey) {
     return props.act({
@@ -140,6 +152,7 @@
   class="tabular" automationId={CalendarId.PICK_DAY} automationName={pickDayLabel(shortDateLabel(props.day))} onclick={() => {
     mode = CalendarMode.DAYS;
     slide = Slide.NONE;
+    isBuilt = true;
     isOpen = true;
   }}>
   <StackPanel class="opener">
@@ -148,24 +161,26 @@
   </StackPanel>
   {#snippet flyout()}
     <Flyout flyoutPresenterStyle="calendar-frame" placement={FlyoutPlacementMode.BottomEdgeAlignedRight} bind:open={isOpen}>
-      <StackPanel class="calendar">
-        <CalendarHeader {...steps} onstep={step} onzoom={zoomOut} {title}>{title}</CalendarHeader>
-        <Grid class="body">
-          {#key viewKey}
-            {#if slide === Slide.FROM_RIGHT}
-              <Grid class="from-right">{@render content()}</Grid>
-            {:else if slide === Slide.FROM_LEFT}
-              <Grid class="from-left">{@render content()}</Grid>
-            {:else}
-              <Grid class="enter">{@render content()}</Grid>
-            {/if}
-          {/key}
-        </Grid>
-        <CalendarLegend currentLabel={details.currentLabel} longest={details.longest(shown)} />
-        {#if busiest && hasBusiest}
-          <IconText glyph={Glyph.BUSIEST} isQuiet>Most time: {dateLabel(busiest.day)}, {shortDuration(busiest.milliseconds)}</IconText>
-        {/if}
-      </StackPanel>
+      {#if isBuilt}
+        <StackPanel class="calendar">
+          <CalendarHeader {...steps} onstep={step} onzoom={zoomOut} {title}>{title}</CalendarHeader>
+          <Grid class="body">
+            {#key viewKey}
+              {#if slide === Slide.FROM_RIGHT}
+                <Grid class="from-right">{@render content()}</Grid>
+              {:else if slide === Slide.FROM_LEFT}
+                <Grid class="from-left">{@render content()}</Grid>
+              {:else}
+                <Grid class="enter">{@render content()}</Grid>
+              {/if}
+            {/key}
+          </Grid>
+          <CalendarLegend currentLabel={details.currentLabel} longest={details.longest(shown)} />
+          {#if busiest && hasBusiest}
+            <IconText glyph={Glyph.BUSIEST} isQuiet>Most time: {dateLabel(busiest.day)}, {shortDuration(busiest.milliseconds)}</IconText>
+          {/if}
+        </StackPanel>
+      {/if}
     </Flyout>
   {/snippet}
 </Button>
