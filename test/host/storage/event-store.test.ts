@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 
+import { createCacheRegistry } from "#src/app/usage/finished-days.ts";
 import { createUsageHistory } from "#src/app/usage/usage-history.ts";
 import { HOUR_MS, MINUTE_MS, timestampSchema } from "#src/core/duration.ts";
 import { EventType } from "#src/core/usage/events.ts";
@@ -35,6 +36,7 @@ test("an app that was in front when the app died ends at the last save, not at t
 
   const history = createUsageHistory({
     events,
+    caches: createCacheRegistry(),
     now: () => momentAt(MIDNIGHT + 20 * HOUR_MS)
   });
   assert.equal(history.day(dayKeySchema.parse("2026-12-07")).milliseconds, 20 * MINUTE_MS);

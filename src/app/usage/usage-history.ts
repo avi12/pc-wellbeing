@@ -9,7 +9,7 @@ import type { EventStore } from "#src/host/storage/event-store.ts";
 import { KEPT_DAYS } from "#src/host/storage/event-store.ts";
 
 import { createFinishedDays } from "./finished-days.ts";
-import type { DayRange } from "./finished-days.ts";
+import type { CacheRegistry, DayRange } from "./finished-days.ts";
 
 /** Days back from today that can still change: yesterday's last period may still be running into today */
 const OPEN_DAYS = 1;
@@ -17,10 +17,13 @@ const OPEN_DAYS = 1;
 /** Works out days and apps from the stored events; nothing it says is stored anywhere */
 export function createUsageHistory({
   events,
+  caches,
   now,
   cachedDays = KEPT_DAYS
 }: {
   events: EventStore;
+  /** Where its caches register, to be emptied when memory runs low */
+  caches: CacheRegistry;
   now(): Temporal.ZonedDateTime;
   /** Finished days kept worked out in memory; the oldest goes first */
   cachedDays?: number;
@@ -85,6 +88,7 @@ export function createUsageHistory({
   }
 
   const finishedRows = createFinishedDays<readonly UsageRow[]>({
+    caches,
     cachedDays,
     empty: [],
     workOut: range => Map.groupBy(rowsOf(range), ({ day }) => day),
@@ -105,6 +109,7 @@ export function createUsageHistory({
   }
 
   const finishedCounts = createFinishedDays<DayCounts | null>({
+    caches,
     cachedDays,
     empty: null,
     workOut: range => new Map(countsOf(range).map(counts => [counts.day, counts])),

@@ -3,6 +3,7 @@ import { test } from "node:test";
 
 import { createAppGuard } from "#src/app/limits/app-guard.ts";
 import { createFocus } from "#src/app/limits/focus.ts";
+import { createCacheRegistry } from "#src/app/usage/finished-days.ts";
 import { createUsageHistory } from "#src/app/usage/usage-history.ts";
 import { MINUTE_MS, SECOND_MS, timestampSchema } from "#src/core/duration.ts";
 import { minutesSchema } from "#src/core/limits/app-rules.ts";
@@ -50,6 +51,7 @@ test("a timer counts what was used before the start, pauses the app, and lets it
     apps,
     history: createUsageHistory({
       events,
+      caches: createCacheRegistry(),
       now
     }),
     focus: createFocus({

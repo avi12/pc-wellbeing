@@ -10,7 +10,9 @@ import { createInsights } from "#src/app/report/insights.ts";
 import { createModelAutoInstall } from "#src/app/report/model-auto-install.ts";
 import { createPeriodReader } from "#src/app/report/period-reader.ts";
 import { createAutoUpdate } from "#src/app/update/auto-update.ts";
+import { createCacheRegistry } from "#src/app/usage/finished-days.ts";
 import { createFrontAppReader } from "#src/app/usage/front-app.ts";
+import { createMemoryWatch } from "#src/app/usage/memory-watch.ts";
 import { createUsageHistory } from "#src/app/usage/usage-history.ts";
 import { createUsageRecorder } from "#src/app/usage/usage-recorder.ts";
 import type { WellbeingParts } from "#src/app/wellbeing/parts.ts";
@@ -32,6 +34,7 @@ import { createReportStore } from "#src/host/storage/report-store.ts";
 import { createSettingsStore } from "#src/host/storage/settings-store.ts";
 import { autostartCommand, createAutostart } from "#src/host/system/autostart.ts";
 import { writeTrayIcons } from "#src/host/system/icons/tray-icons.ts";
+import { readMemory } from "#src/host/system/memory.ts";
 import { createMinimizer } from "#src/host/system/minimize.ts";
 import { isConnectionMetered } from "#src/host/system/network-cost.ts";
 import { createRegion } from "#src/host/system/region.ts";
@@ -76,8 +79,10 @@ export function wireHost({
   const region = createRegion(registry);
   const { rules } = region;
   const modelPaths = modelPathsIn(modelFolderOf(dataFolder));
+  const caches = createCacheRegistry();
   const history = createUsageHistory({
     events,
+    caches,
     now
   });
   const focus = createFocus({
@@ -222,6 +227,10 @@ export function wireHost({
   return {
     database,
     region,
+    memory: createMemoryWatch({
+      caches,
+      read: readMemory
+    }),
     insights,
     model,
     updates,

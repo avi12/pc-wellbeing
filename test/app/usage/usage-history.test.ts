@@ -2,8 +2,10 @@ import assert from "node:assert/strict";
 import type { TestContext } from "node:test";
 import { test } from "node:test";
 
+import { createCacheRegistry } from "#src/app/usage/finished-days.ts";
 import { createUsageHistory } from "#src/app/usage/usage-history.ts";
 import { DAY_MS, HOUR_MS, MINUTE_MS, timestampSchema } from "#src/core/duration.ts";
+import { CacheAction } from "#src/core/memory-pressure.ts";
 import { EventType } from "#src/core/usage/events.ts";
 import { addDays } from "#src/core/usage/week.ts";
 import { createEventStore } from "#src/host/storage/event-store.ts";
@@ -70,10 +72,12 @@ test("a finished day is worked out once, and reads the same as worked out afresh
   }
   const history = createUsageHistory({
     events,
+    caches: createCacheRegistry(),
     now
   });
   const fresh = createUsageHistory({
     events,
+    caches: createCacheRegistry(),
     now,
     cachedDays: 0
   });
@@ -106,6 +110,7 @@ test("no more finished days are kept than asked, the oldest going first", contex
   const { events, counted } = storeWithUsage(context);
   const history = createUsageHistory({
     events,
+    caches: createCacheRegistry(),
     now: () => momentAt(TODAY_MS),
     cachedDays: 3
   });
@@ -134,6 +139,7 @@ test("a publish loads each range of days once", context => {
   const { events, counted } = storeWithUsage(context);
   const history = createUsageHistory({
     events,
+    caches: createCacheRegistry(),
     now: () => momentAt(TODAY_MS)
   });
   const today = dayOf(USED_DAYS - 1);
@@ -172,6 +178,7 @@ test("unlocks and notifications count on the local day they happened", context =
   });
   const history = createUsageHistory({
     events: store,
+    caches: createCacheRegistry(),
     now: () => momentAt(TODAY_MS)
   });
   const counts = history.countsBetween({
@@ -197,4 +204,38 @@ test("unlocks and notifications count on the local day they happened", context =
     }),
     counts.slice(1)
   );
+});
+
+test("memory running low drops the kept days and keeps no more until it recovers", context => {
+  const { events, counted } = storeWithUsage(context);
+  const caches = createCacheRegistry();
+  const history = createUsageHistory({
+    events,
+    caches,
+    now: () => momentAt(TODAY_MS)
+  });
+  const day = dayOf(0);
+  const range = {
+    from: day,
+    to: day
+  };
+  function loadsOf() {
+    const before = counted.loads;
+    history.between(range);
+    return counted.loads - before;
+  }
+
+  assert.equal(loadsOf(), 1, "worked out the first time");
+  assert.equal(loadsOf(), 0, "then kept");
+
+  caches.apply(CacheAction.DROP);
+  assert.equal(loadsOf(), 1, "dropped");
+  assert.equal(loadsOf(), 1, "and not kept while memory stays low");
+
+  caches.apply(CacheAction.PAUSE);
+  assert.equal(loadsOf(), 1);
+
+  caches.apply(CacheAction.KEEP);
+  assert.equal(loadsOf(), 1, "worked out once more");
+  assert.equal(loadsOf(), 0, "then kept again");
 });
