@@ -16,7 +16,7 @@ const CHECK_EVERY_MS = 6 * HOUR_MS;
 /** A check that failed, offline or a damaged download, is tried again sooner */
 const RETRY_AFTER_MS = 30 * MINUTE_MS;
 
-/** The message a failed check shows */
+/** The message a failed check shows: an error's own message, or anything else thrown as text */
 function messageOf(error: unknown) {
   const isError = error instanceof Error;
   return isError ? error.message : String(error);

@@ -108,11 +108,10 @@ export function wireHost({
     onChange: () => wellbeing.publish()
   });
 
-  // The period of the report the last notice told of, opened when it is clicked; any other notice clears it
-  let reportedPeriod: Period | null = null;
+  let periodOfLastReportNotice: Period | null = null;
 
   function notify(notice: TrayNotice) {
-    reportedPeriod = null;
+    periodOfLastReportNotice = null;
     tray.notify({
       ...notice,
       isSilent: true
@@ -145,7 +144,7 @@ export function wireHost({
     rules,
     notifyReport({ notice, period }) {
       notify(notice);
-      reportedPeriod = period;
+      periodOfLastReportNotice = period;
     },
     onChange: () => wellbeing.publish(),
     onError: logError,
@@ -214,8 +213,8 @@ export function wireHost({
     wellbeing,
     parts,
     openNotice() {
-      if (reportedPeriod !== null) {
-        wellbeing.showPeriod(reportedPeriod);
+      if (periodOfLastReportNotice !== null) {
+        wellbeing.showPeriod(periodOfLastReportNotice);
       }
 
       session.show();

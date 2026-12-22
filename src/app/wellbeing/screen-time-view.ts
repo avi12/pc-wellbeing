@@ -18,7 +18,7 @@ const NO_FIGURES: PeriodFigures = {
   notifications: 0
 };
 
-/** The period a selection shows */
+/** The period a selection shows: of its span, around its day, or today when it follows today */
 export function periodOfSelection({
   selection,
   rules,

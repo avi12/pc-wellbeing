@@ -66,14 +66,13 @@ export function yearPickerOf({
     day: yearStart,
     rules
   });
-  // Only measured days are read: the others hold nothing
-  const from = firstDay > block.first ? firstDay : block.first;
-  const to = today < block.last ? today : block.last;
-  const isAnyMeasured = from <= to;
+  const firstMeasuredDay = firstDay > block.first ? firstDay : block.first;
+  const lastMeasuredDay = today < block.last ? today : block.last;
+  const isAnyMeasured = firstMeasuredDay <= lastMeasuredDay;
   const rows = isAnyMeasured
     ? history.between({
-        from,
-        to
+        from: firstMeasuredDay,
+        to: lastMeasuredDay
       })
     : [];
   return {

@@ -84,7 +84,8 @@ export function createFinishedDays<Value>({
   function knownDays() {
     const time = now();
     const context = `${time.timeZoneId} ${dayKeyOf(time)}`;
-    if (context !== knownContext) {
+    const hasDayOrTimeZoneChanged = context !== knownContext;
+    if (hasDayOrTimeZoneChanged) {
       known.clear();
       knownContext = context;
     }

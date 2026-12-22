@@ -34,7 +34,7 @@ export function createActionHandler({
     now
   } = parts;
 
-  /** The period the screen time page shows */
+  /** The period the screen time page shows, as of today */
   function shownPeriod() {
     return periodOfSelection({
       selection,
@@ -47,11 +47,15 @@ export function createActionHandler({
     work.catch(onError);
   }
 
+  function onWriterChanged() {
+    model.recheck();
+    runQuietly(insights.job.check().then(insights.writeWaitingSummaries));
+  }
+
   /** What each action does; a new kind fails to compile until it is here */
   const handlers: { [Kind in ActionKind]: (action: ActionOf<Kind>) => void } = {
     [ActionKind.SHOW_PERIOD](action) {
-      // The period that holds today follows today on when the day changes
-      const isCurrent = isInPeriod({
+      const shouldFollowToday = isInPeriod({
         period: periodOf({
           span: action.span,
           day: action.day,
@@ -60,7 +64,7 @@ export function createActionHandler({
         day: dayKeyOf(now())
       });
       selection.span = action.span;
-      selection.anchor = isCurrent ? null : action.day;
+      selection.anchor = shouldFollowToday ? null : action.day;
       selection.shownMonth = null;
     },
     [ActionKind.SHOW_MONTH](action) {
@@ -96,15 +100,11 @@ export function createActionHandler({
     },
     [ActionKind.SET_AI_SUMMARIES](action) {
       aiSummaries.set(action.isOn);
-      model.recheck();
-      // A report waiting for a writer may have one now
-      runQuietly(insights.job.check().then(insights.writeWaitingSummaries));
+      onWriterChanged();
     },
     [ActionKind.SET_SUMMARY_SOURCE](action) {
       summarySource.set(action.source);
-      model.recheck();
-      // A report waiting for a writer may have one now
-      runQuietly(insights.job.check().then(insights.writeWaitingSummaries));
+      onWriterChanged();
     },
     [ActionKind.SET_AUTOSTART](action) {
       autostart.setEnabled(action.isEnabled);

@@ -16,7 +16,7 @@ import type { PeriodReader } from "./period-reader.ts";
 import { createReportJob } from "./report-job.ts";
 import { reportNotice } from "./report-notice.ts";
 
-/** Whether two periods are the same one */
+/** Whether `one` is set and is the same span from the same first day as `other` */
 function isSamePeriod({ one, other }: { one: Period | null; other: Period }) {
   return one !== null && one.span === other.span && one.first === other.first;
 }
@@ -54,14 +54,13 @@ export function createInsights({
   onError(error: unknown): void;
   now(): Temporal.ZonedDateTime;
 }) {
-  // The summary being written, with what cancels it, and the period the user asked for and could not get
-  let writing: {
+  let summaryInProgress: {
     period: Period;
     controller: AbortController;
   } | null = null;
-  let failedPeriod: Period | null = null;
-  // Periods whose summary was started on its own this run, so a failing one is not tried again on every view
-  const autoWritten = new Set<string>();
+  let periodWhoseSummaryFailed: Period | null = null;
+  // Kept for the whole run, so a failing summary is not tried again on every view
+  const periodsAutoWrittenThisRun = new Set<string>();
 
   function isCurrent(period: Period) {
     return isInPeriod({
@@ -73,7 +72,7 @@ export function createInsights({
   /** The summary of `period`, or null when its writing was cancelled */
   async function write(period: Period) {
     const controller = new AbortController();
-    writing = {
+    summaryInProgress = {
       period,
       controller
     };
@@ -91,14 +90,14 @@ export function createInsights({
 
       throw error;
     } finally {
-      writing = null;
+      summaryInProgress = null;
       onChange();
     }
   }
 
   function isWritingPeriod(period: Period) {
     return isSamePeriod({
-      one: writing?.period ?? null,
+      one: summaryInProgress?.period ?? null,
       other: period
     });
   }
@@ -109,20 +108,20 @@ export function createInsights({
       return;
     }
 
-    autoWritten.add(keyOf(period));
-    writing?.controller.abort();
+    periodsAutoWrittenThisRun.add(keyOf(period));
+    summaryInProgress?.controller.abort();
   }
 
   /** Writes, or writes again, the summary of a period that is over */
   async function rewriteSummary(period: Period) {
-    const canWrite = !isCurrent(period) && writing === null && writer.canWrite();
+    const canWrite = !isCurrent(period) && summaryInProgress === null && writer.canWrite();
     if (!canWrite) {
       return;
     }
 
-    failedPeriod = null;
+    periodWhoseSummaryFailed = null;
     const summary = await write(period).catch((error: unknown) => {
-      failedPeriod = period;
+      periodWhoseSummaryFailed = period;
       throw error;
     });
     const isCancelled = summary === null;
@@ -161,14 +160,14 @@ export function createInsights({
       !hasSummary &&
       setting.isOn() &&
       !isCurrent(period) &&
-      writing === null &&
+      summaryInProgress === null &&
       writer.canWrite() &&
-      !autoWritten.has(key);
+      !periodsAutoWrittenThisRun.has(key);
     if (!shouldWrite) {
       return;
     }
 
-    autoWritten.add(key);
+    periodsAutoWrittenThisRun.add(key);
     rewriteSummary(period).catch(onError);
   }
 
@@ -233,7 +232,7 @@ export function createInsights({
         isCurrent: isCurrent(period),
         isWriting: isWritingPeriod(period),
         hasWriteFailed: isSamePeriod({
-          one: failedPeriod,
+          one: periodWhoseSummaryFailed,
           other: period
         }),
         /** When the span's next report comes on its own; null for a span with no schedule */

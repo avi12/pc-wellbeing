@@ -32,15 +32,15 @@ export function startHost({
   insights.start();
   model.start();
   updates.start();
-  // A changed region changes how dates read and where the week starts: the window shows it at once
-  const lookTimer = setInterval(() => {
+  const regionAndMemoryTimer = setInterval(() => {
     memory.check();
 
-    if (region.refresh()) {
+    const hasRegionChanged = region.refresh();
+    if (hasRegionChanged) {
       wellbeing.publish();
     }
   }, REGION_CHECK_MS);
-  lookTimer.unref();
+  regionAndMemoryTimer.unref();
 
   return {
     done,
@@ -54,7 +54,7 @@ export function startHost({
       insights.stop();
       model.stop();
       recorder.stop();
-      clearInterval(lookTimer);
+      clearInterval(regionAndMemoryTimer);
       session.close();
       tray.remove();
       database.close();
