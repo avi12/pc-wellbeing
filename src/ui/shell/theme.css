@@ -63,6 +63,22 @@
   animation: enter 280ms cubic-bezier(0.16, 1, 0.3, 1) both;
 }
 
+/* A chart's other bars or days fade back while one is picked */
+@keyframes dim {
+  from {
+    opacity: 1;
+  }
+
+  to {
+    opacity: 0.35;
+  }
+}
+
+.dimmed {
+  opacity: 0.35;
+  animation: dim 160ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
 /* Chart bars glide to a new height */
 /* interpolate-size lets the glide follow a height written inline per bar, not only one from a rule */
 .grow {
@@ -77,5 +93,9 @@
 
   .grow {
     transition: none;
+  }
+
+  .dimmed {
+    animation: none;
   }
 }

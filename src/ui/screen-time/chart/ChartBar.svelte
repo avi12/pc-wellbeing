@@ -1,5 +1,6 @@
 <script lang="ts">
   import { BarLook } from "#src/ui/screen-time/chart/bar-look.ts";
+  import { BarSize } from "#src/ui/screen-time/chart/bar-size.ts";
   import { SUBTLE_HOVER } from "#src/ui/shared/hover.ts";
   import { Border, Button, Grid } from "winui-svelte/components";
 
@@ -12,38 +13,52 @@
     /** What the bar says, in its tooltip and to screen readers */
     summary: string;
     look: BarLook;
-    /** The width the bar takes in its row, and the width of the bar drawn in it */
-    width: number;
-    barWidth: number;
+    /** How wide the bar is drawn; the slot's width is its chart's */
+    size: BarSize;
     automationId: string;
     onpick(): void;
   }
 
   const props: Props = $props();
   const isUnused = $derived(props.share === 0);
+  const isDimmed = $derived(props.look === BarLook.DIMMED);
   const height = $derived(`${Math.max(Math.round(props.share * PLOT_HEIGHT), MIN_BAR_HEIGHT)}px`);
-  const width = $derived(`${props.width}px`);
-  const barWidth = $derived(`${props.barWidth}px`);
 </script>
 
+{#snippet fill(isDimmed: boolean)}
+  {#if isDimmed}
+    <Border style:height class="bar grow dimmed" />
+  {:else}
+    <Border style:height class="bar grow" />
+  {/if}
+{/snippet}
+
+{#snippet plot(isDimmed: boolean)}
+  {#if props.size === BarSize.HOUR}
+    <Grid class="plot hour">{@render fill(isDimmed)}</Grid>
+  {:else if props.size === BarSize.NARROW}
+    <Grid class="plot narrow">{@render fill(isDimmed)}</Grid>
+  {:else}
+    <Grid class="plot wide">{@render fill(isDimmed)}</Grid>
+  {/if}
+{/snippet}
+
 {#if isUnused}
-  <Grid style:width style:min-width={width} class="slot" automationId={props.automationId} automationName={props.summary} />
+  <Grid class="slot" automationId={props.automationId} automationName={props.summary} />
 {:else if props.look === BarLook.PICKED}
-  <Button style:width style:min-width={width} class="slot" automationId={props.automationId} automationName="{props.summary}, showing its apps" onclick={props.onpick} resources={SUBTLE_HOVER} toolTip={props.summary}>
-    <Grid style:width={barWidth} class="plot"><Border style:height class="bar grow" /></Grid>
-  </Button>
-{:else if props.look === BarLook.DIMMED}
-  <Button style:width style:min-width={width} class="slot" automationId={props.automationId} automationName={props.summary} onclick={props.onpick} resources={SUBTLE_HOVER} toolTip={props.summary}>
-    <Grid style:width={barWidth} class="plot"><Border style:height class="bar grow dimmed" /></Grid>
+  <Button class="slot" automationId={props.automationId} automationName="{props.summary}, showing its apps" onclick={props.onpick} resources={SUBTLE_HOVER} toolTip={props.summary}>
+    {@render plot(false)}
   </Button>
 {:else}
-  <Button style:width style:min-width={width} class="slot" automationId={props.automationId} automationName={props.summary} onclick={props.onpick} resources={SUBTLE_HOVER} toolTip={props.summary}>
-    <Grid style:width={barWidth} class="plot"><Border style:height class="bar grow" /></Grid>
+  <Button class="slot" automationId={props.automationId} automationName={props.summary} onclick={props.onpick} resources={SUBTLE_HOVER} toolTip={props.summary}>
+    {@render plot(isDimmed)}
   </Button>
 {/if}
 
 <style>
+  /* The slot fills the width its chart gives it */
   .slot {
+    justify-self: stretch;
     height: 110px;
     padding: 0;
     border-width: 0;
@@ -54,29 +69,21 @@
     height: 110px;
   }
 
+  .hour {
+    width: 22px;
+  }
+
+  .narrow {
+    width: 16px;
+  }
+
+  .wide {
+    width: 40px;
+  }
+
   .bar {
     align-self: flex-end;
     border-radius: 2px;
     background-color: var(--accent-fill-color-default);
-  }
-
-  /* The other bars fade back while one is picked */
-  .dimmed {
-    opacity: 0.35;
-    animation: dim 160ms cubic-bezier(0.16, 1, 0.3, 1) both;
-
-    @media (prefers-reduced-motion: reduce) {
-      animation: none;
-    }
-  }
-
-  @keyframes dim {
-    from {
-      opacity: 1;
-    }
-
-    to {
-      opacity: 0.35;
-    }
   }
 </style>
