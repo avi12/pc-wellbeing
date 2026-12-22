@@ -105,7 +105,7 @@
       <!-- The insights lead: the summary tops the period, its cards sit under the chart, and the full app list closes it, so the body scrolls as a whole -->
       <ScrollViewer class="body-scroll" horizontalScrollBarVisibility="Disabled" horizontalScrollMode="Disabled">
         <StackPanel class="body enter">
-          <SummaryCard act={props.act} {insights} model={props.view.model} openSettings={props.openSettings} />
+          <SummaryCard act={props.act} {insights} isAiSummaryOn={props.view.isAiSummaryOn} model={props.view.model} openSettings={props.openSettings} summarySource={props.view.summarySource} />
           {@render figures()}
           <InsightCards {appsById} {insights} {pickedBar} />
           {@render apps()}

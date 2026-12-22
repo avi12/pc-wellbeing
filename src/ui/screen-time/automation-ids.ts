@@ -12,7 +12,8 @@ export const ScreenTimeId = {
   HEADLINE: "headline",
   SUMMARY_TEXT: "summary-text",
   REWRITE: "rewrite",
-  GET_MODEL: "get-model",
+  INSTALL_MODEL: "install-model",
+  OPEN_AI_SETTINGS: "open-ai-settings",
   SUGGESTION: "suggestion"
 } as const;
 
