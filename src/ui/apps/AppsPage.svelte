@@ -7,6 +7,8 @@
   import AppRow from "#src/ui/apps/AppRow.svelte";
   import { noMatchLabel, searchApps } from "#src/ui/shared/search/app-search.ts";
   import { Page, PAGE_DETAILS } from "#src/ui/shell/pages.ts";
+  import type { Arrival } from "#src/ui/shell/pages.ts";
+  import { createStagedCount } from "#src/ui/shared/staged-count.svelte.ts";
   import AppSearchBox from "#src/ui/shared/search/AppSearchBox.svelte";
   import { ROW_FADE, ROW_GLIDE } from "#src/ui/shared/motion.ts";
   import { flip } from "svelte/animate";
@@ -22,10 +24,12 @@
     focus: FocusView;
     act: Act;
     /** The app the page was opened on, which its row brings into view and highlights */
-    itemId?: string | null;
+    arrival: Arrival | null;
   }
 
   const LISTED_APPS = 20;
+  /** Rows built at a time: their pickers make them the slowest part of the page */
+  const ROWS_PER_STAGE = 2;
 
   const props: Props = $props();
   let query = $state("");
@@ -35,13 +39,17 @@
       query,
       limit: LISTED_APPS
     });
-    const openedOnApp = props.apps.find(app => app.id === props.itemId);
+    const openedOnApp = props.apps.find(app => app.id === props.arrival?.itemId);
     const isOpenedOnMissing = query === "" && openedOnApp !== undefined && !found.includes(openedOnApp);
     if (isOpenedOnMissing) {
       return [...found, openedOnApp];
     }
 
     return found;
+  });
+  const builtRows = createStagedCount({
+    total: () => shownApps.length,
+    stage: ROWS_PER_STAGE
   });
   const canTakeBreak = $derived(props.focus.isOn && props.focus.breakEnd === null);
   const focusNote = $derived.by(() => {
@@ -90,9 +98,9 @@
     </TextBlock>
     <ScrollViewer class="app-list" horizontalScrollMode="Disabled">
       <StackPanel class="rows">
-        {#each shownApps as app (app.id)}
+        {#each shownApps.slice(0, builtRows.current) as app (app.id)}
           <border transition:fade={ROW_FADE} animate:flip={ROW_GLIDE}>
-            <AppRow act={props.act} {app} isOpenedOn={app.id === props.itemId} />
+            <AppRow act={props.act} {app} arrival={app.id === props.arrival?.itemId ? props.arrival : null} />
           </border>
         {:else}
           <TextBlock class="quiet empty" automationId={AppsId.NO_APPS}>{noMatchLabel(query)}</TextBlock>

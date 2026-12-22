@@ -5,7 +5,7 @@
   import AppsPage from "#src/ui/apps/AppsPage.svelte";
   import SettingsPage from "#src/ui/settings/SettingsPage.svelte";
   import { Page, PAGE_DETAILS, PAGE_ID_PREFIX } from "#src/ui/shell/pages.ts";
-  import type { PageTarget } from "#src/ui/shell/pages.ts";
+  import type { Arrival, PageTarget } from "#src/ui/shell/pages.ts";
   import PageFrame from "#src/ui/shell/PageFrame.svelte";
   import ScreenTimePage from "#src/ui/screen-time/ScreenTimePage.svelte";
   import { VIEW_NAME } from "#src/ui/view.ts";
@@ -13,6 +13,7 @@
   import { displayLocale } from "#src/ui/text/display-locale.svelte.ts";
   import { untrack } from "svelte";
   import type { Snippet } from "svelte";
+  import { SvelteSet } from "svelte/reactivity";
   import { unboxed } from "winui-svelte";
   import { FontIcon, Grid, NavigationView, NavigationViewItem } from "winui-svelte/components";
   import { hostState } from "winui-svelte/state";
@@ -32,13 +33,16 @@
     name: VIEW_NAME
   });
   let page = $state<Page>(Page.SCREEN_TIME);
+  /** The pages opened so far: each is built the first time it is opened, then stays built out of sight */
+  const builtPages = new SvelteSet<Page>([Page.SCREEN_TIME]);
   /** The item the page was opened on, which it brings into view and highlights */
-  let itemId = $state<string | null>(null);
+  let arrival = $state.raw<Arrival | null>(null);
 
   /** Goes to a page, focused on one of its items when the target names one */
-  function open(target: PageTarget) {
-    page = target.page;
-    itemId = target.itemId ?? null;
+  function open({ page: target, itemId }: PageTarget) {
+    builtPages.add(target);
+    page = target;
+    arrival = itemId === undefined ? null : { itemId };
   }
 
   const view = $derived(host.current);
@@ -119,11 +123,11 @@
   {/snippet}
   <Grid class="content">
     {#if view}
-      {#key page}
-        <PageFrame isScrolling={PAGE_DETAILS[page].isScrolling}>
-          {@render PAGE_VIEWS[page](view)}
+      {#each builtPages as built (built)}
+        <PageFrame isScrolling={PAGE_DETAILS[built].isScrolling} isShown={built === page}>
+          {@render PAGE_VIEWS[built](view)}
         </PageFrame>
-      {/key}
+      {/each}
     {/if}
   </Grid>
 </NavigationView>
@@ -133,7 +137,7 @@
 {/snippet}
 
 {#snippet appsPage(shown: ViewState)}
-  <AppsPage {act} apps={shown.apps} focus={shown.focus} {itemId} />
+  <AppsPage {act} apps={shown.apps} {arrival} focus={shown.focus} />
 {/snippet}
 
 {#snippet settingsPage(shown: ViewState)}

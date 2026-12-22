@@ -43,3 +43,8 @@ export interface PageTarget {
   page: Page;
   itemId?: string;
 }
+
+/** One time a page was opened on an item; opening it on the same item again makes a new one */
+export interface Arrival {
+  readonly itemId: string;
+}

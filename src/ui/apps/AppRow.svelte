@@ -9,6 +9,7 @@
   import { z } from "#src/core/zod.ts";
   import AppIcon from "#src/ui/shared/AppIcon.svelte";
   import { newPickAt } from "#src/ui/shared/pick.ts";
+  import type { Arrival } from "#src/ui/shell/pages.ts";
   import { perDayLabel } from "#src/ui/text/amounts.ts";
   import { ActionKind } from "#src/ui/view.ts";
   import { control, focusElement } from "winui-svelte";
@@ -33,8 +34,8 @@
   interface Props {
     app: AppView;
     act: Act;
-    /** Whether the page was opened on this app: the row comes into view, takes focus and lights up briefly */
-    isOpenedOn?: boolean;
+    /** Set when the page was opened on this app: the row comes into view, takes focus and lights up briefly */
+    arrival: Arrival | null;
   }
 
   const props: Props = $props();
@@ -90,30 +91,41 @@
   }
 
   let categoryBox: Focusable | undefined;
+  /** The row's element, once it is in the window */
+  let loadedRow = $state.raw<{
+    startBringIntoView(): void;
+    updateLayout(): void;
+  } | null>(null);
 
-  /** Brings the row into view and focuses its first control once it is in the window, when the page was opened on it */
-  function arrive(row: { startBringIntoView(): void }) {
-    if (!props.isOpenedOn) {
+  // Brings the row into view and focuses its first control each time the page is opened on it
+  $effect(() => {
+    const hasArrived = props.arrival !== null && loadedRow !== null;
+    if (!hasArrived) {
       return;
     }
 
-    row.startBringIntoView();
-    const box = categoryBox;
-    if (box === undefined) {
-      return;
-    }
+    // A page that was out of sight has no layout yet to scroll in
+    loadedRow?.updateLayout();
+    loadedRow?.startBringIntoView();
 
-    focusElement({ control: box });
-  }
+    if (categoryBox !== undefined) {
+      focusElement({ control: categoryBox });
+    }
+  });
 
   const FOCUS_HELP = "Put it away while focus mode is on";
   const REMIND_HELP = "Say every 15 minutes how long you have been in it";
 </script>
 
-<Grid class="row" onloaded={sender => arrive(sender)}>
-  {#if props.isOpenedOn}
-    <Border class="arrival"><Border class="arrival-fill" /></Border>
-  {/if}
+<Grid
+  class="row" onloaded={sender => {
+    loadedRow = sender;
+  }}>
+  {#key props.arrival}
+    {#if props.arrival}
+      <Border class="arrival"><Border class="arrival-fill" /></Border>
+    {/if}
+  {/key}
   <AppIcon name={app.name} icon={app.icon} />
   <StackPanel class="names">
     <TextBlock class="name">{app.name}</TextBlock>
