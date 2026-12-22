@@ -83,11 +83,14 @@ export function createPeriodReader({
     },
     brief(period: Period) {
       const { usage, before } = read(period);
+      const isOver = period.last < dayKeyOf(now());
       return {
         span: period.span,
+        isOver,
         signals: findSignals({
           usage,
-          before,
+          // Half a day always comes short of a whole one: nothing to tell
+          before: isOver ? before : null,
           rules
         })
       } satisfies Brief;

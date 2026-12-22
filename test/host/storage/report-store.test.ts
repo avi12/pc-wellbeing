@@ -5,6 +5,7 @@ import path from "node:path";
 import { DatabaseSync } from "node:sqlite";
 import { test } from "node:test";
 
+import { isoTimeSchema } from "#src/core/duration.ts";
 import { SummarySource } from "#src/core/insights/summary-source.ts";
 import { writtenSummarySchema } from "#src/core/insights/summary.ts";
 import { Span } from "#src/core/usage/span/spans.ts";
@@ -15,6 +16,7 @@ import { createReportStore } from "#src/host/storage/report-store.ts";
 import { openTestDatabase } from "#test/support/database.ts";
 
 const FIRST = dayKeySchema.parse("2026-12-01");
+const WRITTEN_AT = isoTimeSchema.parse("2027-01-01T00:02:00.000Z");
 const SUMMARY = writtenSummarySchema.parse({
   headline: "A steady month",
   text: "Little changed.",
@@ -28,14 +30,16 @@ test("keeps one report a period, apart for each span that starts on the same day
       span: Span.MONTH,
       first: FIRST
     },
-    summary: SUMMARY
+    summary: SUMMARY,
+    writtenAt: WRITTEN_AT
   });
   reports.save({
     period: {
       span: Span.DAY,
       first: FIRST
     },
-    summary: null
+    summary: null,
+    writtenAt: WRITTEN_AT
   });
 
   assert.deepEqual(
@@ -85,6 +89,7 @@ test("moves the weekly reports of older versions over as the reports of their we
     {
       span: Span.WEEK,
       first: "2026-12-07",
+      writtenAt: null,
       summary: {
         ...SUMMARY,
         source: null
@@ -115,13 +120,20 @@ test("keeps the writer of each summary, unknown for the reports of versions that
     first: FIRST
   };
   assert.equal(reports.find(month)?.summary?.source, null);
+  assert.equal(reports.find(month)?.writtenAt, null);
+  assert.deepEqual(reports.dated(), []);
 
   reports.save({
     period: month,
     summary: {
       ...SUMMARY,
       source: SummarySource.LOCAL
-    }
+    },
+    writtenAt: WRITTEN_AT
   });
   assert.equal(reports.find(month)?.summary?.source, SummarySource.LOCAL);
+  assert.deepEqual(
+    reports.dated().map(({ writtenAt }) => writtenAt),
+    [WRITTEN_AT]
+  );
 });

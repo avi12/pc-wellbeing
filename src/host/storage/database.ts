@@ -52,6 +52,7 @@ const SCHEMA = `
     headline TEXT,
     summary TEXT,
     source TEXT,
+    written_at TEXT,
     PRIMARY KEY (span, first)
   ) STRICT;
   CREATE TABLE IF NOT EXISTS ${Table.SETTINGS} (
@@ -60,8 +61,8 @@ const SCHEMA = `
   ) STRICT;
 `;
 
-/** The reports' column of the writer that wrote each summary, which older versions lack */
-const REPORT_SOURCE = "source";
+/** The reports' columns older versions lack: the writer that wrote each summary, and when */
+const LATER_REPORT_COLUMNS = ["source", "written_at"] as const;
 
 /** The table of weekly reports before reports were kept for a period of any span */
 const LEGACY_REPORTS = "reports";
@@ -84,16 +85,15 @@ function moveLegacyReports(database: DatabaseSync) {
   );
 }
 
-/** Gives the reports of older versions the column of the writer that wrote each one, unknown for them */
-function addReportSource(database: DatabaseSync) {
-  const source = database
-    .prepare(`SELECT name FROM pragma_table_info('${Table.REPORTS}') WHERE name = :name`)
-    .get({ name: REPORT_SOURCE });
-  if (source !== undefined) {
-    return;
+/** Gives the reports of older versions the columns they lack, unknown for them */
+function addLaterReportColumns(database: DatabaseSync) {
+  const select = database.prepare(`SELECT name FROM pragma_table_info('${Table.REPORTS}') WHERE name = :name`);
+  for (const name of LATER_REPORT_COLUMNS) {
+    const isMissing = select.get({ name }) === undefined;
+    if (isMissing) {
+      database.exec(`ALTER TABLE ${Table.REPORTS} ADD COLUMN ${name} TEXT`);
+    }
   }
-
-  database.exec(`ALTER TABLE ${Table.REPORTS} ADD COLUMN ${REPORT_SOURCE} TEXT`);
 }
 
 /** Opens the app's one database in `folder`, and creates it the first time */
@@ -101,7 +101,7 @@ export function openDatabase(folder: DataFolder) {
   mkdirSync(folder, { recursive: true });
   const database = new DatabaseSync(path.join(folder, FILE_NAME));
   database.exec(SCHEMA);
-  addReportSource(database);
+  addLaterReportColumns(database);
   moveLegacyReports(database);
   return database;
 }

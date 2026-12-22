@@ -1,5 +1,6 @@
 import type { TrayNotice } from "#src/app/limits/notice-text.ts";
 import { isoTimeOf } from "#src/core/duration.ts";
+import { isInterim } from "#src/core/insights/interim.ts";
 import { nextReportTime } from "#src/core/report/schedule.ts";
 import { isInPeriod } from "#src/core/usage/span/period.ts";
 import type { Period } from "#src/core/usage/span/period.ts";
@@ -12,6 +13,7 @@ import type { SummaryWriter } from "#src/host/ai/summary-writer.ts";
 import type { ReportStore } from "#src/host/storage/report-store.ts";
 import type { SettingsStore } from "#src/host/storage/settings-store.ts";
 
+import { createInterimJob } from "./interim-job.ts";
 import type { PeriodReader } from "./period-reader.ts";
 import { createReportJob } from "./report-job.ts";
 import { reportNotice } from "./report-notice.ts";
@@ -61,6 +63,7 @@ export function createInsights({
   let periodWhoseSummaryFailed: Period | null = null;
   // Kept for the whole run, so a failing summary is not tried again on every view
   const periodsAutoWrittenThisRun = new Set<string>();
+  const periodsCancelledThisRun = new Set<string>();
 
   function isCurrent(period: Period) {
     return isInPeriod({
@@ -102,24 +105,29 @@ export function createInsights({
     });
   }
 
-  /** Stops writing the summary of `period`, saving nothing, and keeps it from being written again on view */
+  /** Stops writing the summary of `period`, saving nothing, and keeps that of a finished one from being written on its own */
   function cancelSummary(period: Period) {
     if (!isWritingPeriod(period)) {
       return;
     }
 
-    periodsAutoWrittenThisRun.add(keyOf(period));
+    if (!isCurrent(period)) {
+      periodsAutoWrittenThisRun.add(keyOf(period));
+      periodsCancelledThisRun.add(keyOf(period));
+    }
+
     summaryInProgress?.controller.abort();
   }
 
-  /** Writes, or writes again, the summary of a period that is over */
+  /** Writes, or writes again, the summary of a period: all of it, or the start of one that is still going on */
   async function rewriteSummary(period: Period) {
-    const canWrite = !isCurrent(period) && summaryInProgress === null && writer.canWrite();
+    const canWrite = summaryInProgress === null && writer.canWrite();
     if (!canWrite) {
       return;
     }
 
     periodWhoseSummaryFailed = null;
+    const writtenAt = isoTimeOf(now());
     const summary = await write(period).catch((error: unknown) => {
       periodWhoseSummaryFailed = period;
       throw error;
@@ -131,7 +139,8 @@ export function createInsights({
 
     reports.save({
       period,
-      summary
+      summary,
+      writtenAt
     });
     onChange();
   }
@@ -197,17 +206,33 @@ export function createInsights({
     onError
   });
 
+  const interimJob = createInterimJob({
+    reports,
+    setting,
+    rules,
+    now,
+    canWrite: writer.canWrite,
+    isCancelled: period => periodsCancelledThisRun.has(keyOf(period)),
+    rewrite: rewriteSummary,
+    onError
+  });
+
   return {
     job,
+    interimJob,
     rewriteSummary,
     cancelSummary,
     writeWaitingSummaries,
-    /** Starts the report schedule, and writes a summary that waited for a writer when the host last stopped */
+    /** Starts the report schedules, and writes a summary that waited for a writer when the host last stopped */
     start() {
       job.start();
+      interimJob.start();
       writeWaitingSummaries().catch(onError);
     },
-    stop: job.stop,
+    stop() {
+      job.stop();
+      interimJob.stop();
+    },
     /** Downloads the model, then writes the summaries of the latest scheduled reports that were waiting for it */
     async installModel() {
       const isReady = await installer.install();
@@ -221,14 +246,25 @@ export function createInsights({
         span: period.span,
         extra: SpanExtra.SCHEDULED_REPORT
       });
-      const summary = reports.find(period)?.summary ?? null;
+      const written = reports.find(period) ?? {
+        summary: null,
+        writtenAt: null
+      };
+      const { summary } = written;
+      const tellsOnlyStart = isInterim({
+        ...written,
+        period,
+        timeZone: now().timeZoneId
+      });
       writeOnView({
         period,
-        hasSummary: summary !== null
+        hasSummary: summary !== null && !tellsOnlyStart
       });
       return {
         report: reader.report(period),
         summary,
+        /** How far into the period the summary tells; null when it tells all of it, or there is none */
+        summaryUntil: tellsOnlyStart ? written.writtenAt : null,
         isCurrent: isCurrent(period),
         isWriting: isWritingPeriod(period),
         hasWriteFailed: isSamePeriod({

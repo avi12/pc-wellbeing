@@ -12,7 +12,6 @@
   const props: Props = $props();
   const insights = $derived(props.insights);
   const span = $derived(insights.report.period.span);
-  const isPastSummary = $derived(insights.summary !== null && !insights.isCurrent);
 </script>
 
 {#if insights.isWriting}
@@ -20,7 +19,7 @@
     <ProgressRing class="ring" isActive />
     <TextBlock class="quiet">Writing your summary…</TextBlock>
   </StackPanel>
-{:else if isPastSummary && insights.summary}
+{:else if insights.summary}
   <StackPanel class="words">
     <TextBlock class="headline accent" automationId={ScreenTimeId.HEADLINE}>{insights.summary.headline}</TextBlock>
     <TextBlock class="headline" automationId={ScreenTimeId.SUMMARY_TEXT}>{insights.summary.text}</TextBlock>

@@ -19,6 +19,7 @@ test("the summarizer receives the abort and starts no runner", async () => {
     summarize({
       brief: {
         span: Span.DAY,
+        isOver: true,
         signals: []
       },
       signal: controller.signal

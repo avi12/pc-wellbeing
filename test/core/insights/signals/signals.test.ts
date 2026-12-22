@@ -307,6 +307,7 @@ describe("findSignals of other spans", () => {
   it("writes the prompt in the words of the span", () => {
     const prompt = buildPrompt({
       span: Span.MONTH,
+      isOver: true,
       signals: findSignals({
         usage: usageOf({
           span: Span.MONTH,
@@ -322,5 +323,18 @@ describe("findSignals of other spans", () => {
     assert.match(prompt, /You write the recap of one month/u);
     assert.match(prompt, /- Most used categories: development \(100% of all time, 4 hours a day\)\nAnswer/u);
     assert.doesNotMatch(prompt, /week/u);
+  });
+
+  it("asks for words about the start only while the period goes on", () => {
+    function promptOf(isOver: boolean) {
+      return buildPrompt({
+        span: Span.DAY,
+        isOver,
+        signals: []
+      });
+    }
+
+    assert.match(promptOf(false), /The day is still going on: say "so far"/u);
+    assert.doesNotMatch(promptOf(true), /still going on/u);
   });
 });

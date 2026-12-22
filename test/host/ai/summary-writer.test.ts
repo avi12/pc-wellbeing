@@ -9,6 +9,7 @@ import { createSummaryWriter } from "#src/host/ai/summary-writer.ts";
 
 const BRIEF = {
   span: Span.DAY,
+  isOver: true,
   signals: []
 };
 

@@ -10,7 +10,7 @@
   import { installLabelOf } from "#src/ui/text/kinds/model-status-words.ts";
   import { ActionKind } from "#src/ui/view.ts";
   import type { Act, InsightsView } from "#src/ui/view.ts";
-  import { summaryNoteLabel, summaryPillLabel } from "#src/ui/text/report-labels.ts";
+  import { summaryNoteLabel, summaryPillLabel, writeSummaryLabel } from "#src/ui/text/report-labels.ts";
   import {
     Border,
     Button,
@@ -43,16 +43,31 @@
     }).length > 0
   );
   const hasSummary = $derived(insights.summary !== null);
-  const summaryNote = $derived(summaryNoteLabel(insights.summary?.source ?? null));
-  const writeLabel = $derived.by(() => (hasSummary ? "Write it again" : "Write a summary"));
-  const installLabel = $derived(installLabelOf(props.model.status));
-  const pill = $derived(
-    summaryPillLabel({
+  const span = $derived(insights.report.period.span);
+  const summaryNote = $derived(
+    summaryNoteLabel({
+      span,
+      isInterim: insights.isCurrent && insights.summaryUntil !== null,
+      source: insights.summary?.source ?? null
+    })
+  );
+  const writeLabel = $derived(
+    writeSummaryLabel({
       isCurrent: insights.isCurrent,
       hasSummary
     })
   );
-  const isFinished = $derived(!insights.isCurrent && !insights.isWriting);
+  const installLabel = $derived(installLabelOf(props.model.status));
+  const pill = $derived(
+    summaryPillLabel({
+      span,
+      isCurrent: insights.isCurrent,
+      hasSummary,
+      until: insights.summaryUntil
+    })
+  );
+  // The first minutes of a period hold nothing to write about yet
+  const hasUsage = $derived(insights.report.milliseconds > 0);
   const isWaiting = $derived(props.model.status === ModelStatus.WAITING);
   const hasFailed = $derived(props.model.status === ModelStatus.FAILED);
 </script>
@@ -85,7 +100,7 @@
       <HyperlinkButton automationId={ScreenTimeId.OPEN_AI_SETTINGS} onclick={props.openSettings}>Turn them on in Settings</HyperlinkButton>
     </StackPanel>
   {:else if canWrite}
-    {#if isFinished}
+    {#if hasUsage}
       <StackPanel class="footer">
         <Button automationId={ScreenTimeId.REWRITE} automationName={writeLabel} onclick={() => props.act({ kind: ActionKind.REWRITE_SUMMARY })}>
           <IconText glyph={Glyph.REWRITE}>{writeLabel}</IconText>

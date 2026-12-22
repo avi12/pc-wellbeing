@@ -1,4 +1,6 @@
-import { HOUR_MS, MINUTE_MS } from "#src/core/duration.ts";
+import { createRepeatingCheck } from "#src/app/repeating-check.ts";
+import { HOUR_MS, isoTimeOf } from "#src/core/duration.ts";
+import { isInterim } from "#src/core/insights/interim.ts";
 import type { WrittenSummary } from "#src/core/insights/summary.ts";
 import { duePeriod, isNoticeFresh, MIN_REPORT_DAILY_MS, SUMMARY_RETRY_DELAYS_MS } from "#src/core/report/schedule.ts";
 import type { Period } from "#src/core/usage/span/period.ts";
@@ -9,7 +11,6 @@ import type { SettingsStore } from "#src/host/storage/settings-store.ts";
 
 import type { PeriodReader } from "./period-reader.ts";
 
-const CHECK_INTERVAL_MS = 5 * MINUTE_MS;
 /** A period this quiet a day has its report, but no notification: seven hours of a week */
 const MIN_NOTICE_DAILY_MS = HOUR_MS;
 
@@ -43,7 +44,6 @@ export function createReportJob({
   let failures = 0;
   let notBefore = 0;
   let isRunning = false;
-  let timer: NodeJS.Timeout | undefined = undefined;
 
   /** The summary, or null when the report should go without one; undefined when it should wait for another try */
   async function tryToWrite(period: Period) {
@@ -67,11 +67,24 @@ export function createReportJob({
     }
   }
 
+  /** Whether a period has its report; a summary asked for while it was going on is not one */
+  function isMade(period: Period) {
+    const report = reports.find(period);
+    return (
+      report !== undefined &&
+      !isInterim({
+        ...report,
+        period,
+        timeZone: now().timeZoneId
+      })
+    );
+  }
+
   /** Makes the due report of one period, unless it is made or waiting */
   async function checkPeriod(period: Period) {
     const isWaiting = isRunning || now().epochMilliseconds < notBefore || !setting.isOn();
-    const isMade = reports.find(period) !== undefined;
-    if (isWaiting || isMade) {
+    const isNothingDue = isWaiting || isMade(period);
+    if (isNothingDue) {
       return;
     }
 
@@ -81,6 +94,7 @@ export function createReportJob({
     }
 
     isRunning = true;
+    const writtenAt = isoTimeOf(now());
     const summary = await tryToWrite(period);
     isRunning = false;
 
@@ -91,7 +105,8 @@ export function createReportJob({
     failures = 0;
     reports.save({
       period,
-      summary
+      summary,
+      writtenAt
     });
     const isFresh = isNoticeFresh({
       now: now(),
@@ -116,19 +131,11 @@ export function createReportJob({
     }
   }
 
-  function checkQuietly() {
-    check().catch(onError);
-  }
-
   return {
     check,
-    start() {
-      checkQuietly();
-      // A short interval and not one long timer: timers stand still while the PC sleeps
-      timer = setInterval(checkQuietly, CHECK_INTERVAL_MS);
-    },
-    stop() {
-      clearInterval(timer);
-    }
+    ...createRepeatingCheck({
+      check,
+      onError
+    })
   };
 }

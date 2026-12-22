@@ -1,10 +1,13 @@
 import type { Category } from "#src/core/categories/category.ts";
+import type { IsoTime } from "#src/core/duration.ts";
 import type { SummarySource } from "#src/core/insights/summary-source.ts";
 import type { Report } from "#src/core/report/report.ts";
+import { hasExtra, SpanExtra } from "#src/core/usage/span/spans.ts";
 import type { Span } from "#src/core/usage/span/spans.ts";
+import { dayKeyOf } from "#src/core/usage/week.ts";
 import { SUMMARY_SOURCE_LOOKS } from "#src/ui/settings/summary-sources.ts";
 import { usageLabel } from "#src/ui/text/amounts.ts";
-import { weekdayLabel } from "#src/ui/text/dates.ts";
+import { clockLabel, dateLabel, weekdayLabel } from "#src/ui/text/dates.ts";
 import { categoryLabel } from "#src/ui/text/kinds/category-words.ts";
 import { spanUnit } from "#src/ui/text/periods.ts";
 
@@ -56,27 +59,66 @@ export function lookBackLabel(span: Span) {
   return `A look back at your ${spanUnit(span)}`;
 }
 
-/** "A summary can be written once the day is over", for a span with no report of its own */
+/** "The full summary can be written once the day is over", for a span with no report of its own */
 export function writtenAfterLabel(span: Span) {
-  return `A summary can be written once the ${spanUnit(span)} is over`;
+  return `The full summary can be written once the ${spanUnit(span)} is over`;
 }
 
-/** The summary card's pill: how far its period got, and whether an AI wrote its words */
-export function summaryPillLabel({ isCurrent, hasSummary }: { isCurrent: boolean; hasSummary: boolean }) {
-  if (isCurrent) {
-    return "So far";
+/** "14:30" for a span shown by its hours, "Friday, 18 Dec" for a longer one: how far a summary tells */
+function untilLabel({ span, until }: { span: Span; until: IsoTime }) {
+  const hasHours = hasExtra({
+    span,
+    extra: SpanExtra.HOURS
+  });
+  return hasHours
+    ? clockLabel(until)
+    : dateLabel(dayKeyOf(Temporal.Instant.from(until).toZonedDateTimeISO(Temporal.Now.timeZoneId())));
+}
+
+/** The summary card's pill: how far its period got, how far its words tell, and whether an AI wrote them */
+export function summaryPillLabel({
+  span,
+  isCurrent,
+  hasSummary,
+  until
+}: {
+  span: Span;
+  isCurrent: boolean;
+  hasSummary: boolean;
+  until: IsoTime | null;
+}) {
+  const writtenLabel = hasSummary ? "AI summary" : "Recap";
+  const label = isCurrent ? "So far" : writtenLabel;
+  return until === null
+    ? label
+    : `${label}, until ${untilLabel({
+        span,
+        until
+      })}`;
+}
+
+/** The button that has the summary written: again, or for the first time, of all of the period or its start */
+export function writeSummaryLabel({ isCurrent, hasSummary }: { isCurrent: boolean; hasSummary: boolean }) {
+  if (hasSummary) {
+    return "Write it again";
   }
 
-  return hasSummary ? "AI summary" : "Recap";
+  return isCurrent ? "Write a summary so far" : "Write a summary";
 }
 
 const MISTAKES_NOTE = "AI can make mistakes";
 
-/** The note under a summary: who wrote it, when known, and that AI can be wrong */
-export function summaryNoteLabel(source: SummarySource | null) {
-  if (source === null) {
-    return MISTAKES_NOTE;
-  }
-
-  return `${SUMMARY_SOURCE_LOOKS[source].credit}. ${MISTAKES_NOTE}`;
+/** The note under a summary: what becomes of one that tells only the start of its period, who wrote it, when known, and that AI can be wrong */
+export function summaryNoteLabel({
+  span,
+  isInterim,
+  source
+}: {
+  span: Span;
+  isInterim: boolean;
+  source: SummarySource | null;
+}) {
+  const rewriteNotes = isInterim ? [`It is written again once the ${spanUnit(span)} is over`] : [];
+  const credits = source === null ? [] : [SUMMARY_SOURCE_LOOKS[source].credit];
+  return [...rewriteNotes, ...credits, MISTAKES_NOTE].join(". ");
 }

@@ -1,5 +1,7 @@
 import type { DatabaseSync } from "node:sqlite";
 
+import { isoTimeSchema } from "#src/core/duration.ts";
+import type { IsoTime } from "#src/core/duration.ts";
 import { summarySourceSchema } from "#src/core/insights/summary-source.ts";
 import { writtenSummarySchema } from "#src/core/insights/summary.ts";
 import type { WrittenSummary } from "#src/core/insights/summary.ts";
@@ -38,11 +40,13 @@ const reportsSchema = z.array(
   storedWordsSchema
     .extend({
       span: spanSchema,
-      first: dayKeySchema
+      first: dayKeySchema,
+      writtenAt: isoTimeSchema.nullable().catch(null)
     })
-    .transform(({ span, first, ...words }) => ({
+    .transform(({ span, first, writtenAt, ...words }) => ({
       span,
       first,
+      writtenAt,
       summary: summaryOfRow(words)
     }))
 );
@@ -50,21 +54,24 @@ const reportsSchema = z.array(
 /** Where a period's report is kept: its span and its first day */
 type ReportKey = Pick<Period, "span" | "first">;
 
+const COLUMNS = "span, first, headline, summary AS text, source, written_at AS writtenAt";
+
 /**
  * The periods that got their report, made on schedule or asked for; their numbers come from the events, so only
  * the model's words are stored, one row per period
  */
 export function createReportStore(database: DatabaseSync) {
   const selectOfSpan = database.prepare(
-    `SELECT span, first, headline, summary AS text, source FROM ${Table.REPORTS} WHERE span = :span ORDER BY first DESC`
+    `SELECT ${COLUMNS} FROM ${Table.REPORTS} WHERE span = :span ORDER BY first DESC`
   );
-  const selectOne = database.prepare(
-    `SELECT span, first, headline, summary AS text, source FROM ${Table.REPORTS} WHERE span = :span AND first = :first`
-  );
+  const selectDated = database.prepare(`SELECT ${COLUMNS} FROM ${Table.REPORTS} WHERE written_at IS NOT NULL`);
+  const selectOne = database.prepare(`SELECT ${COLUMNS} FROM ${Table.REPORTS} WHERE span = :span AND first = :first`);
   const upsert = database.prepare(
     `
-    INSERT INTO ${Table.REPORTS} (span, first, headline, summary, source) VALUES (:span, :first, :headline, :text, :source)
-    ON CONFLICT (span, first) DO UPDATE SET headline = excluded.headline, summary = excluded.summary, source = excluded.source
+    INSERT INTO ${Table.REPORTS} (span, first, headline, summary, source, written_at)
+      VALUES (:span, :first, :headline, :text, :source, :writtenAt)
+    ON CONFLICT (span, first) DO UPDATE SET
+      headline = excluded.headline, summary = excluded.summary, source = excluded.source, written_at = excluded.written_at
   `
   );
 
@@ -72,6 +79,10 @@ export function createReportStore(database: DatabaseSync) {
     /** A span's reports, newest first */
     ofSpan(span: Span) {
       return reportsSchema.parse(selectOfSpan.all({ span }));
+    },
+    /** The reports of every span that know when they were written */
+    dated() {
+      return reportsSchema.parse(selectDated.all());
     },
     find({ span, first }: ReportKey) {
       return reportsSchema
@@ -83,13 +94,23 @@ export function createReportStore(database: DatabaseSync) {
         )
         .at(0);
     },
-    save({ period, summary }: { period: ReportKey; summary: WrittenSummary | null }) {
+    save({
+      period,
+      summary,
+      writtenAt
+    }: {
+      period: ReportKey;
+      summary: WrittenSummary | null;
+      /** When the figures the summary tells of were read */
+      writtenAt: IsoTime;
+    }) {
       upsert.run({
         span: period.span,
         first: period.first,
         headline: summary?.headline ?? null,
         text: summary?.text ?? null,
-        source: summary?.source ?? null
+        source: summary?.source ?? null,
+        writtenAt
       });
     }
   };

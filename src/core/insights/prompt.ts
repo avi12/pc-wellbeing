@@ -14,14 +14,18 @@ export const promptSchema = z.string().min(1).brand<"Prompt">();
 
 export type Prompt = z.infer<typeof promptSchema>;
 
-/** What a summary is written from: the span of its period, and the period's signals */
+/** What a summary is written from: the span of its period, whether that period is over, and its signals */
 export interface Brief {
   readonly span: Span;
+  readonly isOver: boolean;
   readonly signals: readonly Signal[];
 }
 
 /** The model's instructions, in the words of the span it writes about */
-function instructionsOf({ noun, perDay, averaged }: SpanTerms) {
+function instructionsOf({ noun, perDay, averaged, isOver }: SpanTerms & Pick<Brief, "isOver">) {
+  const soFarRule = isOver
+    ? ""
+    : `\n- The ${noun} is still going on: say "so far", and never write as if it were over.`;
   return `You write the recap of one ${noun} for a digital wellbeing app on a Windows PC. From the facts below, tell the user how their ${noun} at the PC went.
 
 Format
@@ -31,7 +35,7 @@ Format
 Content
 - Tell one connected story about the most striking facts. Leave out the rest; do not list everything.
 - If a fact gives a main reason, use it to explain the change.
-- Use only the facts. Never guess why the user did something, what they did in an app, or how they felt.
+- Use only the facts. Never guess why the user did something, what they did in an app, or how they felt.${soFarRule}
 - "Opened" is about how often, "time" is about how long. Do not mix them up.
 
 Wording
@@ -56,7 +60,11 @@ Development led your ${noun}.${HEADLINE_SEPARATOR}It took up about half of your 
 }
 
 /** The prompt for one period's summary: the instructions, then the period's signals as sentences */
-export function buildPrompt({ span, signals }: Brief) {
+export function buildPrompt({ span, isOver, signals }: Brief) {
+  const instructions = instructionsOf({
+    ...spanTerms(span),
+    isOver
+  });
   const facts = signals
     .map(
       signal =>
@@ -66,5 +74,5 @@ export function buildPrompt({ span, signals }: Brief) {
         })}`
     )
     .join("\n");
-  return promptSchema.parse(`${instructionsOf(spanTerms(span))}\n\nFacts\n${facts}\nAnswer\n`);
+  return promptSchema.parse(`${instructions}\n\nFacts\n${facts}\nAnswer\n`);
 }
