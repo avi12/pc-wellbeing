@@ -3,7 +3,7 @@
   import { opensCard, timeCard } from "#src/ui/screen-time/insights/app-cards/app-cards.ts";
   import type { ReportBar } from "#src/ui/screen-time/insights/app-cards/app-cards.ts";
   import type { AppsById } from "#src/ui/shared/app-bars.ts";
-  import BarCard from "#src/ui/shared/controls/BarCard.svelte";
+  import BarCard from "#src/ui/shared/BarCard.svelte";
   import { spanUnit } from "#src/ui/text/periods.ts";
   import { focusLabel } from "#src/ui/text/report-labels.ts";
   import { Grid, TextBlock } from "winui-svelte/components";

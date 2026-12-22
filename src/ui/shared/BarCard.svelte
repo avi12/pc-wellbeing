@@ -4,7 +4,7 @@
   import { longestOf } from "#src/ui/shared/app-bars.ts";
   import { automationIdOf } from "#src/ui/shared/automation-id.ts";
   import { SUBTLE_HOVER } from "#src/ui/shared/hover.ts";
-  import AppIcon from "#src/ui/shared/controls/AppIcon.svelte";
+  import AppIcon from "#src/ui/shared/AppIcon.svelte";
   import { ROW_FADE, ROW_GLIDE } from "#src/ui/shared/motion.ts";
   import type { AppView } from "#src/ui/view.ts";
   import type { Snippet } from "svelte";

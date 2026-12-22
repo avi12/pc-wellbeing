@@ -7,7 +7,7 @@
   import { Direction } from "#src/core/insights/signals/change.ts";
   import type { FigureChanges } from "#src/core/usage/span/period-summary.ts";
   import type { Period } from "#src/core/usage/span/period.ts";
-  import IconText from "#src/ui/shared/controls/IconText.svelte";
+  import IconText from "#src/ui/shared/IconText.svelte";
   import { figureChangeOf } from "#src/ui/text/periods.ts";
   import { FontIcon, StackPanel, TextBlock } from "winui-svelte/components";
   import type { FluentGlyphName } from "winui-svelte/components";

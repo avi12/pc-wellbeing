@@ -6,8 +6,8 @@
   import type { DayApp } from "#src/core/usage/week-usage.ts";
   import { appBar, longestOf } from "#src/ui/shared/app-bars.ts";
   import type { AppsById } from "#src/ui/shared/app-bars.ts";
-  import BarCard from "#src/ui/shared/controls/BarCard.svelte";
-  import FilterChip from "#src/ui/shared/controls/FilterChip.svelte";
+  import BarCard from "#src/ui/shared/BarCard.svelte";
+  import FilterChip from "#src/ui/shared/FilterChip.svelte";
   import { noMatchLabel, searchApps } from "#src/ui/shared/search/app-search.ts";
   import AppSearchBox from "#src/ui/shared/search/AppSearchBox.svelte";
   import { opensLabel } from "#src/ui/text/amounts.ts";

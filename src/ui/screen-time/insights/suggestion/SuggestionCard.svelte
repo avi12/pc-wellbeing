@@ -2,7 +2,7 @@
   import { AutomationHeadingLevel } from "winui-svelte/enums";
   import { Glyph } from "#src/ui/shared/glyphs.ts";
   import { ScreenTimeId } from "#src/ui/screen-time/automation-ids.ts";
-  import IconText from "#src/ui/shared/controls/IconText.svelte";
+  import IconText from "#src/ui/shared/IconText.svelte";
   import { suggestionFor } from "#src/ui/screen-time/insights/suggestion/suggestions.ts";
   import { Button, StackPanel, TextBlock } from "winui-svelte/components";
   import { launchUri } from "winui-svelte/data-transfer";

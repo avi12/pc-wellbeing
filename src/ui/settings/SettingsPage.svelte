@@ -2,7 +2,7 @@
   import { AutomationHeadingLevel } from "winui-svelte/enums";
   import { Glyph } from "#src/ui/shared/glyphs.ts";
   import { SettingsId } from "#src/ui/settings/automation-ids.ts";
-  import Switch from "#src/ui/shared/controls/Switch.svelte";
+  import Switch from "#src/ui/shared/Switch.svelte";
   import { untrack } from "svelte";
   import { localModelOf } from "#src/core/model-status.ts";
   import { SUMMARY_SOURCES } from "#src/core/insights/summary-source.ts";
