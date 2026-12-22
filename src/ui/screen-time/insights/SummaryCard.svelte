@@ -10,7 +10,7 @@
   import { installLabelOf } from "#src/ui/text/kinds/model-status-words.ts";
   import { ActionKind } from "#src/ui/view.ts";
   import type { Act, InsightsView } from "#src/ui/view.ts";
-  import { summaryPillLabel } from "#src/ui/text/report-labels.ts";
+  import { summaryNoteLabel, summaryPillLabel } from "#src/ui/text/report-labels.ts";
   import {
     Border,
     Button,
@@ -43,6 +43,7 @@
     }).length > 0
   );
   const hasSummary = $derived(insights.summary !== null);
+  const summaryNote = $derived(summaryNoteLabel(insights.summary?.source ?? null));
   const writeLabel = $derived.by(() => (hasSummary ? "Write it again" : "Write a summary"));
   const installLabel = $derived(installLabelOf(props.model.status));
   const pill = $derived(
@@ -93,7 +94,7 @@
           {#if insights.hasWriteFailed}
             The summary could not be written. Try again.
           {:else if hasSummary}
-            Written on this PC. AI can make mistakes.
+            {summaryNote}
           {/if}
         </TextBlock>
       </StackPanel>

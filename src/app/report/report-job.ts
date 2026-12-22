@@ -1,5 +1,5 @@
 import { HOUR_MS, MINUTE_MS } from "#src/core/duration.ts";
-import type { Summary } from "#src/core/insights/summary.ts";
+import type { WrittenSummary } from "#src/core/insights/summary.ts";
 import { duePeriod, isNoticeFresh, MIN_REPORT_DAILY_MS, SUMMARY_RETRY_DELAYS_MS } from "#src/core/report/schedule.ts";
 import type { Period } from "#src/core/usage/span/period.ts";
 import { SCHEDULED_SPANS } from "#src/core/usage/span/spans.ts";
@@ -35,7 +35,7 @@ export function createReportJob({
   writer: {
     isReady(): boolean;
     /** Writes the summary of a period; null when the writing was cancelled, and the report goes without one */
-    write(period: Period): Promise<Summary | null>;
+    write(period: Period): Promise<WrittenSummary | null>;
   };
   onReport(report: { period: Period; milliseconds: number; shouldNotify: boolean }): void;
   onError(error: unknown): void;

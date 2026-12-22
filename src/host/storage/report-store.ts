@@ -1,7 +1,8 @@
 import type { DatabaseSync } from "node:sqlite";
 
-import { summarySchema } from "#src/core/insights/summary.ts";
-import type { Summary } from "#src/core/insights/summary.ts";
+import { summarySourceSchema } from "#src/core/insights/summary-source.ts";
+import { writtenSummarySchema } from "#src/core/insights/summary.ts";
+import type { WrittenSummary } from "#src/core/insights/summary.ts";
 import type { Period } from "#src/core/usage/span/period.ts";
 import { spanSchema } from "#src/core/usage/span/spans.ts";
 import type { Span } from "#src/core/usage/span/spans.ts";
@@ -16,13 +17,14 @@ const reportsSchema = z.array(
       span: spanSchema,
       first: dayKeySchema,
       headline: z.string().nullable(),
-      text: z.string().nullable()
+      text: z.string().nullable(),
+      source: z.string().nullable()
     })
     // A period whose words never came, or no longer read as a summary, has none
-    .transform(({ span, first, headline, text }) => ({
+    .transform(({ span, first, headline, text, source }) => ({
       span,
       first,
-      summary: summarySchema
+      summary: writtenSummarySchema
         .nullable()
         .catch(null)
         .parse(
@@ -30,7 +32,8 @@ const reportsSchema = z.array(
             ? null
             : {
                 headline,
-                text
+                text,
+                source: summarySourceSchema.nullable().catch(null).parse(source)
               }
         )
     }))
@@ -45,15 +48,15 @@ type ReportKey = Pick<Period, "span" | "first">;
  */
 export function createReportStore(database: DatabaseSync) {
   const selectOfSpan = database.prepare(
-    `SELECT span, first, headline, summary AS text FROM ${Table.REPORTS} WHERE span = :span ORDER BY first DESC`
+    `SELECT span, first, headline, summary AS text, source FROM ${Table.REPORTS} WHERE span = :span ORDER BY first DESC`
   );
   const selectOne = database.prepare(
-    `SELECT span, first, headline, summary AS text FROM ${Table.REPORTS} WHERE span = :span AND first = :first`
+    `SELECT span, first, headline, summary AS text, source FROM ${Table.REPORTS} WHERE span = :span AND first = :first`
   );
   const upsert = database.prepare(
     `
-    INSERT INTO ${Table.REPORTS} (span, first, headline, summary) VALUES (:span, :first, :headline, :text)
-    ON CONFLICT (span, first) DO UPDATE SET headline = excluded.headline, summary = excluded.summary
+    INSERT INTO ${Table.REPORTS} (span, first, headline, summary, source) VALUES (:span, :first, :headline, :text, :source)
+    ON CONFLICT (span, first) DO UPDATE SET headline = excluded.headline, summary = excluded.summary, source = excluded.source
   `
   );
 
@@ -72,12 +75,13 @@ export function createReportStore(database: DatabaseSync) {
         )
         .at(0);
     },
-    save({ period, summary }: { period: ReportKey; summary: Summary | null }) {
+    save({ period, summary }: { period: ReportKey; summary: WrittenSummary | null }) {
       upsert.run({
         span: period.span,
         first: period.first,
         headline: summary?.headline ?? null,
-        text: summary?.text ?? null
+        text: summary?.text ?? null,
+        source: summary?.source ?? null
       });
     }
   };

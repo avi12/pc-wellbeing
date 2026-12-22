@@ -68,18 +68,22 @@ test("Copilot's answer is the summary when it gives one", async () => {
   });
   assert.deepEqual(await writer.write(WRITING), {
     headline: "A steady week",
-    text: "Little changed."
+    text: "Little changed.",
+    source: SummarySource.COPILOT
   });
   assert.deepEqual(asked, [SummarySource.COPILOT]);
 });
 
-test("the local model writes when Copilot gives nothing", async () => {
+test("the local model writes when Copilot gives nothing, and is recorded as the writer", async () => {
   const { writer, asked } = writerWith({
     chosen: SummarySource.COPILOT,
     reply: null,
     isLocalModelReady: true
   });
-  assert.equal(await writer.write(WRITING), LOCAL_SUMMARY);
+  assert.deepEqual(await writer.write(WRITING), {
+    ...LOCAL_SUMMARY,
+    source: SummarySource.LOCAL
+  });
   assert.deepEqual(asked, [SummarySource.COPILOT, SummarySource.LOCAL]);
 });
 

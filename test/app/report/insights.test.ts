@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 
 import { createInsights } from "#src/app/report/insights.ts";
+import { SummarySource } from "#src/core/insights/summary-source.ts";
 import { summarySchema } from "#src/core/insights/summary.ts";
 import type { Period } from "#src/core/usage/span/period.ts";
 import { Span } from "#src/core/usage/span/spans.ts";
@@ -11,10 +12,13 @@ import { openTestDatabase } from "#test/support/database.ts";
 import { TEST_TIME_ZONE } from "#test/support/events.ts";
 import { MONDAY_WEEK } from "#test/support/weeks.ts";
 
-const SUMMARY = summarySchema.parse({
-  headline: "A steady day",
-  text: "Little changed."
-});
+const SUMMARY = {
+  ...summarySchema.parse({
+    headline: "A steady day",
+    text: "Little changed."
+  }),
+  source: SummarySource.LOCAL
+};
 
 const DAY = dayKeySchema.parse("2026-12-08");
 const PERIOD: Period = {

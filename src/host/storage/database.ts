@@ -51,6 +51,7 @@ const SCHEMA = `
     first TEXT NOT NULL,
     headline TEXT,
     summary TEXT,
+    source TEXT,
     PRIMARY KEY (span, first)
   ) STRICT;
   CREATE TABLE IF NOT EXISTS ${Table.SETTINGS} (
@@ -58,6 +59,9 @@ const SCHEMA = `
     value TEXT NOT NULL
   ) STRICT;
 `;
+
+/** The reports' column of the writer that wrote each summary, which older versions lack */
+const REPORT_SOURCE = "source";
 
 /** The table of weekly reports before reports were kept for a period of any span */
 const LEGACY_REPORTS = "reports";
@@ -80,11 +84,24 @@ function moveLegacyReports(database: DatabaseSync) {
   );
 }
 
+/** Gives the reports of older versions the column of the writer that wrote each one, unknown for them */
+function addReportSource(database: DatabaseSync) {
+  const source = database
+    .prepare(`SELECT name FROM pragma_table_info('${Table.REPORTS}') WHERE name = :name`)
+    .get({ name: REPORT_SOURCE });
+  if (source !== undefined) {
+    return;
+  }
+
+  database.exec(`ALTER TABLE ${Table.REPORTS} ADD COLUMN ${REPORT_SOURCE} TEXT`);
+}
+
 /** Opens the app's one database in `folder`, and creates it the first time */
 export function openDatabase(folder: DataFolder) {
   mkdirSync(folder, { recursive: true });
   const database = new DatabaseSync(path.join(folder, FILE_NAME));
   database.exec(SCHEMA);
+  addReportSource(database);
   moveLegacyReports(database);
   return database;
 }

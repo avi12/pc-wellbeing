@@ -2,7 +2,7 @@ import { buildPrompt } from "#src/core/insights/prompt.ts";
 import type { Brief } from "#src/core/insights/prompt.ts";
 import { sourcesToTry, SummarySource } from "#src/core/insights/summary-source.ts";
 import { parseSummary } from "#src/core/insights/summary.ts";
-import type { Summary } from "#src/core/insights/summary.ts";
+import type { Summary, WrittenSummary } from "#src/core/insights/summary.ts";
 import type { SettingsStore } from "#src/host/storage/settings-store.ts";
 
 import type { Copilot } from "./copilot/copilot.ts";
@@ -61,7 +61,7 @@ export function createSummaryWriter({
     canWrite() {
       return sources().length > 0;
     },
-    /** Writes the summary; aborting `signal` stops the writer at work and rejects, trying no other writer */
+    /** Writes the summary, with the writer that wrote it; aborting `signal` stops the writer at work and rejects, trying no other writer */
     async write(writing: Writing) {
       writing.signal.throwIfAborted();
       for (const writer of sources()) {
@@ -69,7 +69,10 @@ export function createSummaryWriter({
         writing.signal.throwIfAborted();
 
         if (summary !== null) {
-          return summary;
+          return {
+            ...summary,
+            source: writer
+          } satisfies WrittenSummary;
         }
       }
       throw new Error("Copilot gave no summary and no model is on this PC");

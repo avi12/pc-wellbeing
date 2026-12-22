@@ -1,21 +1,32 @@
 import { z } from "#src/core/zod.ts";
 
 import { HEADLINE_SEPARATOR } from "./prompt.ts";
+import { summarySourceSchema } from "./summary-source.ts";
 
 const MAX_WORDS = 50;
 
 /** Words shown to someone: never empty */
 export const wordsSchema = z.string().trim().min(1);
 
+const SUMMARY_SHAPE = {
+  headline: wordsSchema,
+  text: wordsSchema
+};
+
 /** What the model wrote about a period */
-export const summarySchema = z
+export const summarySchema = z.object(SUMMARY_SHAPE).readonly();
+
+export type Summary = z.infer<typeof summarySchema>;
+
+/** A summary with the writer that wrote it; null for one kept from before writers were recorded */
+export const writtenSummarySchema = z
   .object({
-    headline: wordsSchema,
-    text: wordsSchema
+    ...SUMMARY_SHAPE,
+    source: summarySourceSchema.nullable()
   })
   .readonly();
 
-export type Summary = z.infer<typeof summarySchema>;
+export type WrittenSummary = z.infer<typeof writtenSummarySchema>;
 
 /** Splits the model's answer into headline and text; null when it broke the format, which asks for another try */
 export function parseSummary(answer: string) {

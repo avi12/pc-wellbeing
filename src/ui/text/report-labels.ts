@@ -1,6 +1,8 @@
 import type { Category } from "#src/core/categories/category.ts";
+import type { SummarySource } from "#src/core/insights/summary-source.ts";
 import type { Report } from "#src/core/report/report.ts";
 import type { Span } from "#src/core/usage/span/spans.ts";
+import { SUMMARY_SOURCE_LOOKS } from "#src/ui/settings/summary-sources.ts";
 import { usageLabel } from "#src/ui/text/amounts.ts";
 import { weekdayLabel } from "#src/ui/text/dates.ts";
 import { categoryLabel } from "#src/ui/text/kinds/category-words.ts";
@@ -66,4 +68,15 @@ export function summaryPillLabel({ isCurrent, hasSummary }: { isCurrent: boolean
   }
 
   return hasSummary ? "AI summary" : "Recap";
+}
+
+const MISTAKES_NOTE = "AI can make mistakes";
+
+/** The note under a summary: who wrote it, when known, and that AI can be wrong */
+export function summaryNoteLabel(source: SummarySource | null) {
+  if (source === null) {
+    return MISTAKES_NOTE;
+  }
+
+  return `${SUMMARY_SOURCE_LOOKS[source].credit}. ${MISTAKES_NOTE}`;
 }
