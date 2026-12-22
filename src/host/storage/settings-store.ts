@@ -69,10 +69,10 @@ export function createSettingsStore(database: DatabaseSync) {
       name: SettingName.FOCUS,
       isOnAtFirst: false
     }),
-    /** Whether an AI writes the weekly summary at all; off until the user turns it on */
+    /** Whether an AI writes the weekly summary at all; on until the user turns it off */
     aiSummaries: createSwitch({
       name: SettingName.AI_SUMMARIES,
-      isOnAtFirst: false
+      isOnAtFirst: true
     }),
     /** Whether an installed copy downloads newer versions by itself; on until the user turns it off */
     autoUpdate: createSwitch({

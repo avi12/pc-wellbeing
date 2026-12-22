@@ -42,7 +42,7 @@ export const SUMMARY_SOURCES = {
 
 /**
  * The writers to try for a summary, in order: the chosen one, then the model on this PC when
- * Copilot gives nothing. Empty while AI summaries are off (they are opt in) or none can write, so the report goes without words
+ * Copilot gives nothing. Empty while AI summaries are off or none can write, so the report goes without words
  */
 export function sourcesToTry({
   isOn,
