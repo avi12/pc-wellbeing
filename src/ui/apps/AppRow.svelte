@@ -157,29 +157,28 @@
     text-overflow: ellipsis;
   }
 
+  /* Each column sets a least width, not a width, so large text grows it instead of being cut off */
   .category {
     grid-column: 3;
     align-self: center;
-    width: 160px;
+    min-width: 160px;
   }
 
   .limit {
     grid-column: 4;
     align-self: center;
-    width: 140px;
+    min-width: 140px;
   }
 
   .focus {
     grid-column: 5;
     align-self: center;
-    width: 80px;
-    min-width: 0;
+    min-width: 80px;
   }
 
   .remind {
     grid-column: 6;
     align-self: center;
-    width: 88px;
-    min-width: 0;
+    min-width: 88px;
   }
 </style>

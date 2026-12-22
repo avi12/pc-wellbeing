@@ -98,7 +98,7 @@
     flex-direction: row;
     gap: 3px;
     justify-self: center;
-    height: 6px;
+    min-height: 6px;
   }
 
   /* Today is a bar and the busiest day a star, so the two never read as the same mark */
