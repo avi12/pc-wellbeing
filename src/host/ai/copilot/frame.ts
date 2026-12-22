@@ -1,35 +1,10 @@
 import { z } from "#src/core/zod.ts";
+import { knownItems, lenient } from "#src/host/ai/wire.ts";
+
+import { Author, authorSchema, MessageType, RECORD_END, ResultValue, resultValueSchema } from "./protocol.ts";
 
 // The shape of what the chat hub sends back, as far as a reply needs it. Every
 // field is lenient: one the hub changes reads as missing, not as a broken frame
-
-/** What the hub expects after each SignalR message */
-const RECORD_END = "\u001E";
-
-/** SignalR message types this client reacts to */
-export const SignalrType = {
-  INVOCATION: 4,
-  RESULT: 2,
-  COMPLETION: 3,
-  CLOSE: 7
-} as const;
-
-export type SignalrType = (typeof SignalrType)[keyof typeof SignalrType];
-
-/** A frame's type, when it is one this client reacts to */
-export const signalrTypeSchema = z.enum(SignalrType);
-
-function lenient<T extends z.ZodType>(schema: T) {
-  return schema.optional().catch(undefined);
-}
-
-/** A list whose items that do not fit `schema` are left out */
-function knownItems<T extends z.ZodType>(schema: T) {
-  return z
-    .array(z.unknown())
-    .catch([])
-    .transform(items => items.flatMap(item => schema.safeParse(item).data ?? []));
-}
 
 const meterSchema = z.object({
   hasAccess: lenient(z.boolean()),
@@ -38,23 +13,29 @@ const meterSchema = z.object({
   resetAt: lenient(z.iso.datetime({ offset: true }))
 });
 
+/** How much of the day's free allowance is left */
+type Meter = z.infer<typeof meterSchema>;
+
 const chatMessageSchema = z
   .object({
-    author: lenient(z.string()),
+    author: lenient(authorSchema),
     text: lenient(z.string()),
-    // A progress note, hint or other message that isn't the answer
+    // A progress note, hint or other message that isn't the answer; any type but the chat's own marks one
     messageType: z.unknown().optional()
   })
   .transform(({ author, text, messageType }) => ({
     author,
     text,
-    isTyped: messageType !== undefined && messageType !== null
+    isTyped: messageType !== undefined && messageType !== null && messageType !== MessageType.CHAT
   }));
+
+/** One message of a reply, with whether it is a note beside the answer */
+type ChatMessage = z.infer<typeof chatMessageSchema>;
 
 const itemSchema = z.object({
   result: lenient(
     z.object({
-      value: lenient(z.string()),
+      value: lenient(resultValueSchema),
       meteringInformation: knownItems(meterSchema)
     })
   ),
@@ -68,11 +49,6 @@ const frameSchema = z.object({
 });
 
 export type Frame = z.infer<typeof frameSchema>;
-
-/** One SignalR message: its JSON and the record separator */
-export function record(value: unknown) {
-  return `${JSON.stringify(value)}${RECORD_END}`;
-}
 
 const objectSchema = z.record(z.string(), z.unknown());
 
@@ -134,11 +110,24 @@ export type ChatFailure<Error extends ChatError = ChatError> = {
 /** How a chat ended: the reply's text, or why there is none */
 export type ChatResult = { readonly text: string } | ChatFailure;
 
+/** Whether the hub says the day's free messages are used up */
+function isSpent(meter: Meter) {
+  return meter.hasAccess === false || meter.remainingAllowance === 0;
+}
+
+/** The chat's own answer: the last bot message that has text and isn't a progress note, hint or other typed message */
+function answerIn(messages: readonly ChatMessage[]) {
+  return messages
+    .filter(message => message.author === Author.BOT && !message.isTyped)
+    .flatMap(message => message.text?.trim() ?? [])
+    .at(-1);
+}
+
 /** The reply in a finished `chat` call (SignalR's type 2 message), or why there isn't one */
 export function replyOf(frame: Frame) {
   const result = frame.item?.result;
   const meter = result?.meteringInformation.at(0);
-  const isAllowanceSpent = meter !== undefined && (meter.hasAccess === false || meter.remainingAllowance === 0);
+  const isAllowanceSpent = meter !== undefined && isSpent(meter);
   if (isAllowanceSpent) {
     return {
       error: ChatError.ALLOWANCE_SPENT,
@@ -146,14 +135,10 @@ export function replyOf(frame: Frame) {
     };
   }
 
-  if (result?.value !== "Success") {
+  if (result?.value !== ResultValue.SUCCESS) {
     return { error: ChatError.UNANSWERED };
   }
 
-  // The chat's own answer is the last bot message that has text and isn't a progress note, hint or other typed message
-  const text = frame.item?.messages
-    .filter(message => message.author === "bot" && !message.isTyped)
-    .flatMap(message => message.text?.trim() ?? [])
-    .at(-1);
+  const text = answerIn(frame.item?.messages ?? []);
   return text === undefined || text === "" ? { error: ChatError.UNANSWERED } : { text };
 }

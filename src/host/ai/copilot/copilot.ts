@@ -1,5 +1,6 @@
 import { MINUTE_MS } from "#src/core/duration.ts";
 import { timestampSchema } from "#src/core/duration.ts";
+import type { Prompt } from "#src/core/insights/prompt.ts";
 import type { SettingsStore } from "#src/host/storage/settings-store.ts";
 
 import { isPaused, pauseEnd } from "./allowance.ts";
@@ -48,7 +49,7 @@ export function createCopilot({ pause, now }: { pause: SettingsStore["copilotPau
 
   return {
     /** Aborting `signal` closes the chat and gives null */
-    async ask({ prompt, signal }: { prompt: string; signal: AbortSignal }) {
+    async ask({ prompt, signal }: { prompt: Prompt; signal: AbortSignal }) {
       const until = pause.get();
       const isParked =
         until !== null &&

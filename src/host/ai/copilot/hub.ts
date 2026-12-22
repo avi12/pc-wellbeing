@@ -1,14 +1,18 @@
 import { randomUUID } from "node:crypto";
 
+import type { Prompt } from "#src/core/insights/prompt.ts";
 import { z } from "#src/core/zod.ts";
 
-import { ChatError, readFrames, record, replyOf, SignalrType, signalrTypeSchema } from "./frame.ts";
+import { ChatError, readFrames, replyOf } from "./frame.ts";
 import type { ChatResult, Frame } from "./frame.ts";
+import { chatCall, HANDSHAKE, newChatId, record, SIDEBAR } from "./outgoing.ts";
+import type { ChatId, Outgoing } from "./outgoing.ts";
+import { SignalrType, signalrTypeSchema } from "./protocol.ts";
+import type { CopilotToken } from "./token.ts";
 
 // The chat is the SignalR socket on substrate.office.com that Microsoft's
 // Copilot opens: a handshake, then one `chat` call whose reply comes back as
-// the call's result. The request is the one Edge's Copilot sidebar sends, whose
-// free allowance is far larger than the Office-web consumer scenario's
+// the call's result. The request is the one Edge's Copilot sidebar sends
 
 export const HUB = "wss://substrate.office.com";
 /**
@@ -23,18 +27,11 @@ const HeaderedWebSocket = z
   .parse(WebSocket);
 /** The hub path the chat socket connects to, under the hub */
 const CHAT_HUB_PATH = "/m365Copilot/Chathub/";
-/** The Edge Copilot side-panel host's origin, which the hub checks; it goes with the sidebar scenario below */
-const ORIGIN = "https://cr.m365copilotapp.svc.cloud.microsoft";
-// These four name the sidebar scenario to the hub and travel together (`source` also tags the `chat` call)
-const SOURCE = "edgeweb";
-const PRODUCT = "Edge";
-const AGENT_HOST = "Bizchat.Sidepane";
-const SCENARIO = "EdgeWebFreeConsumerCopilot";
 const USER_AGENT =
   "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/155.0.0.0 Safari/537.36 Edg/155.0.0.0";
 
 /** The chat hub address; `source` goes wrapped in the literal quotes the hub expects */
-function chatUrl({ hub, token, id }: { hub: string; token: string; id: string }) {
+function chatUrl({ hub, token, id }: { hub: string; token: CopilotToken; id: ChatId }) {
   const url = new URL(CHAT_HUB_PATH, hub);
   // Pairs and not an object: the hub's own names are not this code's casing
   const query = [
@@ -43,13 +40,13 @@ function chatUrl({ hub, token, id }: { hub: string; token: string; id: string })
     ["X-SessionId", randomUUID()],
     ["ConversationId", randomUUID()],
     ["access_token", token],
-    ["source", `"${SOURCE}"`],
-    ["product", PRODUCT],
-    ["agentHost", AGENT_HOST],
+    ["source", `"${SIDEBAR.SOURCE}"`],
+    ["product", SIDEBAR.PRODUCT],
+    ["agentHost", SIDEBAR.AGENT_HOST],
     ["licenseType", "Free"],
     ["isEdu", "false"],
     ["agent", "web"],
-    ["scenario", SCENARIO]
+    ["scenario", SIDEBAR.SCENARIO]
   ] as const;
   for (const [name, value] of query) {
     url.searchParams.append(name, value);
@@ -57,50 +54,11 @@ function chatUrl({ hub, token, id }: { hub: string; token: string; id: string })
   return url;
 }
 
-/** The `chat` call, with the least the hub accepts: no web search, no plugins, and a new conversation every time */
-function chatCall({ id, prompt }: { id: string; prompt: string }) {
-  return {
-    arguments: [
-      {
-        source: SOURCE,
-        clientCorrelationId: id,
-        sessionId: id,
-        requestId: id,
-        traceId: id,
-        isStartOfSession: true,
-        optionsSets: ["enable_msa_user"],
-        streamingMode: "ConciseWithPadding",
-        options: {},
-        extraExtensionParameters: {},
-        allowedMessageTypes: ["Chat", "Progress", "EndOfRequest"],
-        sliceIds: [],
-        threadLevelGptId: {},
-        message: {
-          author: "user",
-          inputMethod: "Keyboard",
-          text: prompt,
-          requestId: id,
-          locale: "en-us",
-          messageType: "Chat",
-          experienceType: "Default",
-          adaptiveCards: []
-        },
-        plugins: [],
-        tone: "Magic",
-        disconnectBehavior: "continue"
-      }
-    ],
-    invocationId: "0",
-    target: "chat",
-    type: SignalrType.INVOCATION
-  };
-}
-
 /** A socket to `url` with the origin and user agent the hub checks */
 function openSocket(url: URL) {
   return new HeaderedWebSocket(url, {
     headers: {
-      origin: ORIGIN,
+      origin: SIDEBAR.ORIGIN,
       "user-agent": USER_AGENT
     }
   });
@@ -115,14 +73,14 @@ export function chat({
   signal
 }: {
   hub: string;
-  token: string;
-  prompt: string;
+  token: CopilotToken;
+  prompt: Prompt;
   timeLimitMs: number;
   /** Aborting it closes the socket and ends the chat with no reply */
   signal: AbortSignal;
 }) {
   const { promise, resolve } = Promise.withResolvers<ChatResult>();
-  const id = randomUUID().replaceAll("-", "");
+  const id = newChatId();
   let isOpen = false;
   let isAsked = false;
   const socket = openSocket(
@@ -163,18 +121,25 @@ export function chat({
 
   signal.addEventListener("abort", cancel);
 
+  /** Sends one message; one the outgoing schema refuses ends the chat, never the host */
+  function send(message: Outgoing) {
+    try {
+      socket.send(record(message));
+    } catch {
+      finish({ error: ChatError.FAILED });
+    }
+  }
+
   function answer(text: string) {
     for (const { isHandshakeAnswer, frame } of readFrames(text)) {
       // `{}` answers the handshake: now the chat can be asked
       if (isHandshakeAnswer && !isAsked) {
         isAsked = true;
-        socket.send(
-          record(
-            chatCall({
-              id,
-              prompt
-            })
-          )
+        send(
+          chatCall({
+            id,
+            prompt
+          })
         );
         continue;
       }
@@ -190,12 +155,7 @@ export function chat({
 
   socket.addEventListener("open", () => {
     isOpen = true;
-    socket.send(
-      record({
-        protocol: "json",
-        version: 1
-      })
-    );
+    send(HANDSHAKE);
   });
   socket.addEventListener("message", ({ data }) => {
     if (typeof data === "string") {

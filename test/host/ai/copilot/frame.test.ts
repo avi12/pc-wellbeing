@@ -1,7 +1,13 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 
-import { ChatError, readFrames, record, replyOf } from "#src/host/ai/copilot/frame.ts";
+import { ChatError, readFrames, replyOf } from "#src/host/ai/copilot/frame.ts";
+import { Author, MessageType, RECORD_END, ResultValue, SignalrType } from "#src/host/ai/copilot/protocol.ts";
+
+/** A record as the hub sends it; the client's own `record` only takes what the client may send */
+function record(value: unknown) {
+  return `${JSON.stringify(value)}${RECORD_END}`;
+}
 
 function onlyFrame(value: unknown) {
   const [read] = readFrames(record(value));
@@ -11,12 +17,12 @@ function onlyFrame(value: unknown) {
 
 function answered({ messages, metering }: { messages: unknown; metering: unknown }) {
   return onlyFrame({
-    type: 2,
+    type: SignalrType.RESULT,
     invocationId: "0",
     item: {
       messages,
       result: {
-        value: "Success",
+        value: ResultValue.SUCCESS,
         meteringInformation: metering
       }
     }
@@ -58,6 +64,24 @@ test("a chat answers with the last untyped bot text", () => {
         remainingAllowance: 40
       }
     ]
+  });
+  assert.deepEqual(replyOf(frame), { text: "A steady week####Little changed" });
+});
+
+test("a bot message typed as the chat's own counts as the answer, one from an unknown author does not", () => {
+  const frame = answered({
+    messages: [
+      {
+        author: Author.BOT,
+        messageType: MessageType.CHAT,
+        text: "A steady week####Little changed"
+      },
+      {
+        author: "system",
+        text: "not the answer"
+      }
+    ],
+    metering: []
   });
   assert.deepEqual(replyOf(frame), { text: "A steady week####Little changed" });
 });
