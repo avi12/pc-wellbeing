@@ -1,6 +1,6 @@
 <script lang="ts">
   import { pickDayLabel } from "#src/ui/text/calendar-words.ts";
-  import { FlyoutPlacementMode } from "winui-svelte/enums";
+  import { FlowDirection } from "winui-svelte/enums";
   import { shortDuration } from "#src/core/duration.ts";
   import type { DayKey } from "#src/core/usage/week.ts";
   import CalendarHeader from "#src/ui/screen-time/day/calendar/CalendarHeader.svelte";
@@ -17,11 +17,7 @@
   import { ActionKind } from "#src/ui/view.ts";
   import type { Act, ViewState } from "#src/ui/view.ts";
   import type { Snippet } from "svelte";
-  import { control } from "winui-svelte";
-  import type { DependencyObject } from "winui-svelte/bindings/microsoft/ui/xaml/DependencyObject";
-  import { FlyoutPresenter } from "winui-svelte/bindings/microsoft/ui/xaml/controls/FlyoutPresenter";
-  import { VisualTreeHelper } from "winui-svelte/bindings/microsoft/ui/xaml/media/VisualTreeHelper";
-  import { Button, Flyout, FontIcon, Grid, StackPanel, TextBlock } from "winui-svelte/components";
+  import { Button, FontIcon, Grid, Popup, StackPanel, TextBlock } from "winui-svelte/components";
 
   interface Props {
     view: ViewState;
@@ -33,26 +29,8 @@
 
   const props: Props = $props();
   let isOpen = $state(false);
-  let calendarPanel: DependencyObject | undefined;
-
-  function holdCalendarPanel(panel: DependencyObject) {
-    calendarPanel = panel;
-    return () => {
-      calendarPanel = undefined;
-    };
-  }
-
-  /** Turns off the shadow the flyout's frame draws: on HDR screens it showed as a pale glow round the calendar */
-  function dropFrameShadow() {
-    for (let node = calendarPanel; node; node = VisualTreeHelper.getParent(node)) {
-      const ancestor = node;
-      const isFrame = ancestor instanceof FlyoutPresenter;
-      if (isFrame) {
-        ancestor.isDefaultShadowEnabled = false;
-        return;
-      }
-    }
-  }
+  /** Pixels between the button and the calendar under it */
+  const POPUP_GAP = 4;
   let mode = $state<CalendarMode>(CalendarMode.DAYS);
   let slide = $state<Slide>(Slide.NONE);
 
@@ -160,39 +138,49 @@
   {@render GRIDS[mode]()}
 {/snippet}
 
-<Button
-  class="tabular" automationId={CalendarId.PICK_DAY} automationName={pickDayLabel(shortDateLabel(props.day))} onclick={() => {
-    mode = CalendarMode.DAYS;
-    slide = Slide.NONE;
-    isOpen = true;
-  }}>
-  <StackPanel class="opener">
-    <TextBlock class="tabular">{shortDateLabel(props.day)}</TextBlock>
-    <FontIcon class="opener-icon" glyph={Glyph.CALENDAR} />
-  </StackPanel>
-  {#snippet flyout()}
-    <Flyout onopened={dropFrameShadow} placement={FlyoutPlacementMode.BottomEdgeAlignedRight} bind:open={isOpen}>
-      <StackPanel class="calendar" {@attach control<DependencyObject>(holdCalendarPanel)}>
-        <CalendarHeader {...steps} onstep={step} onzoom={zoomOut} {title}>{title}</CalendarHeader>
-        <Grid class="body">
-          {#key viewKey}
-            {#if slide === Slide.FROM_RIGHT}
-              <Grid class="from-right">{@render content()}</Grid>
-            {:else if slide === Slide.FROM_LEFT}
-              <Grid class="from-left">{@render content()}</Grid>
-            {:else}
-              <Grid class="enter">{@render content()}</Grid>
-            {/if}
-          {/key}
-        </Grid>
-        <CalendarLegend currentLabel={details.currentLabel} longest={details.longest(shown)} />
-        {#if busiest && hasBusiest}
-          <IconText glyph={Glyph.BUSIEST} isQuiet>Most time: {dateLabel(busiest.day)}, {shortDuration(busiest.milliseconds)}</IconText>
-        {/if}
-      </StackPanel>
-    </Flyout>
-  {/snippet}
-</Button>
+<Grid>
+  <Button
+    class="tabular" automationId={CalendarId.PICK_DAY} automationName={pickDayLabel(shortDateLabel(props.day))} onclick={() => {
+      mode = CalendarMode.DAYS;
+      slide = Slide.NONE;
+      isOpen = true;
+    }}>
+    <StackPanel class="opener">
+      <TextBlock class="tabular">{shortDateLabel(props.day)}</TextBlock>
+      <FontIcon class="opener-icon" glyph={Glyph.CALENDAR} />
+    </StackPanel>
+  </Button>
+  <!-- A Popup, not a Flyout: a Flyout's frame casts a shadow that glowed on HDR screens. Laid out right to left, it
+       opens from the button's bottom right corner towards the left, so it stays inside the window -->
+  <Popup class="calendar-popup" flowDirection={FlowDirection.RightToLeft} isLightDismissEnabled onclosed={() => (isOpen = false)} verticalOffset={POPUP_GAP} bind:isOpen>
+    <StackPanel class="calendar surface" flowDirection={FlowDirection.LeftToRight}>
+      <CalendarHeader
+        canGoBack={steps.canGoBack}
+        canGoOn={steps.canGoOn}
+        nextLabel={steps.nextLabel}
+        onstep={step}
+        onzoom={zoomOut}
+        previousLabel={steps.previousLabel}
+        {title}
+        zoomLabel={steps.zoomLabel}>{title}</CalendarHeader>
+      <Grid class="body">
+        {#key viewKey}
+          {#if slide === Slide.FROM_RIGHT}
+            <Grid class="from-right">{@render content()}</Grid>
+          {:else if slide === Slide.FROM_LEFT}
+            <Grid class="from-left">{@render content()}</Grid>
+          {:else}
+            <Grid class="enter">{@render content()}</Grid>
+          {/if}
+        {/key}
+      </Grid>
+      <CalendarLegend currentLabel={details.currentLabel} longest={details.longest(shown)} />
+      {#if busiest && hasBusiest}
+        <IconText glyph={Glyph.BUSIEST} isQuiet>Most time: {dateLabel(busiest.day)}, {shortDuration(busiest.milliseconds)}</IconText>
+      {/if}
+    </StackPanel>
+  </Popup>
+</Grid>
 
 <style>
   .opener {
@@ -248,5 +236,18 @@
     .from-left {
       animation: none;
     }
+  }
+
+  .calendar-popup {
+    align-self: end;
+    justify-self: end;
+  }
+
+  /* The frame a Flyout drew, without its shadow */
+  .surface {
+    padding: 16px;
+    border: 1px solid var(--surface-stroke-color-flyout);
+    border-radius: 8px;
+    background-color: var(--acrylic-in-app-fill-color-default);
   }
 </style>
