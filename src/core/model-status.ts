@@ -42,6 +42,12 @@ const MAX_PERCENT = 100;
 /** A whole share of something done, 0 to 100 */
 export const percentSchema = z.number().int().min(0).max(MAX_PERCENT).brand("Percent");
 
+/** How much of `whole` `part` is, rounded down; a source that sends more than it said stops at the whole */
+export function percentOf({ part, whole }: { part: number; whole: number }) {
+  const isEmpty = whole <= 0;
+  return percentSchema.parse(isEmpty ? 0 : Math.min(MAX_PERCENT, Math.floor((part / whole) * MAX_PERCENT)));
+}
+
 /**
  * Where the model on this PC stands; `percent` is of a running download,
  * `message` of a failed one. `installed` is the model that writes now, if any,

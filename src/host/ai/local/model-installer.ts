@@ -5,7 +5,7 @@ import path from "node:path";
 import { promisify } from "node:util";
 
 import { CURRENT_LOCAL_MODEL, installedModelIn, LOCAL_MODELS } from "#src/core/local-models.ts";
-import { ModelStatus, percentSchema } from "#src/core/model-status.ts";
+import { ModelStatus, percentOf, percentSchema } from "#src/core/model-status.ts";
 import type { ModelState } from "#src/core/model-status.ts";
 
 import { downloadVerified } from "./download.ts";
@@ -13,7 +13,6 @@ import { RUNNER } from "./model-assets.ts";
 import type { ModelPaths } from "./model-assets.ts";
 
 const TOTAL_BYTES = RUNNER.bytes + CURRENT_LOCAL_MODEL.bytes;
-const PERCENT = 100;
 
 async function unpackRunner(paths: ModelPaths) {
   const unpacking = `${paths.runnerFolder}.partial`;
@@ -67,8 +66,10 @@ export function createModelInstaller({ paths, onChange }: { paths: ModelPaths; o
   }
 
   function showProgress(received: number) {
-    // A server that sends more than it said stops at the whole
-    const next = percentSchema.parse(Math.min(PERCENT, Math.floor((received / TOTAL_BYTES) * PERCENT)));
+    const next = percentOf({
+      part: received,
+      whole: TOTAL_BYTES
+    });
     if (next !== percent) {
       percent = next;
       onChange();
