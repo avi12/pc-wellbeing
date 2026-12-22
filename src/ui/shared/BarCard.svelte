@@ -145,9 +145,10 @@
     }
   }
 
+  /* The space under the title belongs to the header, so a held header keeps it above the rows passing under */
   .head-words {
     gap: 16px;
-    padding-top: 24px;
+    padding-block: 24px 16px;
     padding-inline: 24px;
   }
 
