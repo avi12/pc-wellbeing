@@ -1,6 +1,6 @@
 {
   "name": "pc-wellbeing",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "private": true,
   "description": "Digital wellbeing for Windows: screen time, app timers, focus mode and weekly insights, all on the device",
   "license": "GPL-3.0-or-later",
