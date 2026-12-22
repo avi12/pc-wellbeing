@@ -13,7 +13,8 @@
     "#src/*.svelte": "./src/*.svelte",
     "#src/*.css": "./src/*.css",
     "#test/*.ts": "./test/*.ts",
-    "#root/*.ts": "./*.ts"
+    "#root/*.ts": "./*.ts",
+    "#root/package.json": "./package.json"
   },
   "scripts": {
     "dev": "winui dev",

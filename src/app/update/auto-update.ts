@@ -1,6 +1,7 @@
 import type { RegistryBackend } from "winui-svelte/app/activation";
 import type { Release } from "winui-svelte/updater";
 
+import { createRepeatingCheck } from "#src/app/repeating-check.ts";
 import { handOverTo } from "#src/app/update/hand-over.ts";
 import { percentOf, percentSchema } from "#src/core/ai-model/model-status.ts";
 import { HOUR_MS, isoTimeOf, MINUTE_MS } from "#src/core/duration.ts";
@@ -8,6 +9,7 @@ import type { IsoTime } from "#src/core/duration.ts";
 import { installationOf } from "#src/core/release/release.ts";
 import { UpdateStatus } from "#src/core/release/update-status.ts";
 import type { UpdateState } from "#src/core/release/update-status.ts";
+import { SOURCE_VERSION } from "#src/core/release/version.ts";
 import type { SettingsStore } from "#src/host/storage/settings-store.ts";
 import { createUpdateFeed } from "#src/host/update/update-feed.ts";
 
@@ -25,8 +27,8 @@ function messageOf(error: unknown) {
 /**
  * An installed copy keeps itself current: it asks the feed on start and every few hours, downloads a newer version in
  * the background, checks it against the SHA-256 the feed lists, unpacks it beside this one, and starts it the next time
- * the app restarts, or at once from "Restart to update". A version that fails to start is rolled back and skipped. A
- * dev or portable run never updates; the user can turn it off
+ * the app restarts, or at once from "Restart to update". A version that fails to start is rolled back and skipped. The
+ * user can turn that off and check by hand instead. A dev or portable run checks too, but leaves installing to the user
  */
 export function createAutoUpdate({
   appFolder,
@@ -42,51 +44,54 @@ export function createAutoUpdate({
   onError(error: unknown): void;
 }) {
   const installation = installationOf(appFolder);
-  let status: UpdateStatus = UpdateStatus.CURRENT;
+  const isInstalled = installation !== undefined;
+  const current = installation?.version ?? SOURCE_VERSION;
+  /** Null until something was looked for: `restingStatus` then says where updates stand */
+  let status: UpdateStatus | null = null;
   let latest: Release | undefined;
   let stagedVersion: string | undefined;
   let percent = percentSchema.parse(0);
   let message: string | null = null;
   let checkedAt: IsoTime | null = null;
   let shouldStartStaged = false;
-  let timer: NodeJS.Timeout | undefined;
+  /** When it checks again by itself; null before the first check, which is then due at once */
+  let nextCheckAt: IsoTime | null = null;
   let isStarted = false;
 
-  const feed =
-    installation === undefined
-      ? undefined
-      : createUpdateFeed({
-          ...installation,
-          onBytes(received) {
-            const next = percentOf({
-              part: received,
-              whole: latest?.size ?? 0
-            });
-            if (next !== percent) {
-              percent = next;
-              onChange();
-            }
-          }
-        });
+  const feed = createUpdateFeed({
+    root: installation?.root ?? appFolder,
+    version: current,
+    onBytes(received) {
+      const next = percentOf({
+        part: received,
+        whole: latest?.size ?? 0
+      });
+      if (next !== percent) {
+        percent = next;
+        onChange();
+      }
+    }
+  });
+
+  function isBusy() {
+    return status === UpdateStatus.CHECKING || status === UpdateStatus.DOWNLOADING;
+  }
+
+  function restingStatus() {
+    return setting.isOn() ? UpdateStatus.CURRENT : UpdateStatus.OFF;
+  }
 
   function setStatus(next: UpdateStatus) {
     status = next;
     onChange();
   }
 
-  function schedule(delayMs: number) {
-    clearTimeout(timer);
-    timer = setTimeout(() => {
-      check().catch(onError);
-    }, delayMs);
-    timer.unref();
+  function planNextCheck(delayMs: number) {
+    nextCheckAt = isoTimeOf(Temporal.Now.instant().add({ milliseconds: delayMs }));
+    onChange();
   }
 
   async function lookAndStage() {
-    if (feed === undefined) {
-      return;
-    }
-
     const release = await feed.findNewer();
     checkedAt = isoTimeOf(Temporal.Now.instant());
     const isNothingNew = release === undefined || release.version === stagedVersion;
@@ -97,6 +102,12 @@ export function createAutoUpdate({
     }
 
     latest = release;
+
+    if (!isInstalled) {
+      setStatus(UpdateStatus.AVAILABLE);
+      return;
+    }
+
     percent = percentSchema.parse(0);
     setStatus(UpdateStatus.DOWNLOADING);
     await feed.stage(release);
@@ -105,9 +116,8 @@ export function createAutoUpdate({
   }
 
   async function check() {
-    const isBusy = status === UpdateStatus.CHECKING || status === UpdateStatus.DOWNLOADING;
-    const isWanted = feed !== undefined && setting.isOn() && isStarted && !isBusy;
-    if (!isWanted) {
+    const canCheck = isStarted && !isBusy();
+    if (!canCheck) {
       return;
     }
 
@@ -115,66 +125,77 @@ export function createAutoUpdate({
     setStatus(UpdateStatus.CHECKING);
     try {
       await lookAndStage();
-      schedule(CHECK_EVERY_MS);
+      planNextCheck(CHECK_EVERY_MS);
     } catch (error) {
       onError(error);
       message = messageOf(error);
       setStatus(UpdateStatus.FAILED);
-      schedule(RETRY_AFTER_MS);
+      planNextCheck(RETRY_AFTER_MS);
     }
   }
 
-  function statusShown() {
-    if (installation === undefined) {
-      return UpdateStatus.UNAVAILABLE;
+  async function checkIfDue() {
+    const isAhead = nextCheckAt !== null && Temporal.Instant.compare(Temporal.Now.instant(), nextCheckAt) < 0;
+    const isDue = setting.isOn() && !isAhead;
+    if (isDue) {
+      await check();
     }
-
-    // A version already downloaded still waits for a restart after updates are turned off
-    const isOff = !setting.isOn() && stagedVersion === undefined;
-    return isOff ? UpdateStatus.OFF : status;
   }
+
+  const repeatingCheck = createRepeatingCheck({
+    check: checkIfDue,
+    onError
+  });
 
   return {
     start() {
-      if (feed === undefined) {
-        return;
+      isStarted = true;
+
+      if (isInstalled) {
+        feed.prune().catch(onError);
       }
 
-      isStarted = true;
-      feed.prune().catch(onError);
-      check().catch(onError);
+      repeatingCheck.start();
     },
     stop() {
       isStarted = false;
-      clearTimeout(timer);
+      repeatingCheck.stop();
     },
     /** Where updates stand, for the window */
     state() {
       return {
-        status: statusShown(),
+        status: status ?? restingStatus(),
         isOn: setting.isOn(),
-        current: installation?.version ?? null,
+        current,
         latest: stagedVersion ?? latest?.version ?? null,
         percent,
         message,
-        checkedAt
+        checkedAt,
+        nextCheckAt: setting.isOn() ? nextCheckAt : null
       } satisfies UpdateState;
     },
-    /** Looks for a newer version now rather than at the next scheduled check */
+    /** Looks for a newer version now, also while updates are turned off; an installed copy downloads what it finds */
     checkNow() {
       check().catch(onError);
     },
     /** Turns downloading newer versions on or off; turned on, it looks at once */
     setOn(isOn: boolean) {
       setting.set(isOn);
+      nextCheckAt = null;
 
-      if (!isOn) {
-        clearTimeout(timer);
+      if (isOn) {
         onChange();
+        checkIfDue().catch(onError);
         return;
       }
 
-      check().catch(onError);
+      // A download that is running, or waits for a restart, is still the user's to finish
+      const isSettled = !isBusy() && stagedVersion === undefined;
+      if (isSettled) {
+        status = null;
+      }
+
+      onChange();
     },
     /** Whether a newer version is unpacked and waits for a restart */
     isReady: () => stagedVersion !== undefined,

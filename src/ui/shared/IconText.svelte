@@ -9,6 +9,8 @@
     children: Snippet;
     /** Secondary text, as under a figure */
     isQuiet?: boolean;
+    /** Whether the icon turns, as while something is being looked for */
+    isSpinning?: boolean;
   }
 
   const props: Props = $props();
@@ -19,7 +21,11 @@
     <FontIcon class="icon quiet-icon" glyph={props.glyph} />
     <TextBlock class="quiet">{@render props.children()}</TextBlock>
   {:else}
-    <FontIcon class="icon" glyph={props.glyph} />
+    {#if props.isSpinning}
+      <FontIcon class="icon spinning" glyph={props.glyph} />
+    {:else}
+      <FontIcon class="icon" glyph={props.glyph} />
+    {/if}
     <TextBlock>{@render props.children()}</TextBlock>
   {/if}
 </StackPanel>
@@ -33,5 +39,19 @@
   .icon {
     align-self: center;
     font-size: 16px;
+  }
+
+  .spinning {
+    animation: spin 900ms linear infinite;
+
+    @media (prefers-reduced-motion: reduce) {
+      animation: none;
+    }
+  }
+
+  @keyframes spin {
+    to {
+      rotate: 360deg;
+    }
   }
 </style>

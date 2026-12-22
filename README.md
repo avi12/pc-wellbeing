@@ -53,7 +53,7 @@ Everything is recorded and kept on your PC, in `%LOCALAPPDATA%\PcWellbeing`. Not
 
 Download `PcWellbeing-Setup-<version>.exe` from the [latest release](../../releases/latest) and run it. It installs for your Windows user only, with no administrator rights, into `%LOCALAPPDATA%\Programs\PcWellbeing`, and adds a Start menu entry. The setup is not code-signed yet, so SmartScreen may ask you to confirm.
 
-Updates are automatic: the app checks at start and every 6 hours, downloads a new version in the background, checks its SHA-256, and starts it the next time it starts. "Restart to update" in Settings or the tray applies it at once; a version that fails to start is rolled back and skipped. Automatic updates can be turned off in Settings. Remove it from Settings > Apps > Installed apps.
+Updates are automatic: the app checks at start and every 6 hours, downloads a new version in the background, checks its SHA-256, and starts it the next time it starts. "Restart to update" in Settings or the tray applies it at once; a version that fails to start is rolled back and skipped. Automatic updates can be turned off in Settings, where "Check for updates" also looks at once. Remove it from Settings > Apps > Installed apps.
 
 Requires Windows 10 1809 or newer, or Windows 11, on x64.
 

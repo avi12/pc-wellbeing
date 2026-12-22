@@ -4,13 +4,13 @@ import { z } from "#src/core/zod.ts";
 
 /** Where keeping the app current stands */
 export const UpdateStatus = {
-  /** A dev or portable run, which never updates */
-  UNAVAILABLE: "unavailable",
-  /** Turned off in Settings */
+  /** Turned off in Settings, and not looked by hand since */
   OFF: "off",
   /** No newer version found, or not looked yet */
   CURRENT: "current",
   CHECKING: "checking",
+  /** A dev or portable run found a newer version, which it leaves to the user to install */
+  AVAILABLE: "available",
   DOWNLOADING: "downloading",
   /** A newer version is unpacked and starts on the next restart */
   READY: "ready",
@@ -21,13 +21,8 @@ export type UpdateStatus = (typeof UpdateStatus)[keyof typeof UpdateStatus];
 
 /** What each status allows: looking now, restarting into a new version, and following a running download */
 export const UPDATE_STATUSES = {
-  [UpdateStatus.UNAVAILABLE]: {
-    canCheck: false,
-    canRestart: false,
-    isDownloading: false
-  },
   [UpdateStatus.OFF]: {
-    canCheck: false,
+    canCheck: true,
     canRestart: false,
     isDownloading: false
   },
@@ -38,6 +33,11 @@ export const UPDATE_STATUSES = {
   },
   [UpdateStatus.CHECKING]: {
     canCheck: false,
+    canRestart: false,
+    isDownloading: false
+  },
+  [UpdateStatus.AVAILABLE]: {
+    canCheck: true,
     canRestart: false,
     isDownloading: false
   },
@@ -66,19 +66,20 @@ export const UPDATE_STATUSES = {
 >;
 
 /**
- * Where updates stand: `current` is the running version (null when not installed), `latest` the newer one being
- * downloaded or ready, `percent` of a running download, `message` of a failed check, `checkedAt` the last check that
- * reached the feed
+ * Where updates stand: `isOn` whether it checks by itself, `current` the running version, `latest` the newer one found, `percent` of a running download, `message` of a
+ * failed check, `checkedAt` the last check that reached the feed, `nextCheckAt` when it checks again by itself (null
+ * when it does not)
  */
 const updateStateSchema = z
   .object({
     status: z.enum(UpdateStatus),
     isOn: z.boolean(),
-    current: z.string().nullable(),
+    current: z.string(),
     latest: z.string().nullable(),
     percent: percentSchema,
     message: z.string().nullable(),
-    checkedAt: isoTimeSchema.nullable()
+    checkedAt: isoTimeSchema.nullable(),
+    nextCheckAt: isoTimeSchema.nullable()
   })
   .readonly();
 

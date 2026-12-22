@@ -12,6 +12,8 @@ export const Glyph = {
   WRITER: "Edit",
   DOWNLOAD: "Download",
   UPDATE: "Sync",
+  VERSION: "Info",
+  CHECK_FOR_UPDATE: "Refresh",
   REWRITE: "Refresh",
   OPEN_ELSEWHERE: "OpenInNewWindow",
   SCREEN_TIME: "Clock",
