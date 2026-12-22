@@ -25,5 +25,3 @@ export const Glyph = {
   CALENDAR: "Calendar",
   BUSIEST: "FavoriteStarFill"
 } as const satisfies Record<string, FluentGlyphName>;
-
-export type Glyph = (typeof Glyph)[keyof typeof Glyph];
