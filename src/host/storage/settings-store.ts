@@ -11,7 +11,8 @@ const SettingName = {
   FOCUS: "isFocusOn",
   AI_SUMMARIES: "isAiSummaryOn",
   SUMMARY_SOURCE: "summarySource",
-  COPILOT_PAUSE: "copilotPausedUntil"
+  COPILOT_PAUSE: "copilotPausedUntil",
+  AUTO_UPDATE: "isAutoUpdateOn"
 } as const;
 
 type SettingName = (typeof SettingName)[keyof typeof SettingName];
@@ -72,6 +73,11 @@ export function createSettingsStore(database: DatabaseSync) {
     aiSummaries: createSwitch({
       name: SettingName.AI_SUMMARIES,
       isOnAtFirst: false
+    }),
+    /** Whether an installed copy downloads newer versions by itself; on until the user turns it off */
+    autoUpdate: createSwitch({
+      name: SettingName.AUTO_UPDATE,
+      isOnAtFirst: true
     }),
     summarySource: createValue({
       name: SettingName.SUMMARY_SOURCE,

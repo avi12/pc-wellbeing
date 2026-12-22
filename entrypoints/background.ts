@@ -58,7 +58,7 @@ export default defineBackground({
     stopSwaps();
     host.stop();
     instance.release();
-    host.handOver();
+    await host.handOver();
     process.exit(0);
   }
 });

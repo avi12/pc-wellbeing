@@ -92,6 +92,8 @@ export function wireHost({
   const updates = createAutoUpdate({
     appFolder,
     registry,
+    setting: settings.autoUpdate,
+    onChange: () => wellbeing.publish(),
     onError: logError
   });
   const installer = createModelInstaller({

@@ -3,10 +3,12 @@ import path from "node:path";
 import { createWindowsRegistry } from "winui-svelte/app/activation";
 import { compareVersions, handleLifecycle, installedVersions, LifecycleEvent } from "winui-svelte/updater";
 
+import { START_GRACE_MS } from "#src/app/update/hand-over.ts";
 import { EXECUTABLE_NAME } from "#src/core/product.ts";
 import { executableOf, installationOf, installRootIn } from "#src/core/release.ts";
 import { createAutostart } from "#src/host/system/autostart.ts";
-import { startDetached } from "#src/host/update/detached.ts";
+import { isBadVersion, markBadVersion } from "#src/host/update/bad-versions.ts";
+import { startAndConfirm, startDetached } from "#src/host/update/detached.ts";
 import { copyIntoRoot, registerInstall, releaseVersionOf, removeInstall } from "#src/host/update/installation.ts";
 
 /** Runs a release build where it was unpacked, without installing it */
@@ -31,26 +33,44 @@ async function handleUninstall({ args, appFolder }: { args: readonly string[]; a
   });
 }
 
-/** An older installed version started from an old shortcut hands over to the newest one unpacked beside it */
+/**
+ * An older installed version started from an old shortcut hands over to the newest one unpacked beside it that has
+ * not failed before. When that one fails to start too, it is marked bad and this version carries on
+ */
 async function handOverToNewest({ root, version, args }: { root: string; version: string; args: readonly string[] }) {
-  const [newest] = await installedVersions(root);
+  const newest = (await installedVersions(root)).find(
+    installed =>
+      !isBadVersion({
+        root,
+        version: installed
+      })
+  );
   const isNewer =
     newest !== undefined &&
     compareVersions({
       left: newest,
       right: version
     }) > 0;
-  if (isNewer) {
-    startDetached({
-      program: executableOf({
-        root,
-        version: newest
-      }),
-      args
+  if (!isNewer) {
+    return false;
+  }
+
+  const hasStarted = await startAndConfirm({
+    program: executableOf({
+      root,
+      version: newest
+    }),
+    args,
+    graceMs: START_GRACE_MS
+  });
+  if (!hasStarted) {
+    markBadVersion({
+      root,
+      version: newest
     });
   }
 
-  return isNewer;
+  return hasStarted;
 }
 
 /** A release build started from where its setup unpacked it installs itself for this user and starts the installed copy */
