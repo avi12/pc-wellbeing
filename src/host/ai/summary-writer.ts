@@ -13,9 +13,6 @@ interface Writing {
   signal: AbortSignal;
 }
 
-/** Bold and italic marks Copilot may add, though the prompt asks for plain text */
-const EMPHASIS = /\*{1,2}|_{2}/gu;
-
 /**
  * Writes a period's summary, of any span, with the chosen writer: Copilot first when it is
  * chosen, then the model on this PC when Copilot gives nothing
@@ -47,7 +44,7 @@ export function createSummaryWriter({
       prompt: buildPrompt(brief),
       signal
     });
-    return reply === null ? null : parseSummary(reply.replaceAll(EMPHASIS, ""));
+    return reply === null ? null : parseSummary(reply);
   }
 
   /** How each writer writes; null when it gives nothing and the next one is tried */

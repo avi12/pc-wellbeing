@@ -1,5 +1,6 @@
 import type { Signal } from "#src/core/insights/signals/signal.ts";
 import type { Span } from "#src/core/usage/span/spans.ts";
+import { z } from "#src/core/zod.ts";
 
 import { spanTerms } from "./period-words.ts";
 import type { SpanTerms } from "./period-words.ts";
@@ -7,6 +8,11 @@ import { sentenceOf } from "./sentences.ts";
 
 /** Splits the headline of the model's answer from the text under it */
 export const HEADLINE_SEPARATOR = "####";
+
+/** The text every writer is asked to write from: never empty */
+export const promptSchema = z.string().min(1).brand<"Prompt">();
+
+export type Prompt = z.infer<typeof promptSchema>;
 
 /** What a summary is written from: the span of its period, and the period's signals */
 export interface Brief {
@@ -60,5 +66,5 @@ export function buildPrompt({ span, signals }: Brief) {
         })}`
     )
     .join("\n");
-  return `${instructionsOf(spanTerms(span))}\n\nFacts\n${facts}\nAnswer\n`;
+  return promptSchema.parse(`${instructionsOf(spanTerms(span))}\n\nFacts\n${facts}\nAnswer\n`);
 }

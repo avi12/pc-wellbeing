@@ -289,6 +289,10 @@ describe("words", () => {
       headline: "A steady week.",
       text: "Little changed."
     });
+    assert.deepEqual(parseSummary("**A steady week**####__Little__ changed"), {
+      headline: "A steady week",
+      text: "Little changed"
+    });
     assert.equal(parseSummary("No separator at all."), null);
     assert.equal(parseSummary("####Only text"), null);
     assert.equal(parseSummary("One####two####three"), null);
