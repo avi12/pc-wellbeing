@@ -37,6 +37,7 @@ foreach ($step in ($Steps -split ',' | Where-Object { $_ })) {
     throw "Unknown step '$verb' (scripts/verify/uia.ps1 lists the steps)"
   }
   $element = Find-Element $id
+  Invoke-InBackground {
   switch ($verb) {
     'select' { $element.GetCurrentPattern([System.Windows.Automation.SelectionItemPattern]::Pattern).Select() }
     'invoke' { $element.GetCurrentPattern([System.Windows.Automation.InvokePattern]::Pattern).Invoke() }
@@ -52,5 +53,6 @@ foreach ($step in ($Steps -split ',' | Where-Object { $_ })) {
       }
       $field.GetCurrentPattern([System.Windows.Automation.ValuePattern]::Pattern).SetValue($text)
     }
+  }
   }
 }
