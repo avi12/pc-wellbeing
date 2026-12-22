@@ -120,7 +120,7 @@
   }
 
   .head-ground {
-    background-color: var(--solid-background-fill-color-base);
+    background-color: var(--solid-background-fill-color-quarternary);
   }
 
   .head-tint {
