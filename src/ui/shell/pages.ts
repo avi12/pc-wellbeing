@@ -37,3 +37,9 @@ export const PAGE_DETAILS = {
     isScrolling: boolean;
   }
 >;
+
+/** Where the window goes: a page, and optionally the item on it to bring into view and highlight, such as an app's id */
+export interface PageTarget {
+  page: Page;
+  itemId?: string;
+}

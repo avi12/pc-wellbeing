@@ -31,5 +31,6 @@ export const CHANGE_SUFFIX = "change";
 export const ScreenTimeIdPrefix = {
   SPAN: "span",
   WEEK_DAY: "day",
-  HOUR: "hour"
+  HOUR: "hour",
+  OPEN_APP: "open-app"
 } as const;

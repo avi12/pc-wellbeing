@@ -1,5 +1,7 @@
 <script lang="ts">
-  import { ScreenTimeId } from "#src/ui/screen-time/automation-ids.ts";
+  import { ScreenTimeId, ScreenTimeIdPrefix } from "#src/ui/screen-time/automation-ids.ts";
+  import { Page, PAGE_DETAILS } from "#src/ui/shell/pages.ts";
+  import type { PageTarget } from "#src/ui/shell/pages.ts";
   import { shortDuration } from "#src/core/duration.ts";
   import type { DayApp } from "#src/core/usage/week-usage.ts";
   import { appBar, longestOf } from "#src/ui/shared/app-bars.ts";
@@ -19,6 +21,8 @@
     /** The bar the list is narrowed to, by name, or null for the whole period */
     narrowedTo: string | null;
     onclear(): void;
+    /** Goes to another page; an app's bar opens its row in Apps and limits */
+    open(target: PageTarget): void;
   }
 
   const props: Props = $props();
@@ -41,9 +45,17 @@
     })
   );
   const longest = $derived(longestOf(allBars.map(bar => bar.amount)));
+  const opener = {
+    idPrefix: ScreenTimeIdPrefix.OPEN_APP,
+    name: (appName: string) => `Open ${appName} in ${PAGE_DETAILS[Page.APPS].label}`,
+    open: (appId: string) => props.open({
+      page: Page.APPS,
+      itemId: appId
+    })
+  };
 </script>
 
-<BarCard {bars} maximum={longest} row={2}>
+<BarCard {bars} maximum={longest} {opener} row={2}>
   {#snippet caption()}Apps{/snippet}
   {#snippet title()}Where the time went{/snippet}
   {#snippet action()}

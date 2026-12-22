@@ -2,17 +2,28 @@
   import { AutomationHeadingLevel, LivePriority } from "winui-svelte/enums";
   import { liveRegion } from "winui-svelte/accessibility";
   import { longestOf } from "#src/ui/shared/app-bars.ts";
+  import { automationIdOf } from "#src/ui/shared/automation-id.ts";
+  import { SUBTLE_HOVER } from "#src/ui/shared/hover.ts";
   import AppIcon from "#src/ui/shared/AppIcon.svelte";
   import { ROW_FADE, ROW_GLIDE } from "#src/ui/shared/motion.ts";
   import type { AppView } from "#src/ui/view.ts";
   import type { Snippet } from "svelte";
   import { flip } from "svelte/animate";
   import { fade } from "svelte/transition";
-  import { Grid, ProgressBar, ScrollViewer, StackPanel, TextBlock } from "winui-svelte/components";
+  import { Button, Grid, ProgressBar, ScrollViewer, StackPanel, TextBlock } from "winui-svelte/components";
 
   interface Bar extends Pick<AppView, "icon" | "id" | "name"> {
     amount: number;
     label: string;
+  }
+
+  /** What makes each bar a button that opens its app somewhere else */
+  interface BarOpener {
+    /** The start of each bar button's automation id, before the app's id */
+    idPrefix: string;
+    /** What a bar button says to screen readers, such as "Open Discord in Apps and limits" */
+    name(appName: string): string;
+    open(appId: Bar["id"]): void;
   }
 
   interface Props {
@@ -30,6 +41,8 @@
     action?: Snippet;
     /** What shows when there are no bars */
     empty?: Snippet;
+    /** Turns each bar into a button that opens its app; plain bars without it */
+    opener?: BarOpener;
   }
 
   const props: Props = $props();
@@ -49,16 +62,21 @@
     <StackPanel class="bar-list">
       {#each props.bars as bar (bar.id)}
         <border transition:fade={ROW_FADE} animate:flip={ROW_GLIDE}>
-          <Grid class="bar">
-            <AppIcon name={bar.name} icon={bar.icon} />
-            <StackPanel class="bar-body">
-              <Grid class="bar-words">
-                <TextBlock class="bar-name">{bar.name}</TextBlock>
-                <TextBlock class="quiet bar-amount tabular">{bar.label}</TextBlock>
-              </Grid>
-              <ProgressBar automationName="{bar.name}: {bar.label}" maximum={longest} value={bar.amount} />
-            </StackPanel>
-          </Grid>
+          {#if props.opener}
+            {@const opener = props.opener}
+            <Button
+              class="bar-button"
+              automationId={automationIdOf({ prefix: opener.idPrefix, key: bar.id })}
+              automationName={opener.name(bar.name)}
+              onclick={() => opener.open(bar.id)}
+              resources={SUBTLE_HOVER}
+              toolTip={opener.name(bar.name)}
+            >
+              {@render barRow(bar)}
+            </Button>
+          {:else}
+            {@render barRow(bar)}
+          {/if}
         </border>
       {:else}
         {@render props.empty?.()}
@@ -66,6 +84,19 @@
     </StackPanel>
   </ScrollViewer>
 </Grid>
+
+{#snippet barRow(bar: Bar)}
+  <Grid class="bar">
+    <AppIcon name={bar.name} icon={bar.icon} />
+    <StackPanel class="bar-body">
+      <Grid class="bar-words">
+        <TextBlock class="bar-name">{bar.name}</TextBlock>
+        <TextBlock class="quiet bar-amount tabular">{bar.label}</TextBlock>
+      </Grid>
+      <ProgressBar automationName="{bar.name}: {bar.label}" maximum={longest} value={bar.amount} />
+    </StackPanel>
+  </Grid>
+{/snippet}
 
 <style>
   .card {
@@ -91,6 +122,16 @@
   .bar-list {
     gap: 16px;
     padding-right: 16px;
+  }
+
+  /* A flat button the width of the card, its row drawn as a plain bar's; the negative margin keeps the row where a plain one sits */
+  .bar-button {
+    justify-content: stretch;
+    justify-self: stretch;
+    margin: -6px -8px;
+    padding: 6px 8px;
+    border-width: 0;
+    background-color: transparent;
   }
 
   .bar {

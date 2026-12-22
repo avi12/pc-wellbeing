@@ -21,19 +21,29 @@
     apps: readonly AppView[];
     focus: FocusView;
     act: Act;
+    /** The app the page was opened on, which its row brings into view and highlights */
+    itemId?: string | null;
   }
 
   const LISTED_APPS = 20;
 
   const props: Props = $props();
   let query = $state("");
-  const shownApps = $derived(
-    searchApps({
+  const shownApps = $derived.by(() => {
+    const found = searchApps({
       apps: props.apps,
       query,
       limit: LISTED_APPS
-    })
-  );
+    });
+    // The app the page was opened on is listed even when it is not among the most used
+    const openedOn = props.apps.find(app => app.id === props.itemId);
+    const isOpenedOnMissing = query === "" && openedOn !== undefined && !found.includes(openedOn);
+    if (isOpenedOnMissing) {
+      return [...found, openedOn];
+    }
+
+    return found;
+  });
   const canTakeBreak = $derived(props.focus.isOn && props.focus.breakEnd === null);
   const focusNote = $derived.by(() => {
     const { breakEnd } = props.focus;
@@ -83,7 +93,7 @@
       <StackPanel class="rows">
         {#each shownApps as app (app.id)}
           <border transition:fade={ROW_FADE} animate:flip={ROW_GLIDE}>
-            <AppRow act={props.act} {app} />
+            <AppRow act={props.act} {app} isOpenedOn={app.id === props.itemId} />
           </border>
         {:else}
           <TextBlock class="quiet empty" automationId={AppsId.NO_APPS}>{noMatchLabel(query)}</TextBlock>

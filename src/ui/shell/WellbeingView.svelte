@@ -5,6 +5,7 @@
   import AppsPage from "#src/ui/apps/AppsPage.svelte";
   import SettingsPage from "#src/ui/settings/SettingsPage.svelte";
   import { Page, PAGE_DETAILS, PAGE_ID_PREFIX } from "#src/ui/shell/pages.ts";
+  import type { PageTarget } from "#src/ui/shell/pages.ts";
   import PageFrame from "#src/ui/shell/PageFrame.svelte";
   import ScreenTimePage from "#src/ui/screen-time/ScreenTimePage.svelte";
   import { VIEW_NAME } from "#src/ui/view.ts";
@@ -31,6 +32,14 @@
     name: VIEW_NAME
   });
   let page = $state<Page>(Page.SCREEN_TIME);
+  /** The item the page was opened on, which it brings into view and highlights */
+  let itemId = $state<string | null>(null);
+
+  /** Goes to a page, focused on one of its items when the target names one */
+  function open(target: PageTarget) {
+    page = target.page;
+    itemId = target.itemId ?? null;
+  }
 
   const view = $derived(host.current);
 
@@ -63,7 +72,7 @@
     lastScreenTimeRequest = request;
 
     if (isNewRequest) {
-      page = Page.SCREEN_TIME;
+      open({ page: Page.SCREEN_TIME });
     }
   });
 
@@ -83,7 +92,12 @@
   isBackButtonVisible={NavigationViewBackButtonVisible.Collapsed}
   isSettingsVisible={false}
   onselectionchanged={(_sender, args) => {
-    page = Object.values(Page).find(id => id === unboxed(args.selectedItemContainer?.tag)) ?? page;
+    const selected = Object.values(Page).find(id => id === unboxed(args.selectedItemContainer?.tag));
+    // Selecting the page the window already went to keeps the item it was opened on
+    const isOtherPage = selected !== undefined && selected !== page;
+    if (isOtherPage) {
+      open({ page: selected });
+    }
   }}
   openPaneLength={220}
 >
@@ -113,11 +127,11 @@
 </NavigationView>
 
 {#snippet screenTimePage(shown: ViewState)}
-  <ScreenTimePage {act} openSettings={() => (page = Page.SETTINGS)} view={shown} />
+  <ScreenTimePage {act} {open} openSettings={() => open({ page: Page.SETTINGS })} view={shown} />
 {/snippet}
 
 {#snippet appsPage(shown: ViewState)}
-  <AppsPage {act} apps={shown.apps} focus={shown.focus} />
+  <AppsPage {act} apps={shown.apps} focus={shown.focus} {itemId} />
 {/snippet}
 
 {#snippet settingsPage(shown: ViewState)}

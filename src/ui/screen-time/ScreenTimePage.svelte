@@ -9,12 +9,15 @@
   import { appsByIdOf } from "#src/ui/shared/app-bars.ts";
   import { periodLabel } from "#src/ui/text/periods.ts";
   import type { Act, ViewState } from "#src/ui/view.ts";
+  import type { PageTarget } from "#src/ui/shell/pages.ts";
   import { Grid, ScrollViewer, StackPanel } from "winui-svelte/components";
 
   interface Props {
     view: ViewState;
     act: Act;
     openSettings(): void;
+    /** Goes to another page, such as an app's row in Apps and limits */
+    open(target: PageTarget): void;
   }
 
   const props: Props = $props();
@@ -88,7 +91,7 @@
 
 {#snippet apps()}
   {#if screenTime.apps.length > 0}
-    <PeriodApps apps={listedApps} {appsById} {narrowedTo} onclear={() => (picked = null)} />
+    <PeriodApps apps={listedApps} {appsById} {narrowedTo} onclear={() => (picked = null)} open={props.open} />
   {/if}
 {/snippet}
 

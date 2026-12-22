@@ -11,8 +11,11 @@
   import { newPickAt } from "#src/ui/shared/pick.ts";
   import { perDayLabel } from "#src/ui/text/amounts.ts";
   import { ActionKind } from "#src/ui/view.ts";
+  import { control, focusElement } from "winui-svelte";
+  import type { Focusable } from "winui-svelte";
   import type { Act, AppView } from "#src/ui/view.ts";
   import {
+    Border,
     CheckBox,
     ComboBox,
     ComboBoxItem,
@@ -30,6 +33,8 @@
   interface Props {
     app: AppView;
     act: Act;
+    /** Whether the page was opened on this app: the row comes into view, takes focus and lights up briefly */
+    isOpenedOn?: boolean;
   }
 
   const props: Props = $props();
@@ -84,11 +89,31 @@
     change({ limitMinutes });
   }
 
+  let categoryBox: Focusable | undefined;
+
+  /** Brings the row into view and focuses its first control once it is in the window, when the page was opened on it */
+  function arrive(row: { startBringIntoView(): void }) {
+    if (!props.isOpenedOn) {
+      return;
+    }
+
+    row.startBringIntoView();
+    const box = categoryBox;
+    if (box === undefined) {
+      return;
+    }
+
+    focusElement({ control: box });
+  }
+
   const FOCUS_HELP = "Put it away while focus mode is on";
   const REMIND_HELP = "Say every 15 minutes how long you have been in it";
 </script>
 
-<Grid class="row">
+<Grid class="row" onloaded={sender => arrive(sender)}>
+  {#if props.isOpenedOn}
+    <Border class="arrival"><Border class="arrival-fill" /></Border>
+  {/if}
   <AppIcon name={app.name} icon={app.icon} />
   <StackPanel class="names">
     <TextBlock class="name">{app.name}</TextBlock>
@@ -96,6 +121,12 @@
   </StackPanel>
   <ComboBox
     class="category"
+    {@attach control<Focusable>(box => {
+      categoryBox = box;
+      return () => {
+        categoryBox = undefined;
+      };
+    })}
     automationId={automationIdOf({ prefix: AppRowIdPrefix.CATEGORY, key: app.id })}
     automationName="Category of {app.name}"
     bind:selectedIndex={() => CATEGORIES.indexOf(app.category), pickCategory}
@@ -145,6 +176,34 @@
     border-radius: 4px;
     background-color: var(--card-background-fill-color-default);
     column-gap: 12px;
+  }
+
+  /* The row the page was opened on: an accent outline and wash that hold, then fade, behind its controls */
+  .arrival {
+    grid-column: 1 / span 6;
+    margin: -10px -16px;
+    border: 2px solid var(--accent-fill-color-default);
+    border-radius: 4px;
+    animation: arrival 2000ms both;
+
+    @media (prefers-reduced-motion: reduce) {
+      animation-timing-function: steps(1, end);
+    }
+  }
+
+  .arrival-fill {
+    background-color: var(--accent-fill-color-default);
+    opacity: 0.15;
+  }
+
+  @keyframes arrival {
+    60% {
+      opacity: 1;
+    }
+
+    100% {
+      opacity: 0;
+    }
   }
 
   .names {
