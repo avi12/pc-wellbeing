@@ -24,12 +24,14 @@ It is an independent project, not affiliated with Google or Microsoft.
 
 ## Features
 
-- **Today**: screen time by app, filtered by hour, and a month calendar to go back to any day
-- **Weekly insights**: a report each week comparing the week with the one before, by app and category
-- **AI summary, opt in**: a few sentences about the week, written by a local Gemma model (downloaded on request and run with llama.cpp on your PC) or by Microsoft Copilot through the account Windows is signed in to
+- **Screen time by day, week, month or year**: totals, a daily average and a comparison with the period before, a chart to narrow the app list, and a heat-map calendar to jump to any day
+- **Insights for every period**: the apps you spent the most time in and opened most, patterns such as spikes and streaks, and a suggestion; a weekly report notification
+- **Apps and limits from anywhere**: click an app in Screen time to jump to its row in Apps and limits
+- **AI summary, opt in**: a few sentences about any finished period, written by a local Gemma model (downloaded on request and run with llama.cpp on your PC) or by Microsoft Copilot through the account Windows is signed in to
 - **App timers**: a daily limit per app; when it is reached, the app is minimized with a notice
 - **Focus mode**: chosen apps stay minimized while it is on, from the app or the tray
 - **Locale aware**: dates, times and the first day of the week follow Windows' region settings, and follow a change while it runs
+- **Accessible**: every control is named for screen readers, keyboard navigable, and follows high contrast and text scaling
 - **Quiet**: it lives in the tray, can start with Windows, and the window is a separate process that only runs while open
 
 ## Privacy
@@ -51,7 +53,7 @@ Everything is recorded and kept on your PC, in `%LOCALAPPDATA%\PcWellbeing`. Not
 
 Download `PcWellbeing-Setup-<version>.exe` from the [latest release](../../releases/latest) and run it. It installs for your Windows user only, with no administrator rights, into `%LOCALAPPDATA%\Programs\PcWellbeing`, and adds a Start menu entry. The setup is not code-signed yet, so SmartScreen may ask you to confirm.
 
-Updates are automatic: the app checks once a day, downloads a new version in the background and starts it the next time it starts. "Restart to update" in the tray menu applies it at once. Remove it from Settings > Apps > Installed apps.
+Updates are automatic: the app checks at start and every 6 hours, downloads a new version in the background, checks its SHA-256, and starts it the next time it starts. "Restart to update" in Settings or the tray applies it at once; a version that fails to start is rolled back and skipped. Automatic updates can be turned off in Settings. Remove it from Settings > Apps > Installed apps.
 
 Requires Windows 10 1809 or newer, or Windows 11, on x64.
 
