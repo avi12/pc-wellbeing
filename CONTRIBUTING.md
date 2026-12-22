@@ -20,12 +20,7 @@ bun run test          # node:test over test/**
 
 ## Code
 
-- Logic goes in `src/core` with a test in `test/` beside the same path; the outside world goes in `src/host`; wiring in `src/app`; pages in `src/ui` (see [How it is built](README.md#how-it-is-built))
-- Functions with two or more parameters take one destructured object
-- Name compound conditions in a boolean (`isReady`, `hasLimit`) before the `if`
-- Numbers and strings with a meaning get a named constant
-- Exported symbols get a one-line JSDoc
-- Validate data from outside (files, the command line, the network) with zod, imported from `src/core/zod.ts`
+Where code goes, the code style, how to add a span, category or setting, and how to work on the running app are in [AGENTS.md](AGENTS.md), the one guide for people and coding agents alike. `src/ui` and `src/host` each add a short guide of their own.
 
 ## Commits
 

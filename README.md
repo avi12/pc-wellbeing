@@ -95,24 +95,13 @@ bun run dev
 
 ## How it is built
 
-Two processes:
+Two processes: a **host** that runs all day in the tray (it follows the app in front, writes usage to SQLite, guards app timers and focus mode, makes the reports and checks for updates) and a **window** that runs only while it is open, rendering the host's view state with WinUI controls.
 
-- **Host** (`entrypoints/background.ts`, `src/app/host/`): runs all day in the tray. It follows the app in front, writes events to SQLite, guards app timers and focus mode, makes the weekly report, checks for updates and sends the window one view state
-- **Window** (`src/window`, `src/ui/shell/App.svelte`): runs only while the window is open. It renders the view state with WinUI controls and sends actions back
-
-| Folder       | Holds                                                                                                         |
-| ------------ | ------------------------------------------------------------------------------------------------------------- |
-| `src/core`   | Pure logic and types: usage maths, reports, insights, limits, release layout                                  |
-| `src/host`   | Adapters to the outside world: SQLite stores, Win32 tracking, system settings, AI writers, install and update |
-| `src/app`    | Wiring and policy: what the host does with the core and host pieces                                           |
-| `src/ui`     | Svelte pages and components, the view schema, the words                                                       |
-| `src/window` | Starting the window process and swapping it during development                                                |
-
-Dependencies point one way: `core` is used by `host`, both by `app`; the UI reads only `core` and `src/ui/view.ts`.
+[AGENTS.md](AGENTS.md) maps the folders and the rules for changing them.
 
 ## Contributing
 
-See [CONTRIBUTING.md](CONTRIBUTING.md).
+See [CONTRIBUTING.md](CONTRIBUTING.md) for setup and commits, and [AGENTS.md](AGENTS.md) for how the code is organised.
 
 ## License
 
