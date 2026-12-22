@@ -83,6 +83,9 @@
 
     change({ limitMinutes });
   }
+
+  const FOCUS_HELP = "Put it away while focus mode is on";
+  const REMIND_HELP = "Say every 15 minutes how long you have been in it";
 </script>
 
 <Grid class="row">
@@ -113,18 +116,20 @@
   </ComboBox>
   <CheckBox
     class="focus"
+    automationHelpText={FOCUS_HELP}
     automationId={automationIdOf({ prefix: AppRowIdPrefix.FOCUS, key: app.id })}
     automationName="Focus: {app.name}"
-    toolTip="Put it away while focus mode is on"
+    toolTip={FOCUS_HELP}
     bind:isChecked={() => app.rules.isDistracting, isChecked => change({ isDistracting: isChecked === true })}
   >
     Focus
   </CheckBox>
   <CheckBox
     class="remind"
+    automationHelpText={REMIND_HELP}
     automationId={automationIdOf({ prefix: AppRowIdPrefix.REMIND, key: app.id })}
     automationName="Remind: {app.name}"
-    toolTip="Say every 15 minutes how long you have been in it"
+    toolTip={REMIND_HELP}
     bind:isChecked={() => app.rules.hasReminders, isChecked => change({ hasReminders: isChecked === true })}
   >
     Remind
