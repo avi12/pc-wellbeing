@@ -44,6 +44,8 @@
 
     return "While it is on, the apps you marked below are put away when you open them";
   });
+
+  const TAKE_BREAK_LABEL = "Take 5 minutes";
 </script>
 
 <Grid class="groups">
@@ -52,7 +54,7 @@
     <SettingsCard description={focusNote} header="Focus mode" headerIcon={Glyph.FOCUS_MODE}>
       <StackPanel class="focus">
         {#if canTakeBreak}
-          <Button automationId={AppsId.TAKE_BREAK} onclick={() => props.act({ kind: ActionKind.TAKE_BREAK })}><IconText glyph={Glyph.TAKE_BREAK}>Take 5 minutes</IconText></Button>
+          <Button automationId={AppsId.TAKE_BREAK} automationName={TAKE_BREAK_LABEL} onclick={() => props.act({ kind: ActionKind.TAKE_BREAK })}><IconText glyph={Glyph.TAKE_BREAK}>{TAKE_BREAK_LABEL}</IconText></Button>
         {/if}
         <Switch
           automationId={AppsId.FOCUS}

@@ -173,7 +173,7 @@
   {#snippet flyout()}
     <Flyout onopened={dropFrameShadow} placement={FlyoutPlacementMode.BottomEdgeAlignedRight} bind:open={isOpen}>
       <StackPanel class="calendar" {@attach control<DependencyObject>(holdCalendarPanel)}>
-        <CalendarHeader {...steps} onstep={step} onzoom={zoomOut}>{title}</CalendarHeader>
+        <CalendarHeader {...steps} onstep={step} onzoom={zoomOut} {title}>{title}</CalendarHeader>
         <Grid class="body">
           {#key viewKey}
             {#if slide === Slide.FROM_RIGHT}

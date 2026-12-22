@@ -7,6 +7,8 @@
   interface Props {
     /** The title, which zooms out when it can */
     children: Snippet;
+    /** The title in words, for screen readers */
+    title: string;
     /** What the title zooms out to, or null when it cannot zoom out further */
     zoomLabel: string | null;
     previousLabel: string;
@@ -31,7 +33,7 @@
     <FontIcon class="step-icon" glyph={Glyph.STEP_BACK} />
   </Button>
   {#if canZoom}
-    <Button class="title-button" automationId={CalendarId.TITLE} onclick={props.onzoom} toolTip={props.zoomLabel ?? ""}>
+    <Button class="title-button" automationHelpText={props.zoomLabel ?? ""} automationId={CalendarId.TITLE} automationName={props.title} onclick={props.onzoom} toolTip={props.zoomLabel ?? ""}>
       <StackPanel class="title-words">
         <TextBlock class="title">{@render props.children()}</TextBlock>
         <FontIcon class="zoom-icon" glyph={Glyph.ZOOM_OUT} />

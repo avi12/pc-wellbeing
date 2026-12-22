@@ -22,6 +22,14 @@
   const props: Props = $props();
   const screenTime = $derived(props.view.screenTime);
   const period = $derived(screenTime.period);
+  const previousWords = $derived(
+                          previousLabel({
+    span: period.span,
+    isCurrent: screenTime.isCurrent
+  })
+                        );
+  const currentWords = $derived(currentLabel(period.span));
+  const nextWords = $derived(nextLabel(period.span));
   const hasCalendar = $derived(
     hasExtra({
       span: period.span,
@@ -67,7 +75,9 @@
   })}</TextBlock>
   <StackPanel class="steps">
     <Button
+      automationHelpText={periodLabel(screenTime.previous)}
       automationId={ScreenTimeId.PREVIOUS_PERIOD}
+      automationName={previousWords}
       isEnabled={screenTime.canGoBack}
       onclick={() => {
         if (screenTime.canGoBack) {
@@ -79,15 +89,11 @@
       }}
       toolTip={periodLabel(screenTime.previous)}
     >
-      <IconText glyph={Glyph.STEP_BACK}>
-        {previousLabel({
-          span: period.span,
-          isCurrent: screenTime.isCurrent
-        })}
-      </IconText>
+      <IconText glyph={Glyph.STEP_BACK}>{previousWords}</IconText>
     </Button>
     <Button
       automationId={ScreenTimeId.CURRENT_PERIOD}
+      automationName={currentWords}
       isEnabled={!screenTime.isCurrent}
       onclick={() => {
         if (!screenTime.isCurrent) {
@@ -98,10 +104,12 @@
         }
       }}
     >
-      <IconText glyph={Glyph.CURRENT_PERIOD}>{currentLabel(period.span)}</IconText>
+      <IconText glyph={Glyph.CURRENT_PERIOD}>{currentWords}</IconText>
     </Button>
     <Button
+      automationHelpText={periodLabel(screenTime.next)}
       automationId={ScreenTimeId.NEXT_PERIOD}
+      automationName={nextWords}
       isEnabled={screenTime.canGoOn}
       onclick={() => {
         if (screenTime.canGoOn) {
@@ -113,7 +121,7 @@
       }}
       toolTip={periodLabel(screenTime.next)}
     >
-      <IconText glyph={Glyph.STEP_ON}>{nextLabel(period.span)}</IconText>
+      <IconText glyph={Glyph.STEP_ON}>{nextWords}</IconText>
     </Button>
     {#if hasCalendar}
       <MonthCalendar act={props.act} day={period.first} select={showDay} view={props.view} />
