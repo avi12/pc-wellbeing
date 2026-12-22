@@ -46,7 +46,7 @@
     return Math.max(Math.round((milliseconds / longestDay) * PLOT_HEIGHT), MIN_PART_HEIGHT);
   }
 
-  function isDimmed(day: DayKey) {
+  function isOtherDayPicked(day: DayKey) {
     return props.selectedDay !== null && props.selectedDay !== day;
   }
 
@@ -79,12 +79,11 @@
 <StackPanel class="chart">
   <Grid class="days" tabFocusNavigation={KeyboardNavigationMode.Once} xYFocusKeyboardNavigation={XYFocusKeyboardNavigationMode.Enabled}>
     {#each report.bars as day, iDay (day.first)}
-      <!-- A column dims while another day is picked -->
-      {#if day.milliseconds > 0 && isDimmed(day.first)}
+      {#if day.milliseconds > 0 && isOtherDayPicked(day.first)}
         <Button style:grid-column={iDay + 1} class="day dimmed" automationId={automationIdOf({ prefix: ScreenTimeIdPrefix.WEEK_DAY, key: iDay })} automationName={columnName(day)} onclick={() => props.onpick(day.first)} toolTip={dayDescription({ report, day })}>{@render column(day)}</Button>
       {:else if day.milliseconds > 0}
         <Button style:grid-column={iDay + 1} class="day" automationId={automationIdOf({ prefix: ScreenTimeIdPrefix.WEEK_DAY, key: iDay })} automationName={columnName(day)} onclick={() => props.onpick(day.first)} toolTip={dayDescription({ report, day })}>{@render column(day)}</Button>
-      {:else if isDimmed(day.first)}
+      {:else if isOtherDayPicked(day.first)}
         <Grid style:grid-column={iDay + 1} class="inert dimmed" automationId={automationIdOf({ prefix: ScreenTimeIdPrefix.WEEK_DAY, key: iDay })} automationName={columnName(day)}>{@render column(day)}</Grid>
       {:else}
         <Grid style:grid-column={iDay + 1} class="inert" automationId={automationIdOf({ prefix: ScreenTimeIdPrefix.WEEK_DAY, key: iDay })} automationName={columnName(day)}>{@render column(day)}</Grid>

@@ -56,7 +56,6 @@
 {/if}
 
 <style>
-  /* The slot fills the width its chart gives it */
   .slot {
     justify-self: stretch;
     height: 110px;

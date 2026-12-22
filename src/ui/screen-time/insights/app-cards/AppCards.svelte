@@ -47,7 +47,7 @@
       </BarCard>
     {/if}
     {#if opens && time}
-      <Grid class="second">{@render opensBars(opens)}</Grid>
+      <Grid class="opens-beside-time">{@render opensBars(opens)}</Grid>
     {:else if opens}
       {@render opensBars(opens)}
     {/if}
@@ -62,8 +62,7 @@
     column-gap: 16px;
   }
 
-  /* The opens card sits beside the time card when both show */
-  .second {
+  .opens-beside-time {
     grid-column: 2;
   }
 </style>

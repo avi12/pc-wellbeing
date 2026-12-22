@@ -160,7 +160,6 @@
     <FontIcon class="opener-icon" glyph={Glyph.CALENDAR} />
   </StackPanel>
   {#snippet flyout()}
-    <!-- The frame carries the boundary, see .calendar-frame -->
     <Flyout flyoutPresenterStyle="calendar-frame" placement={FlyoutPlacementMode.BottomEdgeAlignedRight} bind:open={isOpen}>
       {#if isBuilt}
         <StackPanel class="calendar">

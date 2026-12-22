@@ -26,7 +26,6 @@
   });
 </script>
 
-<!-- The period's app cards, narrowed to the picked bar, and a suggestion about its top app -->
 <StackPanel class="cards">
   <AppCards appsById={props.appsById} {bar} {report} />
   {#if suggestedApp}

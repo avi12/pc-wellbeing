@@ -10,7 +10,6 @@
   const props: Props = $props();
 </script>
 
-<!-- The accent drawn at a cell's heat, a level of heat.css; no heat draws nothing -->
 {#if props.level === 1}
   <Border class="heat heat-1" />
 {:else if props.level === 2}

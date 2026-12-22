@@ -11,7 +11,6 @@
   const cell = $derived(props.cell);
 </script>
 
-<!-- A cell's number with its marks, on the accent's text colour when the heat is high -->
 <StackPanel class="words">
   {#if cell.isHighHeat}
     <TextBlock class="label on-accent tabular">{cell.label}</TextBlock>

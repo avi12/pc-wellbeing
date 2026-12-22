@@ -98,11 +98,9 @@
 <Grid class="screen-time">
   <PeriodHeader act={props.act} view={props.view} />
 
-  <!-- Only the body enters again when the period changes; the header stays put -->
   {#key periodKey}
     {#if screenTime.insights}
       {@const insights = screenTime.insights}
-      <!-- The insights lead: the summary tops the period, its cards sit under the chart, and the full app list closes it, so the body scrolls as a whole -->
       <ScrollViewer class="body-scroll" horizontalScrollMode="Disabled">
         <StackPanel class="body enter">
           <SummaryCard act={props.act} {insights} isAiSummaryOn={props.view.isAiSummaryOn} model={props.view.model} openSettings={props.openSettings} summarySource={props.view.summarySource} />
