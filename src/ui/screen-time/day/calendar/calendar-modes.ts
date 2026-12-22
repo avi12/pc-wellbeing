@@ -60,6 +60,11 @@ function yearOf(day: DayKey) {
   return plainDateOf(day).year;
 }
 
+/** Zooming out is offered only when the wider view has more than one month or year to pick */
+function zoomLabelOf({ label, hasChoice }: { label: string; hasChoice: boolean }) {
+  return hasChoice ? label : null;
+}
+
 /** The pickers show the year of the calendar's month, so another year is another month: the same one, or the last one there is */
 export function monthOfYear({ shown, year }: { shown: CalendarShown; year: number }) {
   const sameMonth = stepMonth({
@@ -81,7 +86,10 @@ export const CALENDAR_MODES = {
     key: ({ month }) => month.start,
     steps: shown => ({
       title: monthLabel(shown.month.start),
-      zoomLabel: yearNumberLabel(yearOf(shown.month.start)),
+      zoomLabel: zoomLabelOf({
+        label: yearNumberLabel(yearOf(shown.month.start)),
+        hasChoice: monthStartOf(shown.firstDay) < monthStartOf(shown.today)
+      }),
       previousLabel: monthLabel(
         stepMonth({
           shown,
@@ -108,7 +116,10 @@ export const CALENDAR_MODES = {
     key: ({ picker }) => String(picker.year),
     steps: ({ picker, firstDay, today }) => ({
       title: yearNumberLabel(picker.year),
-      zoomLabel: blockLabel(picker.blockStart),
+      zoomLabel: zoomLabelOf({
+        label: blockLabel(picker.blockStart),
+        hasChoice: yearOf(firstDay) < yearOf(today)
+      }),
       previousLabel: yearNumberLabel(picker.year - 1),
       nextLabel: yearNumberLabel(picker.year + 1),
       canGoBack: picker.year > yearOf(firstDay),

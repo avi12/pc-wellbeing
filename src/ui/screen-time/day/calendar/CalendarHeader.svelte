@@ -33,7 +33,7 @@
     <FontIcon class="step-icon" glyph={Glyph.STEP_BACK} />
   </Button>
   {#if canZoom}
-    <Button class="title-button" automationHelpText={props.zoomLabel ?? ""} automationId={CalendarId.TITLE} automationName={props.title} onclick={props.onzoom} toolTip={props.zoomLabel ?? ""}>
+    <Button class="title-button" automationHelpText={props.zoomLabel ?? ""} automationId={CalendarId.TITLE} automationName={props.title} onclick={props.onzoom}>
       <StackPanel class="title-words">
         <TextBlock class="title">{@render props.children()}</TextBlock>
         <FontIcon class="zoom-icon" glyph={Glyph.ZOOM_OUT} />
