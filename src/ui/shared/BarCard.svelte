@@ -31,10 +31,6 @@
     caption: Snippet;
     title: Snippet;
     bars: readonly Bar[];
-    /** Its place when two cards share a row */
-    column?: number;
-    /** The row of a parent grid it sits in */
-    row?: number;
     /** The amount a full bar stands for; the longest bar by default, so a filtered list keeps its scale when given */
     maximum?: number;
     /** A control beside the title, such as a search box */
@@ -49,7 +45,7 @@
   const longest = $derived(props.maximum ?? longestOf(props.bars.map(bar => bar.amount)));
 </script>
 
-<Grid style:grid-column={props.column ?? 1} style:grid-row={props.row ?? 1} class="panel card">
+<Grid class="panel card">
   <!-- The header holds at the top of the page while a long list scrolls under it, on a ground as opaque as the card looks -->
   <Grid class="head">
     <Border class="head-ground" />

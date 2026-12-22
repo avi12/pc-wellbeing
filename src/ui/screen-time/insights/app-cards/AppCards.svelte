@@ -18,10 +18,6 @@
   const props: Props = $props();
   const time = $derived(timeCard(props));
   const opens = $derived(opensCard(props));
-  const opensColumn = $derived.by(() => {
-    const isBesideTime = time !== null;
-    return isBesideTime ? 2 : 1;
-  });
   const focus = $derived(focusLabel(props.report.focus));
   const hasFocus = $derived(props.report.focus.length > 0);
   const hasCards = $derived(time !== null || opens !== null);
@@ -35,6 +31,13 @@
   });
 </script>
 
+{#snippet opensBars(card: NonNullable<typeof opens>)}
+  <BarCard bars={card.bars}>
+    {#snippet caption()}App opens · {focus}{/snippet}
+    {#snippet title()}{card.title}{/snippet}
+  </BarCard>
+{/snippet}
+
 {#if hasCards}
   <Grid class="pair">
     {#if time}
@@ -43,11 +46,10 @@
         {#snippet title()}{time.title}{/snippet}
       </BarCard>
     {/if}
-    {#if opens}
-      <BarCard bars={opens.bars} column={opensColumn}>
-        {#snippet caption()}App opens · {focus}{/snippet}
-        {#snippet title()}{opens.title}{/snippet}
-      </BarCard>
+    {#if opens && time}
+      <Grid class="second">{@render opensBars(opens)}</Grid>
+    {:else if opens}
+      {@render opensBars(opens)}
     {/if}
   </Grid>
 {:else if quietBar}
@@ -58,5 +60,10 @@
   .pair {
     grid-template-columns: 1fr 1fr;
     column-gap: 16px;
+  }
+
+  /* The opens card sits beside the time card when both show */
+  .second {
+    grid-column: 2;
   }
 </style>

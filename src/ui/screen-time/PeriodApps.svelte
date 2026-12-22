@@ -11,7 +11,7 @@
   import { noMatchLabel, searchApps } from "#src/ui/shared/search/app-search.ts";
   import AppSearchBox from "#src/ui/shared/search/AppSearchBox.svelte";
   import { opensLabel } from "#src/ui/text/amounts.ts";
-  import { StackPanel, TextBlock } from "winui-svelte/components";
+  import { Grid, StackPanel, TextBlock } from "winui-svelte/components";
 
   const LISTED_APPS = 12;
 
@@ -55,23 +55,30 @@
   };
 </script>
 
-<BarCard {bars} maximum={longest} {opener} row={2}>
-  {#snippet caption()}Apps{/snippet}
-  {#snippet title()}Where the time went{/snippet}
-  {#snippet action()}
-    <StackPanel class="filters">
-      {#if props.narrowedTo !== null}
-        <FilterChip automationId={ScreenTimeId.CLEAR_BAR} onclear={props.onclear} text={props.narrowedTo} />
-      {/if}
-      <AppSearchBox automationId={ScreenTimeId.PERIOD_APP_SEARCH} bind:query />
-    </StackPanel>
-  {/snippet}
-  {#snippet empty()}
-    <TextBlock class="quiet" automationId={ScreenTimeId.NO_PERIOD_APPS}>{noMatchLabel(query)}</TextBlock>
-  {/snippet}
-</BarCard>
+<!-- The list fills the page's second row when the page does not scroll -->
+<Grid class="apps">
+  <BarCard {bars} maximum={longest} {opener}>
+    {#snippet caption()}Apps{/snippet}
+    {#snippet title()}Where the time went{/snippet}
+    {#snippet action()}
+      <StackPanel class="filters">
+        {#if props.narrowedTo !== null}
+          <FilterChip automationId={ScreenTimeId.CLEAR_BAR} onclear={props.onclear} text={props.narrowedTo} />
+        {/if}
+        <AppSearchBox automationId={ScreenTimeId.PERIOD_APP_SEARCH} bind:query />
+      </StackPanel>
+    {/snippet}
+    {#snippet empty()}
+      <TextBlock class="quiet" automationId={ScreenTimeId.NO_PERIOD_APPS}>{noMatchLabel(query)}</TextBlock>
+    {/snippet}
+  </BarCard>
+</Grid>
 
 <style>
+  .apps {
+    grid-row: 2;
+  }
+
   .filters {
     flex-direction: row;
     gap: 8px;
