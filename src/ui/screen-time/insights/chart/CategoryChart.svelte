@@ -5,8 +5,8 @@
   import { shortDuration } from "#src/core/duration.ts";
   import type { Report } from "#src/core/report/report.ts";
   import type { DayKey } from "#src/core/usage/week.ts";
-  import type { ReportDay } from "#src/ui/screen-time/week/app-cards/app-cards.ts";
-  import SeriesFill from "#src/ui/screen-time/week/chart/SeriesFill.svelte";
+  import type { ReportBar } from "#src/ui/screen-time/insights/app-cards/app-cards.ts";
+  import SeriesFill from "#src/ui/screen-time/insights/chart/SeriesFill.svelte";
   import { longestOf } from "#src/ui/shared/app-bars.ts";
   import { perDayLabel, usageLabel } from "#src/ui/text/amounts.ts";
   import { dateLabel, weekdayLabel } from "#src/ui/text/dates.ts";
@@ -28,13 +28,13 @@
 
   const props: Props = $props();
   const report = $derived(props.report);
-  const longestDay = $derived(longestOf(report.days.map(day => day.milliseconds)));
+  const longestDay = $derived(longestOf(report.bars.map(day => day.milliseconds)));
   const labels = $derived(seriesLabels(report));
 
   /** "Monday, 21 Dec: 2h 10m", what a day's column says to a screen reader */
-  function columnName(day: ReportDay) {
+  function columnName(day: ReportBar) {
     return usageLabel({
-      name: dateLabel(day.day),
+      name: dateLabel(day.first),
       milliseconds: day.milliseconds
     });
   }
@@ -65,7 +65,7 @@
   }
 </script>
 
-{#snippet column(day: ReportDay)}
+{#snippet column(day: ReportBar)}
   <Grid class="column">
     <StackPanel class="stack">
       <TextBlock class="quiet small total tabular">{shortDuration(day.milliseconds)}</TextBlock>
@@ -75,22 +75,22 @@
         </Border>
       {/each}
     </StackPanel>
-    <TextBlock class="quiet small weekday">{weekdayLabel(day.day)}</TextBlock>
+    <TextBlock class="quiet small weekday">{weekdayLabel(day.first)}</TextBlock>
   </Grid>
 {/snippet}
 
 <StackPanel class="chart">
   <Grid class="days" tabFocusNavigation={KeyboardNavigationMode.Once} xYFocusKeyboardNavigation={XYFocusKeyboardNavigationMode.Enabled}>
-    {#each report.days as day, iDay (day.day)}
+    {#each report.bars as day, iDay (day.first)}
       {#if day.milliseconds > 0}
         <Button
           style:grid-column={iDay + 1}
-          style:opacity={opacityOf(day.day)}
+          style:opacity={opacityOf(day.first)}
           class="day"
           automationId={automationIdOf({ prefix: ScreenTimeIdPrefix.WEEK_DAY, key: iDay })}
           automationName={columnName(day)}
           horizontalContentAlignment="Stretch"
-          onclick={() => props.onpick(day.day)}
+          onclick={() => props.onpick(day.first)}
           toolTip={dayDescription({
             report,
             day
@@ -100,7 +100,7 @@
           {@render column(day)}
         </Button>
       {:else}
-        <Grid style:grid-column={iDay + 1} style:opacity={opacityOf(day.day)} class="inert" automationId={automationIdOf({ prefix: ScreenTimeIdPrefix.WEEK_DAY, key: iDay })} automationName={columnName(day)}>
+        <Grid style:grid-column={iDay + 1} style:opacity={opacityOf(day.first)} class="inert" automationId={automationIdOf({ prefix: ScreenTimeIdPrefix.WEEK_DAY, key: iDay })} automationName={columnName(day)}>
           {@render column(day)}
         </Grid>
       {/if}

@@ -6,8 +6,8 @@ import { createAppGuard } from "#src/app/limits/app-guard.ts";
 import { createFocus } from "#src/app/limits/focus.ts";
 import { noticeText } from "#src/app/limits/notice-text.ts";
 import type { TrayNotice } from "#src/app/limits/notice-text.ts";
-import { createWeekReader } from "#src/app/report/week-reader.ts";
-import { createWeeklyReports } from "#src/app/report/weekly-reports.ts";
+import { createInsights } from "#src/app/report/insights.ts";
+import { createPeriodReader } from "#src/app/report/period-reader.ts";
 import { createAutoUpdate } from "#src/app/update/auto-update.ts";
 import { createFrontAppReader } from "#src/app/usage/front-app.ts";
 import { createUsageHistory } from "#src/app/usage/usage-history.ts";
@@ -16,7 +16,7 @@ import type { WellbeingParts } from "#src/app/wellbeing/parts.ts";
 import { createWellbeing } from "#src/app/wellbeing/wellbeing.ts";
 import { createWindowSession } from "#src/app/window/window-session.ts";
 import { isoTimeOf } from "#src/core/duration.ts";
-import type { DayKey } from "#src/core/usage/week.ts";
+import type { Period } from "#src/core/usage/span/period.ts";
 import { createCopilot } from "#src/host/ai/copilot/copilot.ts";
 import { modelPathsIn } from "#src/host/ai/local/model-assets.ts";
 import { createModelInstaller } from "#src/host/ai/local/model-installer.ts";
@@ -101,19 +101,19 @@ export function wireHost({
     onChange: () => wellbeing.publish()
   });
 
-  // The week of the report the last notice told of, opened when it is clicked; any other notice clears it
-  let reportedWeek: DayKey | null = null;
+  // The period of the report the last notice told of, opened when it is clicked; any other notice clears it
+  let reportedPeriod: Period | null = null;
 
   function notify(notice: TrayNotice) {
-    reportedWeek = null;
+    reportedPeriod = null;
     tray.notify({
       ...notice,
       isSilent: true
     });
   }
 
-  const weekly = createWeeklyReports({
-    reader: createWeekReader({
+  const insights = createInsights({
+    reader: createPeriodReader({
       history,
       apps,
       rules,
@@ -136,9 +136,9 @@ export function wireHost({
       })
     }),
     rules,
-    notifyReport({ notice, weekStart }) {
+    notifyReport({ notice, period }) {
       notify(notice);
-      reportedWeek = weekStart;
+      reportedPeriod = period;
     },
     onChange: () => wellbeing.publish(),
     onError: logError,
@@ -147,7 +147,7 @@ export function wireHost({
   const parts: WellbeingParts = {
     apps,
     history,
-    weekly,
+    insights,
     focus,
     insightsSetting: settings.insights,
     aiSummaries: settings.aiSummaries,
@@ -198,8 +198,8 @@ export function wireHost({
     wellbeing,
     parts,
     openNotice() {
-      if (reportedWeek !== null) {
-        wellbeing.showWeek(reportedWeek);
+      if (reportedPeriod !== null) {
+        wellbeing.showPeriod(reportedPeriod);
       }
 
       session.show();
@@ -211,7 +211,7 @@ export function wireHost({
   return {
     database,
     region,
-    weekly,
+    insights,
     updates,
     wellbeing,
     session,

@@ -8,7 +8,7 @@ import {
   STREAK_STEP,
   STREAK_TOTAL
 } from "#src/core/insights/signals/thresholds.ts";
-import type { WeekUsage } from "#src/core/usage/week-usage.ts";
+import type { PeriodUsage } from "#src/core/usage/span/period-usage.ts";
 
 interface Streak {
   readonly first: number;
@@ -79,7 +79,7 @@ function streaksFrom({ first, times }: { first: number; times: readonly number[]
 }
 
 /** Four or more days in a row of rising screen time */
-export function detectRisingStreak({ days }: WeekUsage) {
+export function detectRisingStreak({ days }: PeriodUsage) {
   const times = days.map(day => day.milliseconds);
   const [strongest] = times
     .flatMap((_, first) =>
@@ -102,8 +102,8 @@ export function detectRisingStreak({ days }: WeekUsage) {
 
   return {
     kind: SignalKind.RISING_STREAK,
-    firstWeekday: firstDay.weekday,
-    lastWeekday: lastDay.weekday,
+    firstDay: firstDay.day,
+    lastDay: lastDay.day,
     dayCount: strongest.last - strongest.first + 1,
     share: strongest.share
   } satisfies Signal;

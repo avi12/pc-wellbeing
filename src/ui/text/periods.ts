@@ -128,11 +128,18 @@ function beforeName({ span, isCurrent }: { span: Span; isCurrent: boolean }) {
   return `the ${SPAN_WORDS[span].unit} before`;
 }
 
-/** What a weekly report is set against */
-export const REPORT_BEFORE = beforeName({
-  span: Span.WEEK,
-  isCurrent: false
-});
+/** "the week before": what a period's insights are set against */
+export function insightsBeforeLabel(span: Span) {
+  return beforeName({
+    span,
+    isCurrent: false
+  });
+}
+
+/** "week": what a span's period is called in a sentence */
+export function spanUnit(span: Span) {
+  return SPAN_WORDS[span].unit;
+}
 
 /** "Previous week", or "Yesterday" from today */
 export function previousLabel({ span, isCurrent }: { span: Span; isCurrent: boolean }) {

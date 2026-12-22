@@ -1,7 +1,7 @@
-import { DAYS_PER_WEEK, plainDateOf } from "#src/core/usage/week.ts";
-import type { DayKey } from "#src/core/usage/week.ts";
+import type { Period } from "#src/core/usage/span/period.ts";
+import { periodNumber } from "#src/core/usage/span/span-tools.ts";
 
-// Tools Windows already has; a report offers one of them, another one each week
+// Tools Windows already has; a period's insights offer one of them, another one each period
 const SUGGESTIONS = [
   {
     textFor: (app: string) =>
@@ -21,12 +21,9 @@ const SUGGESTIONS = [
   }
 ] as const;
 
-const FIRST_DAY_OF_1970 = Temporal.PlainDate.from("1970-01-01");
-
-/** The suggestion of a week, with the app it is about */
-export function suggestionFor({ weekStart, appName }: { weekStart: DayKey; appName: string }) {
-  const weekNumber = Math.floor(plainDateOf(weekStart).since(FIRST_DAY_OF_1970).days / DAYS_PER_WEEK);
-  const suggestion = SUGGESTIONS[weekNumber % SUGGESTIONS.length] ?? SUGGESTIONS[0];
+/** The suggestion of a period, with the app it is about; the next period of its span offers the next one */
+export function suggestionFor({ period, appName }: { period: Period; appName: string }) {
+  const suggestion = SUGGESTIONS[periodNumber(period) % SUGGESTIONS.length] ?? SUGGESTIONS[0];
   return {
     text: suggestion.textFor(appName),
     button: suggestion.button,

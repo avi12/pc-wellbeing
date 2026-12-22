@@ -26,7 +26,7 @@ export function createViewBuilder({
   const {
     apps,
     history,
-    weekly,
+    insights,
     focus,
     installer,
     aiSummaries,
@@ -41,7 +41,7 @@ export function createViewBuilder({
 
   const screenTime = createScreenTimeView({
     history,
-    weekly,
+    insights,
     rules: weekRules,
     now
   });

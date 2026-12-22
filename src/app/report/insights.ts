@@ -1,21 +1,31 @@
 import type { TrayNotice } from "#src/app/limits/notice-text.ts";
-import { shortDuration } from "#src/core/duration.ts";
 import { isoTimeOf } from "#src/core/duration.ts";
-import type { Signal } from "#src/core/insights/signals/signal.ts";
-import { reportTimeOf } from "#src/core/report/schedule.ts";
-import { nextWeek, weekStartOf } from "#src/core/usage/week.ts";
+import { nextReportTime } from "#src/core/report/schedule.ts";
+import { isInPeriod } from "#src/core/usage/span/period.ts";
+import type { Period } from "#src/core/usage/span/period.ts";
+import { periodOf } from "#src/core/usage/span/span-tools.ts";
+import { hasExtra, SCHEDULED_SPANS, SpanExtra } from "#src/core/usage/span/spans.ts";
+import { dayKeyOf } from "#src/core/usage/week.ts";
 import type { WeekRules } from "#src/core/usage/week.ts";
-import type { DayKey } from "#src/core/usage/week.ts";
 import type { ModelInstaller } from "#src/host/ai/local/model-installer.ts";
 import type { SummaryWriter } from "#src/host/ai/summary-writer.ts";
 import type { ReportStore } from "#src/host/storage/report-store.ts";
 import type { SettingsStore } from "#src/host/storage/settings-store.ts";
 
-import type { WeekReader } from "./week-reader.ts";
-import { createWeeklyJob } from "./weekly-job.ts";
+import type { PeriodReader } from "./period-reader.ts";
+import { createReportJob } from "./report-job.ts";
+import { reportNotice } from "./report-notice.ts";
 
-/** The weekly reports: which one is on screen, and the writing of their summaries */
-export function createWeeklyReports({
+/** Whether two periods are the same one */
+function isSamePeriod({ one, other }: { one: Period | null; other: Period }) {
+  return one !== null && one.span === other.span && one.first === other.first;
+}
+
+/**
+ * The insights of a period of any span: its report, the summary written for it on demand or on schedule, and
+ * the writing of that summary
+ */
+export function createInsights({
   reader,
   reports,
   setting,
@@ -27,77 +37,60 @@ export function createWeeklyReports({
   onError,
   now
 }: {
-  reader: WeekReader;
+  reader: PeriodReader;
   reports: ReportStore;
   setting: SettingsStore["insights"];
   installer: ModelInstaller;
   writer: SummaryWriter;
   rules: WeekRules;
-  /** Tells of a new report; clicking the notice opens its week */
-  notifyReport(report: { notice: TrayNotice; weekStart: DayKey }): void;
+  /** Tells of a new scheduled report; clicking the notice opens its period */
+  notifyReport(report: { notice: TrayNotice; period: Period }): void;
   onChange(): void;
   onError(error: unknown): void;
   now(): Temporal.ZonedDateTime;
 }) {
-  let isWriting = false;
-  // The week whose summary the user asked for and could not get
-  let failedWeek: DayKey | null = null;
+  // The period whose summary is being written, and the one the user asked for and could not get
+  let writingPeriod: Period | null = null;
+  let failedPeriod: Period | null = null;
 
-  function currentWeek() {
-    return weekStartOf({
-      date: now(),
-      rules
+  function isCurrent(period: Period) {
+    return isInPeriod({
+      period,
+      day: dayKeyOf(now())
     });
   }
 
-  function nextReportTime() {
-    const time = now();
-    const thisWeek = currentWeek();
-    const thisWeeksReport = reportTimeOf({
-      weekStart: thisWeek,
-      timeZone: time.timeZoneId
-    });
-    const isThisWeeksReportAhead = Temporal.ZonedDateTime.compare(time, thisWeeksReport) < 0;
-    if (isThisWeeksReportAhead) {
-      return thisWeeksReport;
-    }
-
-    return reportTimeOf({
-      weekStart: nextWeek(thisWeek),
-      timeZone: time.timeZoneId
-    });
-  }
-
-  async function write(signals: readonly Signal[]) {
-    isWriting = true;
+  async function write(period: Period) {
+    writingPeriod = period;
     onChange();
     try {
-      return await writer.write(signals);
+      return await writer.write(reader.brief(period));
     } finally {
-      isWriting = false;
+      writingPeriod = null;
       onChange();
     }
   }
 
-  async function rewriteSummary(weekStart: DayKey) {
-    const canWrite = reports.find(weekStart) !== undefined && !isWriting && writer.canWrite();
+  /** Writes, or writes again, the summary of a period that is over */
+  async function rewriteSummary(period: Period) {
+    const canWrite = !isCurrent(period) && writingPeriod === null && writer.canWrite();
     if (!canWrite) {
       return;
     }
 
-    failedWeek = null;
-    const summary = await write(reader.signals(weekStart)).catch((error: unknown) => {
-      failedWeek = weekStart;
+    failedPeriod = null;
+    const summary = await write(period).catch((error: unknown) => {
+      failedPeriod = period;
       throw error;
     });
     reports.save({
-      weekStart,
+      period,
       summary
     });
     onChange();
   }
 
-  const job = createWeeklyJob({
+  const job = createReportJob({
     reader,
     reports,
     setting,
@@ -107,16 +100,16 @@ export function createWeeklyReports({
       isReady: writer.canWrite,
       write
     },
-    onReport({ weekStart, milliseconds, shouldNotify }) {
+    onReport({ period, milliseconds, shouldNotify }) {
       onChange();
 
       if (shouldNotify) {
         notifyReport({
-          notice: {
-            title: "Your weekly insights",
-            body: `You spent ${shortDuration(milliseconds)} on your PC last week`
-          },
-          weekStart
+          notice: reportNotice({
+            span: period.span,
+            milliseconds
+          }),
+          period
         });
       }
     },
@@ -126,32 +119,59 @@ export function createWeeklyReports({
   return {
     job,
     rewriteSummary,
-    /** Downloads the model, then writes the summary that was waiting for it */
+    /** Downloads the model, then writes the summaries of the latest scheduled reports that were waiting for it */
     async installModel() {
       const isReady = await installer.install();
-      const latestWeek = reports.all().at(0)?.weekStart;
-      if (latestWeek === undefined) {
+      if (!isReady) {
         return;
       }
 
-      const isSummaryMissing = reports.find(latestWeek)?.summary === null;
-      if (isReady && isSummaryMissing) {
-        await rewriteSummary(latestWeek);
+      for (const span of SCHEDULED_SPANS) {
+        const latest = reports.ofSpan(span).at(0);
+        const isSummaryMissing = latest !== undefined && latest.summary === null;
+        if (isSummaryMissing) {
+          await rewriteSummary(
+            periodOf({
+              span,
+              day: latest.first,
+              rules
+            })
+          );
+        }
       }
     },
-    /** The report of the week that starts on `weekStart` */
-    view(weekStart: DayKey) {
+    /** The insights of `period`, set against the period before it */
+    view(period: Period) {
+      const hasSchedule = hasExtra({
+        span: period.span,
+        extra: SpanExtra.SCHEDULED_REPORT
+      });
       return {
-        report: reader.report(weekStart),
-        summary: reports.find(weekStart)?.summary ?? null,
-        isCurrentWeek: weekStart === currentWeek(),
-        isWriting,
-        hasWriteFailed: failedWeek === weekStart,
-        nextReportTime: isoTimeOf(nextReportTime()),
+        report: reader.report(period),
+        summary: reports.find(period)?.summary ?? null,
+        isCurrent: isCurrent(period),
+        isWriting: isSamePeriod({
+          one: writingPeriod,
+          other: period
+        }),
+        hasWriteFailed: isSamePeriod({
+          one: failedPeriod,
+          other: period
+        }),
+        /** When the span's next report comes on its own; null for a span with no schedule */
+        nextReportTime: hasSchedule
+          ? isoTimeOf(
+              nextReportTime({
+                span: period.span,
+                now: now(),
+                rules
+              })
+            )
+          : null,
         isEnabled: setting.isOn()
       };
     }
   };
 }
 
-export type WeeklyReports = ReturnType<typeof createWeeklyReports>;
+export type Insights = ReturnType<typeof createInsights>;

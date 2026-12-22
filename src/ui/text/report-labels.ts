@@ -1,8 +1,10 @@
 import type { Category } from "#src/core/categories/category.ts";
 import type { Report } from "#src/core/report/report.ts";
+import type { Span } from "#src/core/usage/span/spans.ts";
 import { usageLabel } from "#src/ui/text/amounts.ts";
 import { weekdayLabel } from "#src/ui/text/dates.ts";
 import { categoryLabel } from "#src/ui/text/kinds/category-words.ts";
+import { spanUnit } from "#src/ui/text/periods.ts";
 
 const REST_LABEL = "Other";
 
@@ -12,11 +14,11 @@ export function seriesLabels(report: Report) {
 }
 
 /** One day of the chart in words, for its tooltip and for screen readers */
-export function dayDescription({ report, day }: { report: Report; day: Report["days"][number] }) {
+export function dayDescription({ report, day }: { report: Report; day: Report["bars"][number] }) {
   const labels = seriesLabels(report);
   const lines = [
     usageLabel({
-      name: weekdayLabel(day.day),
+      name: weekdayLabel(day.first),
       milliseconds: day.milliseconds
     })
   ];
@@ -40,4 +42,28 @@ export function dayDescription({ report, day }: { report: Report; day: Report["d
 /** "Social and Gaming apps" */
 export function focusLabel(categories: readonly Category[]) {
   return `${categories.map(categoryLabel).join(" and ")} apps`;
+}
+
+/** "Your week is still being written": the summary card's headline while its period goes on */
+export function stillGoingLabel(span: Span) {
+  return `Your ${spanUnit(span)} is still being written`;
+}
+
+/** "A look back at your week": the summary card's headline of a period that is over and has no summary */
+export function lookBackLabel(span: Span) {
+  return `A look back at your ${spanUnit(span)}`;
+}
+
+/** "A summary can be written once the day is over", for a span with no report of its own */
+export function writtenAfterLabel(span: Span) {
+  return `A summary can be written once the ${spanUnit(span)} is over`;
+}
+
+/** The summary card's pill: how far its period got, and whether an AI wrote its words */
+export function summaryPillLabel({ isCurrent, hasSummary }: { isCurrent: boolean; hasSummary: boolean }) {
+  if (isCurrent) {
+    return "So far";
+  }
+
+  return hasSummary ? "AI summary" : "Recap";
 }

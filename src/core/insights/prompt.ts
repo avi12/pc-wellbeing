@@ -1,11 +1,22 @@
 import type { Signal } from "#src/core/insights/signals/signal.ts";
+import type { Span } from "#src/core/usage/span/spans.ts";
 
+import { spanTerms } from "./period-words.ts";
+import type { SpanTerms } from "./period-words.ts";
 import { sentenceOf } from "./sentences.ts";
 
 /** Splits the headline of the model's answer from the text under it */
 export const HEADLINE_SEPARATOR = "####";
 
-const INSTRUCTIONS = `You write the weekly recap of a digital wellbeing app on a Windows PC. From the facts below, tell the user how their week at the PC went.
+/** What a summary is written from: the span of its period, and the period's signals */
+export interface Brief {
+  readonly span: Span;
+  readonly signals: readonly Signal[];
+}
+
+/** The model's instructions, in the words of the span it writes about */
+function instructionsOf({ noun, perDay, averaged }: SpanTerms) {
+  return `You write the recap of one ${noun} for a digital wellbeing app on a Windows PC. From the facts below, tell the user how their ${noun} at the PC went.
 
 Format
 - A headline of 3 to 9 words, then ${HEADLINE_SEPARATOR}, then 1 or 2 short sentences. Always include ${HEADLINE_SEPARATOR}, exactly once.
@@ -22,24 +33,32 @@ Wording
 - Say sizes in words, never in digits or percentages. Under 10% or 15 minutes is slight, up to 30% or 1 hour is moderate, above that is large.
 
 Example facts
-- Screen time was 1 hour, 35 minutes a day higher than last week (41%), averaging 5 hours, 25 minutes a day; main reason: video apps (+1 hour, 5 minutes a day, +88%)
-- Screen time spiked to 8 hours, 40 minutes on Friday, 60% above the week's average; main reason: video apps (+2 hours, 30 minutes a day, >100%)
+- Screen time was 1 hour, 35 minutes${perDay} higher than the ${noun} before (41%), averaging 5 hours, 25 minutes${perDay}; main reason: video apps (+1 hour, 5 minutes${perDay}, +88%)
 Example answer
-Video filled much more of your week.${HEADLINE_SEPARATOR}You spent far longer at the PC than the week before, and Friday was the peak.
+Video filled much more of your ${noun}.${HEADLINE_SEPARATOR}You spent far longer at the PC than the ${noun} before.
 
 Example facts
-- Screen time averaged 4 hours, 5 minutes a day, about the same as last week
-- Apps in communication (number 1 this week by opens) were opened 90 times less than last week (34% lower), 175 times in all
+- Screen time ${averaged} 4 hours, 5 minutes${perDay}, about the same as the ${noun} before
+- Apps in communication (number 1 this ${noun} by opens) were opened 90 times less than the ${noun} before (34% lower), 175 times in all
 Example answer
-A steady week, with fewer check-ins.${HEADLINE_SEPARATOR}Your screen time hardly moved, but you opened communication apps far less often.
+A steady ${noun}, with fewer check-ins.${HEADLINE_SEPARATOR}Your screen time hardly moved, but you opened communication apps far less often.
 
 Example facts
-- Most used categories: development (52% of all time, 3 hours, 20 minutes a day), browser (21% of all time, 1 hour, 20 minutes a day), audio (6% of all time, 23 minutes a day)
+- Most used categories: development (52% of all time, 3 hours, 20 minutes${perDay}), browser (21% of all time, 1 hour, 20 minutes${perDay}), audio (6% of all time, 23 minutes${perDay})
 Example answer
-Development led your week.${HEADLINE_SEPARATOR}It took up about half of your time at the PC, with browsing a distant second.`;
+Development led your ${noun}.${HEADLINE_SEPARATOR}It took up about half of your time at the PC, with browsing a distant second.`;
+}
 
-/** The prompt for one week's summary: the instructions, then the week's signals as sentences */
-export function buildPrompt(signals: readonly Signal[]) {
-  const facts = signals.map(signal => `- ${sentenceOf(signal)}`).join("\n");
-  return `${INSTRUCTIONS}\n\nFacts\n${facts}\nAnswer\n`;
+/** The prompt for one period's summary: the instructions, then the period's signals as sentences */
+export function buildPrompt({ span, signals }: Brief) {
+  const facts = signals
+    .map(
+      signal =>
+        `- ${sentenceOf({
+          signal,
+          span
+        })}`
+    )
+    .join("\n");
+  return `${instructionsOf(spanTerms(span))}\n\nFacts\n${facts}\nAnswer\n`;
 }

@@ -1,16 +1,19 @@
 import type { UsageHistory } from "#src/app/usage/usage-history.ts";
 import { Category } from "#src/core/categories/category.ts";
+import type { Brief } from "#src/core/insights/prompt.ts";
 import { findSignals } from "#src/core/insights/signals/signals.ts";
 import { buildReport } from "#src/core/report/report.ts";
 import type { AppId } from "#src/core/usage/app-id.ts";
-import { summarizeWeek } from "#src/core/usage/week-usage.ts";
-import { dayKeyOf, daysOfWeek, previousWeek } from "#src/core/usage/week.ts";
+import { dailyAverage, summarizeUsage } from "#src/core/usage/span/period-usage.ts";
+import { measuredDaysOf } from "#src/core/usage/span/period.ts";
+import type { Period } from "#src/core/usage/span/period.ts";
+import { shiftPeriod } from "#src/core/usage/span/span-tools.ts";
+import { dayKeyOf } from "#src/core/usage/week.ts";
 import type { WeekRules } from "#src/core/usage/week.ts";
-import type { DayKey } from "#src/core/usage/week.ts";
 import type { AppStore } from "#src/host/storage/app-store.ts";
 
-/** Turns the usage history into a week's totals, signals and report */
-export function createWeekReader({
+/** Turns the usage history into a period's totals, signals and report, set against the period before it */
+export function createPeriodReader({
   history,
   apps,
   rules,
@@ -21,55 +24,75 @@ export function createWeekReader({
   rules: WeekRules;
   now(): Temporal.ZonedDateTime;
 }) {
-  function read(weekStart: DayKey) {
+  function read(period: Period) {
     const today = dayKeyOf(now());
     const categories = new Map(apps.all().map(app => [app.id, app.category]));
-    const measuredFrom = history.firstDay() ?? today;
+    const measured = {
+      from: history.firstDay() ?? today,
+      to: today
+    };
 
     function categoryOf(appId: AppId) {
       return categories.get(appId) ?? Category.UNKNOWN;
     }
 
-    function totalsOf(start: DayKey) {
-      const days = daysOfWeek(start);
-      return summarizeWeek({
-        weekStart: start,
-        rows: history.between({
-          from: start,
-          to: days.at(-1) ?? start
-        }),
+    // Only measured days are read: the others hold nothing, and reading them would push kept days out
+    function usageOf(shown: Period) {
+      const days = measuredDaysOf({
+        period: shown,
+        measured
+      });
+      return summarizeUsage({
+        period: shown,
+        rows: days === null ? [] : history.between(days),
         categoryOf,
-        measured: {
-          from: measuredFrom,
-          to: today
-        }
+        measured
       });
     }
 
-    const weekBefore = previousWeek(weekStart);
+    const before = shiftPeriod({
+      period,
+      count: -1,
+      rules
+    });
+    const isBeforeMeasured = measured.from <= before.first;
     return {
       categoryOf,
-      week: totalsOf(weekStart),
-      before: measuredFrom <= weekBefore ? totalsOf(weekBefore) : null
+      usage: usageOf(period),
+      before: isBeforeMeasured ? usageOf(before) : null
     };
   }
 
   return {
-    milliseconds(weekStart: DayKey) {
-      return read(weekStart).week.milliseconds;
+    /** The period's screen time, in all and a day over its measured days */
+    screenTime(period: Period) {
+      const { usage } = read(period);
+      return {
+        milliseconds: usage.milliseconds,
+        average: dailyAverage({
+          usage,
+          milliseconds: usage.milliseconds
+        })
+      };
     },
-    report(weekStart: DayKey) {
-      return buildReport(read(weekStart));
-    },
-    signals(weekStart: DayKey) {
-      const { week, before } = read(weekStart);
-      return findSignals({
-        week,
-        before,
+    report(period: Period) {
+      return buildReport({
+        ...read(period),
         rules
       });
+    },
+    brief(period: Period) {
+      const { usage, before } = read(period);
+      return {
+        span: period.span,
+        signals: findSignals({
+          usage,
+          before,
+          rules
+        })
+      } satisfies Brief;
     }
   };
 }
 
-export type WeekReader = ReturnType<typeof createWeekReader>;
+export type PeriodReader = ReturnType<typeof createPeriodReader>;

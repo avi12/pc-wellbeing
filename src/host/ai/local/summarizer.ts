@@ -7,7 +7,7 @@ import { setTimeout as wait } from "node:timers/promises";
 
 import { MINUTE_MS } from "#src/core/duration.ts";
 import { buildPrompt } from "#src/core/insights/prompt.ts";
-import type { Signal } from "#src/core/insights/signals/signal.ts";
+import type { Brief } from "#src/core/insights/prompt.ts";
 import { parseSummary } from "#src/core/insights/summary.ts";
 import type { LocalModel } from "#src/core/local-models.ts";
 import { z } from "#src/core/zod.ts";
@@ -92,12 +92,12 @@ async function ask({ url, key, prompt, signal }: { url: string; key: string; pro
 }
 
 /**
- * Has the model on this PC put a week's signals into words. Its runner is
+ * Has the model on this PC put a period's signals into words. Its runner is
  * started for one summary and stopped after it, so between reports it takes
  * no memory; it listens on this PC only
  */
 export function createSummarizer({ paths, installed }: { paths: ModelPaths; installed(): LocalModel | null }) {
-  return async function summarize(signals: readonly Signal[]) {
+  return async function summarize(brief: Brief) {
     const model = installed();
     if (model === null) {
       throw new Error("no model is on this PC");
@@ -131,7 +131,7 @@ export function createSummarizer({ paths, installed }: { paths: ModelPaths; inst
         url,
         signal
       });
-      const prompt = buildPrompt(signals);
+      const prompt = buildPrompt(brief);
       for (let i = 0; i < MAX_TRIES; i++) {
         const summary = parseSummary(
           await ask({

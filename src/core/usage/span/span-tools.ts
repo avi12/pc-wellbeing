@@ -8,6 +8,8 @@ import type { Period } from "./period.ts";
 import { SPANS } from "./spans.ts";
 import type { Span, SpanDefinition } from "./spans.ts";
 
+const FIRST_DAY_OF_1970 = Temporal.PlainDate.from("1970-01-01");
+
 /**
  * Finds the bar a day falls in. Where the bars' span names its periods by the start of a date key, such as
  * "2026-12" for a month, the key's text says it with no date worked out; otherwise each day of each bar is listed
@@ -130,6 +132,13 @@ export function spanToolsOf<Name extends string>(table: Readonly<Record<Name, Sp
     }));
   }
 
+  /** How many periods of its span came before `period` since 1970: a number that counts up by one from each period to the next */
+  function periodNumber(period: Period<Name>) {
+    const { unit, size } = table[period.span].step;
+    const elapsed = plainDateOf(period.first).since(FIRST_DAY_OF_1970, { largestUnit: unit });
+    return Math.floor(elapsed[unit] / size);
+  }
+
   /** The time of each of a period's bars */
   function totalsByBar(source: { period: Period<Name>; rows: readonly UsageRow[]; rules: WeekRules }) {
     return rowsByBar(source).map(bar => sumOf(bar.rows.map(({ milliseconds }) => milliseconds)));
@@ -140,9 +149,10 @@ export function spanToolsOf<Name extends string>(table: Readonly<Record<Name, Sp
     shiftPeriod,
     barsOf,
     rowsByBar,
-    totalsByBar
+    totalsByBar,
+    periodNumber
   };
 }
 
 /** The span tools for the app's own spans */
-export const { periodOf, shiftPeriod, barsOf, rowsByBar, totalsByBar } = spanToolsOf<Span>(SPANS);
+export const { periodOf, shiftPeriod, barsOf, rowsByBar, totalsByBar, periodNumber } = spanToolsOf<Span>(SPANS);

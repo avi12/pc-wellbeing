@@ -1,5 +1,5 @@
 import { buildPrompt } from "#src/core/insights/prompt.ts";
-import type { Signal } from "#src/core/insights/signals/signal.ts";
+import type { Brief } from "#src/core/insights/prompt.ts";
 import { sourcesToTry, SummarySource } from "#src/core/insights/summary-source.ts";
 import { parseSummary } from "#src/core/insights/summary.ts";
 import type { Summary } from "#src/core/insights/summary.ts";
@@ -11,7 +11,7 @@ import type { Copilot } from "./copilot/copilot.ts";
 const EMPHASIS = /\*{1,2}|_{2}/gu;
 
 /**
- * Writes a week's summary with the chosen writer: Copilot first when it is
+ * Writes a period's summary, of any span, with the chosen writer: Copilot first when it is
  * chosen, then the model on this PC when Copilot gives nothing
  */
 export function createSummaryWriter({
@@ -25,7 +25,7 @@ export function createSummaryWriter({
   source: SettingsStore["summarySource"];
   isLocalModelReady(): boolean;
   /** Writes with the model on this PC */
-  local(signals: readonly Signal[]): Promise<Summary>;
+  local(brief: Brief): Promise<Summary>;
   copilot: Copilot;
 }) {
   function sources() {
@@ -36,8 +36,8 @@ export function createSummaryWriter({
     });
   }
 
-  async function askCopilot(signals: readonly Signal[]) {
-    const reply = await copilot.ask(buildPrompt(signals));
+  async function askCopilot(brief: Brief) {
+    const reply = await copilot.ask(buildPrompt(brief));
     return reply === null ? null : parseSummary(reply.replaceAll(EMPHASIS, ""));
   }
 
@@ -45,16 +45,16 @@ export function createSummaryWriter({
   const writers = {
     [SummarySource.COPILOT]: askCopilot,
     [SummarySource.LOCAL]: local
-  } satisfies Record<SummarySource, (signals: readonly Signal[]) => Promise<Summary | null>>;
+  } satisfies Record<SummarySource, (brief: Brief) => Promise<Summary | null>>;
 
   return {
     /** Whether any writer can be tried; without one the report goes without words */
     canWrite() {
       return sources().length > 0;
     },
-    async write(signals: readonly Signal[]) {
+    async write(brief: Brief) {
       for (const writer of sources()) {
-        const summary = await writers[writer](signals);
+        const summary = await writers[writer](brief);
         if (summary !== null) {
           return summary;
         }

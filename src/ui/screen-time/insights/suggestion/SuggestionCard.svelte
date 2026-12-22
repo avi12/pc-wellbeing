@@ -3,20 +3,20 @@
   import { Glyph } from "#src/ui/shared/glyphs.ts";
   import { ScreenTimeId } from "#src/ui/screen-time/automation-ids.ts";
   import IconText from "#src/ui/shared/IconText.svelte";
-  import { suggestionFor } from "#src/ui/screen-time/week/suggestion/suggestions.ts";
+  import { suggestionFor } from "#src/ui/screen-time/insights/suggestion/suggestions.ts";
   import { Button, StackPanel, TextBlock } from "winui-svelte/components";
   import { launchUri } from "winui-svelte/data-transfer";
-  import type { DayKey } from "#src/core/usage/week.ts";
+  import type { Period } from "#src/core/usage/span/period.ts";
 
   interface Props {
-    weekStart: DayKey;
+    period: Period;
     appName: string;
   }
 
   const props: Props = $props();
   const suggestion = $derived(
     suggestionFor({
-      weekStart: props.weekStart,
+      period: props.period,
       appName: props.appName
     })
   );

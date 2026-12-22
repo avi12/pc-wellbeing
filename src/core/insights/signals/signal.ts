@@ -1,9 +1,9 @@
 import type { Category } from "#src/core/categories/category.ts";
-import type { Weekday } from "#src/core/usage/week.ts";
+import type { DayKey } from "#src/core/usage/week.ts";
 
 import type { Direction } from "./change.ts";
 
-/** The kinds of noteworthy fact a week can have */
+/** The kinds of noteworthy fact a period can have */
 export const SignalKind = {
   SCREEN_TIME_CHANGE: "screenTimeChange",
   SCREEN_TIME_STEADY: "screenTimeSteady",
@@ -49,7 +49,7 @@ interface ScreenTimeSteady {
 interface CategoryTimeChange extends Change {
   readonly category: Category;
   readonly average: number;
-  /** Place among this week's top categories; null outside them */
+  /** Place among the period's top categories; null outside them */
   readonly rank: number | null;
 }
 
@@ -63,13 +63,13 @@ interface CategoryOpensChange {
 }
 
 interface DailyOutlier extends DrivenChange {
-  readonly weekday: Weekday;
+  readonly day: DayKey;
   readonly milliseconds: number;
 }
 
 interface RisingStreak {
-  readonly firstWeekday: Weekday;
-  readonly lastWeekday: Weekday;
+  readonly firstDay: DayKey;
+  readonly lastDay: DayKey;
   readonly dayCount: number;
   readonly share: number;
 }
@@ -95,7 +95,7 @@ interface SignalFields {
   [SignalKind.TOP_CATEGORIES]: TopCategories;
 }
 
-/** One noteworthy fact of a week; `Signal<Kind>` is one kind of it */
+/** One noteworthy fact of a period; `Signal<Kind>` is one kind of it */
 export type Signal<Kind extends SignalKind = SignalKind> = {
   [Each in Kind]: { readonly kind: Each } & SignalFields[Each];
 }[Kind];

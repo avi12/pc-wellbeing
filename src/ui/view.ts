@@ -3,13 +3,10 @@ import type { ScreenTimeView } from "#src/app/wellbeing/screen-time-view.ts";
 import { categorySchema } from "#src/core/categories/category.ts";
 import type { LocaleName } from "#src/core/display-locale.ts";
 import { isoTimeSchema } from "#src/core/duration.ts";
-import type { IsoTime } from "#src/core/duration.ts";
 import { summarySourceSchema } from "#src/core/insights/summary-source.ts";
 import type { SummarySource } from "#src/core/insights/summary-source.ts";
-import type { Summary } from "#src/core/insights/summary.ts";
 import { appRuleChangesSchema } from "#src/core/limits/app-rules.ts";
 import type { ModelState } from "#src/core/model-status.ts";
-import type { Report } from "#src/core/report/report.ts";
 import type { UpdateState } from "#src/core/update-status.ts";
 import { appIdSchema } from "#src/core/usage/app-id.ts";
 import { appSchema } from "#src/core/usage/app.ts";
@@ -122,16 +119,8 @@ const appViewSchema = appSchema
 
 export type AppView = z.infer<typeof appViewSchema>;
 
-/** The weekly report of the week on the screen time page */
-export interface WeeklyView {
-  readonly report: Report;
-  readonly summary: Summary | null;
-  readonly isCurrentWeek: boolean;
-  readonly isWriting: boolean;
-  readonly hasWriteFailed: boolean;
-  readonly nextReportTime: IsoTime;
-  readonly isEnabled: boolean;
-}
+/** The insights of the period on the screen time page, set against the one before */
+export type InsightsView = NonNullable<ScreenTimeView["insights"]>;
 
 const focusViewSchema = z
   .object({
@@ -162,7 +151,7 @@ export interface ViewState {
   readonly apps: readonly AppView[];
   readonly focus: FocusView;
   readonly model: ModelState;
-  /** Whether an AI writes the weekly summary; opt in */
+  /** Whether an AI writes the summaries; opt in */
   readonly isAiSummaryOn: boolean;
   readonly summarySource: SummarySource;
   readonly isAutostartEnabled: boolean;

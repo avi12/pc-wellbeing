@@ -1,21 +1,23 @@
 import { HOUR_MS, MINUTE_MS } from "#src/core/duration.ts";
-import type { Signal } from "#src/core/insights/signals/signal.ts";
 import type { Summary } from "#src/core/insights/summary.ts";
-import { dueWeek, isNoticeFresh, MIN_REPORT_MS, SUMMARY_RETRY_DELAYS_MS } from "#src/core/report/schedule.ts";
-import { nextWeek } from "#src/core/usage/week.ts";
+import { duePeriod, isNoticeFresh, MIN_REPORT_DAILY_MS, SUMMARY_RETRY_DELAYS_MS } from "#src/core/report/schedule.ts";
+import type { Period } from "#src/core/usage/span/period.ts";
+import { SCHEDULED_SPANS } from "#src/core/usage/span/spans.ts";
 import type { WeekRules } from "#src/core/usage/week.ts";
-import type { DayKey } from "#src/core/usage/week.ts";
 import type { ReportStore } from "#src/host/storage/report-store.ts";
 import type { SettingsStore } from "#src/host/storage/settings-store.ts";
 
-import type { WeekReader } from "./week-reader.ts";
+import type { PeriodReader } from "./period-reader.ts";
 
 const CHECK_INTERVAL_MS = 5 * MINUTE_MS;
-/** A week this quiet has its report, but no notification */
-const MIN_NOTICE_MS = 7 * HOUR_MS;
+/** A period this quiet a day has its report, but no notification: seven hours of a week */
+const MIN_NOTICE_DAILY_MS = HOUR_MS;
 
-/** Makes each week's report when it is due, with the model's words when there is a model, and announces it */
-export function createWeeklyJob({
+/**
+ * Makes the report of each period of a scheduled span when it is due, with the model's words when there is a
+ * model, and announces it
+ */
+export function createReportJob({
   reader,
   reports,
   setting,
@@ -25,16 +27,17 @@ export function createWeeklyJob({
   onReport,
   onError
 }: {
-  reader: WeekReader;
+  reader: PeriodReader;
   reports: ReportStore;
   setting: SettingsStore["insights"];
   rules: WeekRules;
   now(): Temporal.ZonedDateTime;
   writer: {
     isReady(): boolean;
-    write(signals: readonly Signal[]): Promise<Summary>;
+    /** Writes the summary of a period */
+    write(period: Period): Promise<Summary>;
   };
-  onReport(report: { weekStart: DayKey; milliseconds: number; shouldNotify: boolean }): void;
+  onReport(report: { period: Period; milliseconds: number; shouldNotify: boolean }): void;
   onError(error: unknown): void;
 }) {
   let failures = 0;
@@ -43,13 +46,13 @@ export function createWeeklyJob({
   let timer: NodeJS.Timeout | undefined = undefined;
 
   /** The summary, or null when the report should go without one; undefined when it should wait for another try */
-  async function tryToWrite(weekStart: DayKey) {
+  async function tryToWrite(period: Period) {
     if (!writer.isReady()) {
       return null;
     }
 
     try {
-      return await writer.write(reader.signals(weekStart));
+      return await writer.write(period);
     } catch (error) {
       onError(error);
       const delay = SUMMARY_RETRY_DELAYS_MS[failures];
@@ -64,24 +67,21 @@ export function createWeeklyJob({
     }
   }
 
-  async function check() {
-    const weekStart = dueWeek({
-      now: now(),
-      rules
-    });
+  /** Makes the due report of one period, unless it is made or waiting */
+  async function checkPeriod(period: Period) {
     const isWaiting = isRunning || now().epochMilliseconds < notBefore || !setting.isOn();
-    const isMade = reports.find(weekStart) !== undefined;
+    const isMade = reports.find(period) !== undefined;
     if (isWaiting || isMade) {
       return;
     }
 
-    const milliseconds = reader.milliseconds(weekStart);
-    if (milliseconds < MIN_REPORT_MS) {
+    const { milliseconds, average } = reader.screenTime(period);
+    if (average < MIN_REPORT_DAILY_MS) {
       return;
     }
 
     isRunning = true;
-    const summary = await tryToWrite(weekStart);
+    const summary = await tryToWrite(period);
     isRunning = false;
 
     if (summary === undefined) {
@@ -90,18 +90,30 @@ export function createWeeklyJob({
 
     failures = 0;
     reports.save({
-      weekStart,
+      period,
       summary
     });
     const isFresh = isNoticeFresh({
       now: now(),
-      nextWeekStart: nextWeek(weekStart)
+      period
     });
     onReport({
-      weekStart,
+      period,
       milliseconds,
-      shouldNotify: isFresh && milliseconds >= MIN_NOTICE_MS
+      shouldNotify: isFresh && average >= MIN_NOTICE_DAILY_MS
     });
+  }
+
+  async function check() {
+    for (const span of SCHEDULED_SPANS) {
+      await checkPeriod(
+        duePeriod({
+          span,
+          now: now(),
+          rules
+        })
+      );
+    }
   }
 
   function checkQuietly() {

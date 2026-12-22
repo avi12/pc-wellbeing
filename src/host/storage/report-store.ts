@@ -2,8 +2,10 @@ import type { DatabaseSync } from "node:sqlite";
 
 import { summarySchema } from "#src/core/insights/summary.ts";
 import type { Summary } from "#src/core/insights/summary.ts";
+import type { Period } from "#src/core/usage/span/period.ts";
+import { spanSchema } from "#src/core/usage/span/spans.ts";
+import type { Span } from "#src/core/usage/span/spans.ts";
 import { dayKeySchema } from "#src/core/usage/week.ts";
-import type { DayKey } from "#src/core/usage/week.ts";
 import { z } from "#src/core/zod.ts";
 
 import { Table } from "./database.ts";
@@ -11,13 +13,15 @@ import { Table } from "./database.ts";
 const reportsSchema = z.array(
   z
     .object({
-      weekStart: dayKeySchema,
+      span: spanSchema,
+      first: dayKeySchema,
       headline: z.string().nullable(),
       text: z.string().nullable()
     })
-    // A week whose words never came, or no longer read as a summary, has none
-    .transform(({ weekStart, headline, text }) => ({
-      weekStart,
+    // A period whose words never came, or no longer read as a summary, has none
+    .transform(({ span, first, headline, text }) => ({
+      span,
+      first,
       summary: summarySchema
         .nullable()
         .catch(null)
@@ -32,31 +36,46 @@ const reportsSchema = z.array(
     }))
 );
 
-/** The weeks that got their report; their numbers come from the events, so only the model's words are stored */
+/** Where a period's report is kept: its span and its first day */
+type ReportKey = Pick<Period, "span" | "first">;
+
+/**
+ * The periods that got their report, made on schedule or asked for; their numbers come from the events, so only
+ * the model's words are stored, one row per period
+ */
 export function createReportStore(database: DatabaseSync) {
-  const select = database.prepare(
-    `SELECT week_start AS weekStart, headline, summary AS text FROM ${Table.REPORTS} ORDER BY week_start DESC`
+  const selectOfSpan = database.prepare(
+    `SELECT span, first, headline, summary AS text FROM ${Table.REPORTS} WHERE span = :span ORDER BY first DESC`
+  );
+  const selectOne = database.prepare(
+    `SELECT span, first, headline, summary AS text FROM ${Table.REPORTS} WHERE span = :span AND first = :first`
   );
   const upsert = database.prepare(
     `
-    INSERT INTO ${Table.REPORTS} (week_start, headline, summary) VALUES (:weekStart, :headline, :text)
-    ON CONFLICT (week_start) DO UPDATE SET headline = excluded.headline, summary = excluded.summary
+    INSERT INTO ${Table.REPORTS} (span, first, headline, summary) VALUES (:span, :first, :headline, :text)
+    ON CONFLICT (span, first) DO UPDATE SET headline = excluded.headline, summary = excluded.summary
   `
   );
 
-  function all() {
-    return reportsSchema.parse(select.all());
-  }
-
   return {
-    /** Newest first */
-    all,
-    find(weekStart: DayKey) {
-      return all().find(report => report.weekStart === weekStart);
+    /** A span's reports, newest first */
+    ofSpan(span: Span) {
+      return reportsSchema.parse(selectOfSpan.all({ span }));
     },
-    save({ weekStart, summary }: { weekStart: DayKey; summary: Summary | null }) {
+    find({ span, first }: ReportKey) {
+      return reportsSchema
+        .parse(
+          selectOne.all({
+            span,
+            first
+          })
+        )
+        .at(0);
+    },
+    save({ period, summary }: { period: ReportKey; summary: Summary | null }) {
       upsert.run({
-        weekStart,
+        span: period.span,
+        first: period.first,
         headline: summary?.headline ?? null,
         text: summary?.text ?? null
       });

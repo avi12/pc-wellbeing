@@ -1,41 +1,45 @@
 <script lang="ts">
   import { ScreenTimeId } from "#src/ui/screen-time/automation-ids.ts";
-  import type { WeeklyView } from "#src/ui/view.ts";
+  import type { InsightsView } from "#src/ui/view.ts";
   import { reportTimeLabel } from "#src/ui/text/dates.ts";
+  import { lookBackLabel, stillGoingLabel, writtenAfterLabel } from "#src/ui/text/report-labels.ts";
   import { ProgressRing, StackPanel, TextBlock } from "winui-svelte/components";
 
   interface Props {
-    weekly: WeeklyView;
+    insights: InsightsView;
   }
 
   const props: Props = $props();
-  const weekly = $derived(props.weekly);
-  const isPastSummary = $derived(weekly.summary !== null && !weekly.isCurrentWeek);
+  const insights = $derived(props.insights);
+  const span = $derived(insights.report.period.span);
+  const isPastSummary = $derived(insights.summary !== null && !insights.isCurrent);
 </script>
 
-{#if weekly.isWriting}
+{#if insights.isWriting}
   <StackPanel class="writing">
     <ProgressRing class="ring" isActive />
-    <TextBlock class="quiet">Writing your summary on this PC…</TextBlock>
+    <TextBlock class="quiet">Writing your summary…</TextBlock>
   </StackPanel>
-{:else if isPastSummary && weekly.summary}
+{:else if isPastSummary && insights.summary}
   <StackPanel class="words">
-    <TextBlock class="headline accent" automationId={ScreenTimeId.HEADLINE}>{weekly.summary.headline}</TextBlock>
-    <TextBlock class="headline" automationId={ScreenTimeId.SUMMARY_TEXT}>{weekly.summary.text}</TextBlock>
+    <TextBlock class="headline accent" automationId={ScreenTimeId.HEADLINE}>{insights.summary.headline}</TextBlock>
+    <TextBlock class="headline" automationId={ScreenTimeId.SUMMARY_TEXT}>{insights.summary.text}</TextBlock>
   </StackPanel>
-{:else if weekly.isCurrentWeek}
+{:else if insights.isCurrent}
   <StackPanel class="words">
-    <TextBlock class="headline">Your week is still being written</TextBlock>
+    <TextBlock class="headline">{stillGoingLabel(span)}</TextBlock>
     <TextBlock class="quiet">
-      {#if weekly.isEnabled}
-        The next report comes on {reportTimeLabel(weekly.nextReportTime)}
+      {#if insights.nextReportTime === null}
+        {writtenAfterLabel(span)}
+      {:else if insights.isEnabled}
+        The next report comes on {reportTimeLabel(insights.nextReportTime)}
       {:else}
         Weekly reports are turned off. You can turn them on in the settings.
       {/if}
     </TextBlock>
   </StackPanel>
 {:else}
-  <TextBlock class="headline">A look back at your week</TextBlock>
+  <TextBlock class="headline">{lookBackLabel(span)}</TextBlock>
 {/if}
 
 <style>

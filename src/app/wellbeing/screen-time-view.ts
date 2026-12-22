@@ -1,11 +1,11 @@
-import type { WeeklyReports } from "#src/app/report/weekly-reports.ts";
+import type { Insights } from "#src/app/report/insights.ts";
 import type { UsageHistory } from "#src/app/usage/usage-history.ts";
 import { changesOf, figuresOf, summarizePeriod } from "#src/core/usage/span/period-summary.ts";
 import type { PeriodFigures } from "#src/core/usage/span/period-summary.ts";
 import { isInPeriod, measuredDaysOf } from "#src/core/usage/span/period.ts";
 import type { Period } from "#src/core/usage/span/period.ts";
 import { periodOf, shiftPeriod } from "#src/core/usage/span/span-tools.ts";
-import { hasExtra, Span, SpanExtra } from "#src/core/usage/span/spans.ts";
+import { hasExtra, SpanExtra } from "#src/core/usage/span/spans.ts";
 import { dayKeyOf } from "#src/core/usage/week.ts";
 import type { DayKey, WeekRules } from "#src/core/usage/week.ts";
 
@@ -18,8 +18,8 @@ const NO_FIGURES: PeriodFigures = {
   notifications: 0
 };
 
-/** The week a selection shows, or the current one when it shows another span */
-export function weekOfSelection({
+/** The period a selection shows */
+export function periodOfSelection({
   selection,
   rules,
   today
@@ -29,21 +29,21 @@ export function weekOfSelection({
   today: DayKey;
 }) {
   return periodOf({
-    span: Span.WEEK,
+    span: selection.span,
     day: selection.anchor ?? today,
     rules
-  }).first;
+  });
 }
 
 /** Builds what the screen time page shows of the selected period, and of the one before to set it against */
 export function createScreenTimeView({
   history,
-  weekly,
+  insights,
   rules,
   now
 }: {
   history: UsageHistory;
-  weekly: WeeklyReports;
+  insights: Insights;
   rules: WeekRules;
   now(): Temporal.ZonedDateTime;
 }) {
@@ -55,10 +55,10 @@ export function createScreenTimeView({
       to: today
     };
     const anchor = selection.anchor ?? today;
-    const period = periodOf({
-      span: selection.span,
-      day: anchor,
-      rules
+    const period = periodOfSelection({
+      selection,
+      rules,
+      today
     });
 
     // Only measured days are read: the others hold nothing, and reading them would push kept days out
@@ -100,9 +100,9 @@ export function createScreenTimeView({
       span: period.span,
       extra: SpanExtra.HOURS
     });
-    const hasWeeklyReport = hasExtra({
+    const hasInsights = hasExtra({
       span: period.span,
-      extra: SpanExtra.WEEKLY_REPORT
+      extra: SpanExtra.INSIGHTS
     });
     return {
       period,
@@ -127,8 +127,8 @@ export function createScreenTimeView({
       }),
       /** The day's hours and their apps, for a span that shows them */
       day: hasHours ? history.day(anchor) : null,
-      /** The week's report, for a span that shows it */
-      weekly: hasWeeklyReport ? weekly.view(period.first) : null
+      /** The period's insights against the one before, for a span that shows them */
+      insights: hasInsights ? insights.view(period) : null
     };
   };
 }

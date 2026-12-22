@@ -1,22 +1,23 @@
 import { shortDuration } from "#src/core/duration.ts";
 import { APPS_PER_CARD } from "#src/core/report/report.ts";
 import type { Report } from "#src/core/report/report.ts";
+import { SPANS } from "#src/core/usage/span/spans.ts";
 import { appBar, appName } from "#src/ui/shared/app-bars.ts";
 import type { AppsById } from "#src/ui/shared/app-bars.ts";
 import { opensLabel, perDayLabel } from "#src/ui/text/amounts.ts";
 import { appOpensSentence, appTimeSentence, dayAppOpensSentence, dayAppTimeSentence } from "#src/ui/text/sentences.ts";
 
-/** One day of the report's week chart */
-export type ReportDay = Report["days"][number];
+/** One bar of the report's chart: a day of a week or month, or a month of a year */
+export type ReportBar = Report["bars"][number];
 
-/** What a card is given: the report, the day it is narrowed to (or the whole week), and the apps by id */
+/** What a card is given: the report, the bar it is narrowed to (or the whole period), and the apps by id */
 interface CardSource {
   report: Report;
-  day: ReportDay | null;
+  bar: ReportBar | null;
   appsById: AppsById;
 }
 
-function weekTimeCard({ report, appsById }: CardSource) {
+function periodTimeCard({ report, appsById }: CardSource) {
   const top = report.topByTime.at(0);
   const hasTop = top !== undefined;
   if (!hasTop) {
@@ -29,7 +30,8 @@ function weekTimeCard({ report, appsById }: CardSource) {
       name: appName({
         appsById,
         appId: top.appId
-      })
+      }),
+      span: report.period.span
     }),
     bars: report.topByTime.map(app =>
       appBar({
@@ -42,8 +44,8 @@ function weekTimeCard({ report, appsById }: CardSource) {
   };
 }
 
-function dayTimeCard({ day, appsById }: { day: ReportDay; appsById: AppsById }) {
-  const apps = day.apps.filter(app => app.milliseconds > 0).slice(0, APPS_PER_CARD);
+function barTimeCard({ bar, appsById }: { bar: ReportBar; appsById: AppsById }) {
+  const apps = bar.apps.filter(app => app.milliseconds > 0).slice(0, APPS_PER_CARD);
   const top = apps.at(0);
   const hasTop = top !== undefined;
   if (!hasTop) {
@@ -69,34 +71,42 @@ function dayTimeCard({ day, appsById }: { day: ReportDay; appsById: AppsById }) 
   };
 }
 
-function weekOpensCard({ report, appsById }: CardSource) {
+/** The most opened apps, told a day on average over a period of many days, and as they were over a single day */
+function periodOpensCard({ report, appsById }: CardSource) {
   const top = report.topByOpens.at(0);
   const hasTop = top !== undefined;
   if (!hasTop) {
     return null;
   }
 
+  const { hasAverage } = SPANS[report.period.span];
+  const name = appName({
+    appsById,
+    appId: top.appId
+  });
   return {
-    title: appOpensSentence({
-      opensPerDay: top.opensPerDay,
-      name: appName({
-        appsById,
-        appId: top.appId
-      })
-    }),
+    title: hasAverage
+      ? appOpensSentence({
+          opensPerDay: top.opensPerDay,
+          name
+        })
+      : dayAppOpensSentence({
+          opens: top.opensPerDay,
+          name
+        }),
     bars: report.topByOpens.map(app =>
       appBar({
         appsById,
         appId: app.appId,
         amount: app.opensPerDay,
-        label: perDayLabel(app.opensPerDay)
+        label: hasAverage ? perDayLabel(app.opensPerDay) : opensLabel(app.opensPerDay)
       })
     )
   };
 }
 
-function dayOpensCard({ day, appsById }: { day: ReportDay; appsById: AppsById }) {
-  const apps = day.apps
+function barOpensCard({ bar, appsById }: { bar: ReportBar; appsById: AppsById }) {
+  const apps = bar.apps
     .filter(app => app.opens > 0)
     .toSorted((first, second) => second.opens - first.opens)
     .slice(0, APPS_PER_CARD);
@@ -125,30 +135,30 @@ function dayOpensCard({ day, appsById }: { day: ReportDay; appsById: AppsById })
   };
 }
 
-/** The "App time" card: the week's top apps, or the chosen day's; null when there is none */
+/** The "App time" card: the period's top apps, or the chosen bar's; null when there is none */
 export function timeCard(source: CardSource) {
-  const { day, appsById } = source;
-  const isWholeWeek = day === null;
-  if (isWholeWeek) {
-    return weekTimeCard(source);
+  const { bar, appsById } = source;
+  const isWholePeriod = bar === null;
+  if (isWholePeriod) {
+    return periodTimeCard(source);
   }
 
-  return dayTimeCard({
-    day,
+  return barTimeCard({
+    bar,
     appsById
   });
 }
 
-/** The "App opens" card: the week's most opened apps, or the chosen day's; null when there is none */
+/** The "App opens" card: the period's most opened apps, or the chosen bar's; null when there is none */
 export function opensCard(source: CardSource) {
-  const { day, appsById } = source;
-  const isWholeWeek = day === null;
-  if (isWholeWeek) {
-    return weekOpensCard(source);
+  const { bar, appsById } = source;
+  const isWholePeriod = bar === null;
+  if (isWholePeriod) {
+    return periodOpensCard(source);
   }
 
-  return dayOpensCard({
-    day,
+  return barOpensCard({
+    bar,
     appsById
   });
 }

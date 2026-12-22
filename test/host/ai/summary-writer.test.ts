@@ -4,7 +4,13 @@ import { test } from "node:test";
 import { SummarySource } from "#src/core/insights/summary-source.ts";
 import type { SummarySource as Source } from "#src/core/insights/summary-source.ts";
 import { summarySchema } from "#src/core/insights/summary.ts";
+import { Span } from "#src/core/usage/span/spans.ts";
 import { createSummaryWriter } from "#src/host/ai/summary-writer.ts";
+
+const BRIEF = {
+  span: Span.DAY,
+  signals: []
+};
 
 const LOCAL_SUMMARY = summarySchema.parse({
   headline: "From the local model",
@@ -54,7 +60,7 @@ test("Copilot's answer is the summary when it gives one", async () => {
     reply: "**A steady week**####Little changed.",
     isLocalModelReady: true
   });
-  assert.deepEqual(await writer.write([]), {
+  assert.deepEqual(await writer.write(BRIEF), {
     headline: "A steady week",
     text: "Little changed."
   });
@@ -67,7 +73,7 @@ test("the local model writes when Copilot gives nothing", async () => {
     reply: null,
     isLocalModelReady: true
   });
-  assert.equal(await writer.write([]), LOCAL_SUMMARY);
+  assert.equal(await writer.write(BRIEF), LOCAL_SUMMARY);
   assert.deepEqual(asked, [SummarySource.COPILOT, SummarySource.LOCAL]);
 });
 
@@ -78,7 +84,7 @@ test("without a local model, a Copilot that gives nothing fails the write, and t
     isLocalModelReady: false
   });
   assert.ok(writer.canWrite());
-  await assert.rejects(writer.write([]));
+  await assert.rejects(writer.write(BRIEF));
 
   const { writer: localOnly } = writerWith({
     chosen: SummarySource.LOCAL,

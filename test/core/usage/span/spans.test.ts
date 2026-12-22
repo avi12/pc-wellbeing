@@ -19,7 +19,9 @@ function spansWith(extra: SpanExtra) {
 test("each span's extras come from its entry, not its name", () => {
   assert.deepEqual(spansWith(SpanExtra.HOURS), [Span.DAY]);
   assert.deepEqual(spansWith(SpanExtra.CALENDAR), [Span.DAY]);
-  assert.deepEqual(spansWith(SpanExtra.WEEKLY_REPORT), [Span.WEEK]);
+  assert.deepEqual(spansWith(SpanExtra.INSIGHTS), BROWSABLE_SPANS);
+  assert.deepEqual(spansWith(SpanExtra.CATEGORY_CHART), [Span.WEEK]);
+  assert.deepEqual(spansWith(SpanExtra.SCHEDULED_REPORT), [Span.WEEK]);
 });
 
 test("a day tells its changes by how much and has no average; longer spans by share, with an average", () => {

@@ -7,7 +7,7 @@ const MAX_WORDS = 50;
 /** Words shown to someone: never empty */
 export const wordsSchema = z.string().trim().min(1);
 
-/** What the model wrote about a week */
+/** What the model wrote about a period */
 export const summarySchema = z
   .object({
     headline: wordsSchema,

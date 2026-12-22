@@ -1,5 +1,5 @@
 import type { Focus } from "#src/app/limits/focus.ts";
-import type { WeeklyReports } from "#src/app/report/weekly-reports.ts";
+import type { Insights } from "#src/app/report/insights.ts";
 import type { AutoUpdate } from "#src/app/update/auto-update.ts";
 import type { UsageHistory } from "#src/app/usage/usage-history.ts";
 import type { LocaleName } from "#src/core/display-locale.ts";
@@ -14,7 +14,7 @@ import type { Autostart } from "#src/host/system/autostart.ts";
 export interface WellbeingParts {
   apps: AppStore;
   history: UsageHistory;
-  weekly: WeeklyReports;
+  insights: Insights;
   focus: Focus;
   insightsSetting: SettingsStore["insights"];
   aiSummaries: SettingsStore["aiSummaries"];

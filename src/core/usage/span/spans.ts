@@ -23,8 +23,12 @@ export const SpanExtra = {
   HOURS: "hours",
   /** The calendar to pick a day from */
   CALENDAR: "calendar",
-  /** The weekly report: its category chart, summary and cards */
-  WEEKLY_REPORT: "weeklyReport"
+  /** The period's insights against the one before: its summary, app cards and suggestion */
+  INSIGHTS: "insights",
+  /** A chart whose bars are split by category, in place of plain bars */
+  CATEGORY_CHART: "categoryChart",
+  /** A report made on its own once each period ends, and told of in a notice */
+  SCHEDULED_REPORT: "scheduledReport"
 } as const;
 
 export type SpanExtra = (typeof SpanExtra)[keyof typeof SpanExtra];
@@ -79,7 +83,7 @@ export const SPANS = {
     isBrowsable: true,
     hasAverage: false,
     changeBy: ChangeMeasure.DIFFERENCE,
-    extras: [SpanExtra.HOURS, SpanExtra.CALENDAR]
+    extras: [SpanExtra.HOURS, SpanExtra.CALENDAR, SpanExtra.INSIGHTS]
   },
   [Span.WEEK]: {
     step: {
@@ -96,7 +100,7 @@ export const SPANS = {
     isBrowsable: true,
     hasAverage: true,
     changeBy: ChangeMeasure.SHARE,
-    extras: [SpanExtra.WEEKLY_REPORT]
+    extras: [SpanExtra.INSIGHTS, SpanExtra.CATEGORY_CHART, SpanExtra.SCHEDULED_REPORT]
   },
   [Span.MONTH]: {
     step: {
@@ -109,7 +113,7 @@ export const SPANS = {
     isBrowsable: true,
     hasAverage: true,
     changeBy: ChangeMeasure.SHARE,
-    extras: []
+    extras: [SpanExtra.INSIGHTS]
   },
   [Span.YEAR]: {
     step: {
@@ -122,7 +126,7 @@ export const SPANS = {
     isBrowsable: true,
     hasAverage: true,
     changeBy: ChangeMeasure.SHARE,
-    extras: []
+    extras: [SpanExtra.INSIGHTS]
   },
   [Span.YEAR_BLOCK]: {
     step: {
@@ -147,3 +151,11 @@ export function hasExtra({ span, extra }: { span: Span; extra: SpanExtra }) {
   const extras: readonly SpanExtra[] = SPANS[span].extras;
   return extras.includes(extra);
 }
+
+/** The spans whose report is made on its own when each of their periods ends */
+export const SCHEDULED_SPANS = Object.values(Span).filter(span =>
+  hasExtra({
+    span,
+    extra: SpanExtra.SCHEDULED_REPORT
+  })
+);

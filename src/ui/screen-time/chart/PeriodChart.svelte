@@ -1,9 +1,9 @@
 <script lang="ts">
-  import { Span } from "#src/core/usage/span/spans.ts";
+  import { hasExtra, Span, SpanExtra } from "#src/core/usage/span/spans.ts";
   import BarChart from "#src/ui/screen-time/chart/BarChart.svelte";
   import { clockHourSchema } from "#src/ui/screen-time/day/hours/clock-hour.ts";
   import HourChart from "#src/ui/screen-time/day/hours/HourChart.svelte";
-  import WeekChart from "#src/ui/screen-time/week/chart/WeekChart.svelte";
+  import CategoryChart from "#src/ui/screen-time/insights/chart/CategoryChart.svelte";
   import { longestOf } from "#src/ui/shared/app-bars.ts";
   import { usageLabel } from "#src/ui/text/amounts.ts";
   import { barLabel, periodLabel } from "#src/ui/text/periods.ts";
@@ -33,6 +33,18 @@
   const screenTime = $derived(props.screenTime);
   const barSpan = $derived(screenTime.bars.at(0)?.span ?? Span.DAY);
   const isWide = $derived(WIDE_BARS.includes(barSpan));
+  /** The period's report, when its span draws its bars split by category */
+  const categoryReport = $derived.by(() => {
+    const hasCategoryChart = hasExtra({
+      span: screenTime.period.span,
+      extra: SpanExtra.CATEGORY_CHART
+    });
+    if (!hasCategoryChart) {
+      return null;
+    }
+
+    return screenTime.insights?.report ?? null;
+  });
   const longest = $derived(longestOf(screenTime.bars.map(bar => bar.milliseconds)));
   const bars = $derived(
     screenTime.bars.map(bar => ({
@@ -73,10 +85,10 @@
 
 {#if screenTime.day}
   <HourChart hours={screenTime.day.hours} onpick={props.onpick} {pickedHour} />
-{:else if screenTime.weekly}
-  <WeekChart
+{:else if categoryReport}
+  <CategoryChart
     onpick={day => props.onpick(screenTime.bars.findIndex(bar => bar.first === day))}
-    report={screenTime.weekly.report}
+    report={categoryReport}
     selectedDay={pickedDay}
   />
 {:else if isWide}

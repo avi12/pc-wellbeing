@@ -2,6 +2,8 @@ import { mkdirSync } from "node:fs";
 import path from "node:path";
 import { DatabaseSync } from "node:sqlite";
 
+import { Span } from "#src/core/usage/span/spans.ts";
+
 import type { DataFolder } from "./data-folder.ts";
 
 const FILE_NAME = "usage.db";
@@ -11,7 +13,7 @@ export const Table = {
   APPS: "apps",
   EVENTS: "events",
   MEASURED: "measured",
-  REPORTS: "reports",
+  REPORTS: "period_reports",
   SETTINGS: "settings"
 } as const;
 
@@ -45,9 +47,11 @@ const SCHEMA = `
     until INTEGER NOT NULL
   ) STRICT;
   CREATE TABLE IF NOT EXISTS ${Table.REPORTS} (
-    week_start TEXT PRIMARY KEY,
+    span TEXT NOT NULL,
+    first TEXT NOT NULL,
     headline TEXT,
-    summary TEXT
+    summary TEXT,
+    PRIMARY KEY (span, first)
   ) STRICT;
   CREATE TABLE IF NOT EXISTS ${Table.SETTINGS} (
     name TEXT PRIMARY KEY,
@@ -55,10 +59,32 @@ const SCHEMA = `
   ) STRICT;
 `;
 
+/** The table of weekly reports before reports were kept for a period of any span */
+const LEGACY_REPORTS = "reports";
+
+/** Moves the weekly reports of older versions into the reports of any span, once */
+function moveLegacyReports(database: DatabaseSync) {
+  const legacy = database
+    .prepare("SELECT name FROM sqlite_master WHERE type = 'table' AND name = :name")
+    .get({ name: LEGACY_REPORTS });
+  if (legacy === undefined) {
+    return;
+  }
+
+  database.exec(
+    `
+    INSERT OR IGNORE INTO ${Table.REPORTS} (span, first, headline, summary)
+      SELECT '${Span.WEEK}', week_start, headline, summary FROM ${LEGACY_REPORTS};
+    DROP TABLE ${LEGACY_REPORTS};
+  `
+  );
+}
+
 /** Opens the app's one database in `folder`, and creates it the first time */
 export function openDatabase(folder: DataFolder) {
   mkdirSync(folder, { recursive: true });
   const database = new DatabaseSync(path.join(folder, FILE_NAME));
   database.exec(SCHEMA);
+  moveLegacyReports(database);
   return database;
 }

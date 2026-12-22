@@ -1,5 +1,5 @@
+import type { Period } from "#src/core/usage/span/period.ts";
 import { Span } from "#src/core/usage/span/spans.ts";
-import type { DayKey } from "#src/core/usage/week.ts";
 import { ActionKind } from "#src/ui/view.ts";
 import type { Action, ViewState } from "#src/ui/view.ts";
 
@@ -63,12 +63,12 @@ export function createWellbeing({
       requests.focus++;
       publish();
     },
-    /** Puts the screen time page on the week that starts on `weekStart`, as a weekly report's notice asks */
-    showWeek(weekStart: DayKey) {
+    /** Puts the screen time page on `period`, as a report's notice asks */
+    showPeriod(period: Pick<Period, "span" | "first">) {
       apply({
         kind: ActionKind.SHOW_PERIOD,
-        span: Span.WEEK,
-        day: weekStart
+        span: period.span,
+        day: period.first
       });
       requests.screenTime++;
       publish();

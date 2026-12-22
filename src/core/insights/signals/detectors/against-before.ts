@@ -11,29 +11,60 @@ import {
   MIN_OPENS_CHANGE,
   SCREEN_TIME_CHANGE
 } from "#src/core/insights/signals/thresholds.ts";
-import { dailyAverage } from "#src/core/usage/week-usage.ts";
-import type { UsageTotals, WeekUsage } from "#src/core/usage/week-usage.ts";
-import { DAYS_PER_WEEK } from "#src/core/usage/week.ts";
+import { dailyAverage } from "#src/core/usage/span/period-usage.ts";
+import type { PeriodUsage } from "#src/core/usage/span/period-usage.ts";
+import type { UsageTotals } from "#src/core/usage/week-usage.ts";
 
-interface TwoWeeks {
-  readonly week: WeekUsage;
-  readonly before: WeekUsage;
+/** A period and the one before it, of the same span */
+interface TwoPeriods {
+  readonly usage: PeriodUsage;
+  readonly before: PeriodUsage;
 }
 
-/** Screen time against last week: a change with its reason, or steady; null without a last week */
-export function detectScreenTime({ week, before }: TwoWeeks) {
+/** How much more or less a day had of `measure`, from the period before's daily average to this one's */
+function dailyDeltaOf({
+  usage,
+  before,
+  now,
+  previous
+}: TwoPeriods & {
+  readonly now: number;
+  readonly previous: number;
+}) {
+  return (
+    dailyAverage({
+      usage,
+      milliseconds: now
+    }) -
+    dailyAverage({
+      usage: before,
+      milliseconds: previous
+    })
+  );
+}
+
+/** Screen time against the period before: a change with its reason, or steady; null when the one before had none */
+export function detectScreenTime({ usage, before }: TwoPeriods) {
+  const average = dailyAverage({
+    usage,
+    milliseconds: usage.milliseconds
+  });
   const share = changeShare({
-    now: week.milliseconds,
-    before: before.milliseconds
+    now: average,
+    before: dailyAverage({
+      usage: before,
+      milliseconds: before.milliseconds
+    })
   });
   if (share === null) {
     return null;
   }
 
-  const delta = (week.milliseconds - before.milliseconds) / DAYS_PER_WEEK;
-  const average = dailyAverage({
-    week,
-    milliseconds: week.milliseconds
+  const delta = dailyDeltaOf({
+    usage,
+    before,
+    now: usage.milliseconds,
+    previous: before.milliseconds
   });
   const isChanged = Math.abs(share) >= SCREEN_TIME_CHANGE && Math.abs(delta) >= MIN_DAILY_CHANGE_MS;
   if (!isChanged) {
@@ -50,35 +81,36 @@ export function detectScreenTime({ week, before }: TwoWeeks) {
     share,
     average,
     driver: findDriver({
-      now: averageCategories(week.days),
+      now: averageCategories(usage.days),
       before: averageCategories(before.days),
       delta
     })
   } satisfies Signal;
 }
 
-/** The category that moved most among the top ones of both weeks, and its rank this week */
-function largestMove({ week, before, measure }: TwoWeeks & { readonly measure: keyof UsageTotals }) {
+/** The category that moved most among the top ones of both periods, and its rank in this one */
+function largestMove({ usage, before, measure }: TwoPeriods & { readonly measure: keyof UsageTotals }) {
   const topNow = topNamedCategories({
-    week,
+    usage,
     measure
   });
   const topBefore = topNamedCategories({
-    week: before,
+    usage: before,
     measure
   });
   return [...new Set<Category>([...topNow, ...topBefore])]
     .map(category => {
-      const now = week.categories.get(category)?.[measure] ?? 0;
-      const then = before.categories.get(category)?.[measure] ?? 0;
+      const now = usage.categories.get(category)?.[measure] ?? 0;
+      const previous = before.categories.get(category)?.[measure] ?? 0;
       const position = topNow.indexOf(category);
       return {
         category,
         now,
-        delta: now - then,
+        previous,
+        delta: now - previous,
         share: changeShareFromNothing({
           now,
-          before: then
+          before: previous
         }),
         rank: position === -1 ? null : position + 1
       };
@@ -88,9 +120,9 @@ function largestMove({ week, before, measure }: TwoWeeks & { readonly measure: k
 }
 
 /** The category whose time changed most */
-export function detectCategoryTime({ week, before }: TwoWeeks) {
+export function detectCategoryTime({ usage, before }: TwoPeriods) {
   const move = largestMove({
-    week,
+    usage,
     before,
     measure: "milliseconds"
   });
@@ -98,7 +130,14 @@ export function detectCategoryTime({ week, before }: TwoWeeks) {
     return null;
   }
 
-  const dailyDelta = Math.abs(move.delta) / DAYS_PER_WEEK;
+  const dailyDelta = Math.abs(
+    dailyDeltaOf({
+      usage,
+      before,
+      now: move.now,
+      previous: move.previous
+    })
+  );
   const isNoteworthy = Math.abs(move.share) >= CATEGORY_TIME_CHANGE && dailyDelta >= MIN_DAILY_CHANGE_MS;
   if (!isNoteworthy) {
     return null;
@@ -111,7 +150,7 @@ export function detectCategoryTime({ week, before }: TwoWeeks) {
     dailyDelta,
     share: move.share,
     average: dailyAverage({
-      week,
+      usage,
       milliseconds: move.now
     }),
     rank: move.rank
@@ -119,9 +158,9 @@ export function detectCategoryTime({ week, before }: TwoWeeks) {
 }
 
 /** The category whose opens changed most */
-export function detectCategoryOpens({ week, before }: TwoWeeks) {
+export function detectCategoryOpens({ usage, before }: TwoPeriods) {
   const move = largestMove({
-    week,
+    usage,
     before,
     measure: "opens"
   });

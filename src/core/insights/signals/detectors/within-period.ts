@@ -9,10 +9,8 @@ import {
   START_VERSUS_END_CHANGE,
   WEEKEND_CHANGE
 } from "#src/core/insights/signals/thresholds.ts";
-import type { DayUsage, WeekUsage } from "#src/core/usage/week-usage.ts";
+import type { DayUsage, PeriodUsage } from "#src/core/usage/span/period-usage.ts";
 import type { WeekRules } from "#src/core/usage/week.ts";
-
-const EDGE_DAYS = 3;
 
 /** How the average day of some days differs from that of others, and the category behind it; null for a small difference */
 function compareDays({
@@ -48,8 +46,11 @@ function compareDays({
   };
 }
 
-/** The last three days of the week against its first three */
-export function detectStartVersusEnd({ days }: WeekUsage) {
+/** The days a start or an end of a period is: its first or last three */
+export const EDGE_DAYS = 3;
+
+/** The last three days of the period against its first three */
+export function detectStartVersusEnd({ days }: PeriodUsage) {
   const change = compareDays({
     now: days.slice(-EDGE_DAYS),
     before: days.slice(0, EDGE_DAYS),
@@ -64,10 +65,10 @@ export function detectStartVersusEnd({ days }: WeekUsage) {
 }
 
 /** An average weekend day against an average weekday */
-export function detectWeekend({ week, weekendDays }: { week: WeekUsage; weekendDays: WeekRules["weekendDays"] }) {
+export function detectWeekend({ usage, weekendDays }: { usage: PeriodUsage; weekendDays: WeekRules["weekendDays"] }) {
   const change = compareDays({
-    now: week.days.filter(day => weekendDays.includes(day.weekday)),
-    before: week.days.filter(day => !weekendDays.includes(day.weekday)),
+    now: usage.days.filter(day => weekendDays.includes(day.weekday)),
+    before: usage.days.filter(day => !weekendDays.includes(day.weekday)),
     minimumShare: WEEKEND_CHANGE
   });
   return change === null
@@ -87,7 +88,7 @@ function isApartFrom({ day, neighbour, sign }: { day: DayUsage; neighbour: DayUs
 }
 
 /** The day furthest from the average, when it also stands apart from the days beside it */
-export function detectDailyOutlier({ days }: WeekUsage) {
+export function detectDailyOutlier({ days }: PeriodUsage) {
   const average = mean(days.map(day => day.milliseconds));
   const [day] = days.toSorted(
     (first, second) => Math.abs(second.milliseconds - average) - Math.abs(first.milliseconds - average)
@@ -118,7 +119,7 @@ export function detectDailyOutlier({ days }: WeekUsage) {
   return {
     kind: SignalKind.DAILY_OUTLIER,
     direction: directionOf(delta),
-    weekday: day.weekday,
+    day: day.day,
     milliseconds: day.milliseconds,
     dailyDelta: Math.abs(delta),
     share,

@@ -3,10 +3,11 @@
   import { ScreenTimeId } from "#src/ui/screen-time/automation-ids.ts";
   import { MODEL_STATUSES } from "#src/core/model-status.ts";
   import type { ModelState } from "#src/core/model-status.ts";
-  import SummaryWords from "#src/ui/screen-time/week/SummaryWords.svelte";
+  import SummaryWords from "#src/ui/screen-time/insights/SummaryWords.svelte";
   import IconText from "#src/ui/shared/IconText.svelte";
   import { ActionKind } from "#src/ui/view.ts";
-  import type { Act, WeeklyView } from "#src/ui/view.ts";
+  import type { Act, InsightsView } from "#src/ui/view.ts";
+  import { summaryPillLabel } from "#src/ui/text/report-labels.ts";
   import {
     Border,
     Button,
@@ -15,25 +16,24 @@
   } from "winui-svelte/components";
 
   interface Props {
-    weekly: WeeklyView;
+    insights: InsightsView;
     model: ModelState;
     act: Act;
     openSettings(): void;
   }
 
   const props: Props = $props();
-  const weekly = $derived(props.weekly);
+  const insights = $derived(props.insights);
   const isModelReady = $derived(MODEL_STATUSES[props.model.status].canWrite);
-  const hasSummary = $derived(weekly.summary !== null);
+  const hasSummary = $derived(insights.summary !== null);
   const writeLabel = $derived.by(() => (hasSummary ? "Write it again" : "Write a summary"));
-  const pill = $derived.by(() => {
-    if (weekly.isCurrentWeek) {
-      return "So far";
-    }
-
-    return hasSummary ? "AI summary" : "Weekly recap";
-  });
-  const isFinishedWeek = $derived(!weekly.isCurrentWeek && !weekly.isWriting);
+  const pill = $derived(
+    summaryPillLabel({
+      isCurrent: insights.isCurrent,
+      hasSummary
+    })
+  );
+  const isFinished = $derived(!insights.isCurrent && !insights.isWriting);
 </script>
 
 <StackPanel class="panel" automationId={ScreenTimeId.SUMMARY}>
@@ -41,9 +41,9 @@
     <Border class="pill"><TextBlock class="small strong pill-text">{pill}</TextBlock></Border>
   </StackPanel>
 
-  <SummaryWords {weekly} />
+  <SummaryWords {insights} />
 
-  {#if isFinishedWeek}
+  {#if isFinished}
     <StackPanel class="footer">
       {#if isModelReady}
         <Button automationId={ScreenTimeId.REWRITE} onclick={() => props.act({ kind: ActionKind.REWRITE_SUMMARY })}>
@@ -53,7 +53,7 @@
         <Button automationId={ScreenTimeId.GET_MODEL} onclick={props.openSettings}><IconText glyph={Glyph.DOWNLOAD}>Get AI summaries</IconText></Button>
       {/if}
       <TextBlock class="quiet small footer-note">
-        {#if weekly.hasWriteFailed}
+        {#if insights.hasWriteFailed}
           The summary could not be written. Try again.
         {:else if hasSummary}
           Written on this PC. AI can make mistakes.

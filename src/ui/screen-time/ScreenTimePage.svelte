@@ -4,7 +4,8 @@
   import Figures from "#src/ui/screen-time/figures/Figures.svelte";
   import PeriodApps from "#src/ui/screen-time/PeriodApps.svelte";
   import PeriodHeader from "#src/ui/screen-time/PeriodHeader.svelte";
-  import WeekExtras from "#src/ui/screen-time/week/WeekExtras.svelte";
+  import InsightCards from "#src/ui/screen-time/insights/InsightCards.svelte";
+  import SummaryCard from "#src/ui/screen-time/insights/SummaryCard.svelte";
   import { appsByIdOf } from "#src/ui/shared/app-bars.ts";
   import { periodLabel } from "#src/ui/text/periods.ts";
   import type { Act, ViewState } from "#src/ui/view.ts";
@@ -78,11 +79,14 @@
   }
 </script>
 
-{#snippet overview()}
+{#snippet figures()}
   <StackPanel class="panel">
     <Figures {screenTime} />
     <PeriodChart onpick={pick} picked={pickedBar} {screenTime} />
   </StackPanel>
+{/snippet}
+
+{#snippet apps()}
   {#if screenTime.apps.length > 0}
     <PeriodApps apps={listedApps} {appsById} {narrowedTo} onclear={() => (picked = null)} />
   {/if}
@@ -93,25 +97,28 @@
 
   <!-- Only the body enters again when the period changes; the header stays put -->
   {#key periodKey}
-    {#if screenTime.weekly}
-      {@const weekly = screenTime.weekly}
-      <!-- A week's report runs on below its apps, so its body scrolls as a whole -->
+    {#if screenTime.insights}
+      {@const insights = screenTime.insights}
+      <!-- The insights lead: the summary tops the period, its cards sit under the chart, and the full app list closes it, so the body scrolls as a whole -->
       <ScrollViewer class="body-scroll" horizontalScrollBarVisibility="Disabled" horizontalScrollMode="Disabled">
         <StackPanel class="body enter">
-          {@render overview()}
-          <WeekExtras act={props.act} {appsById} openSettings={props.openSettings} pickedDay={pickedBar} view={props.view} {weekly} />
+          <SummaryCard act={props.act} {insights} model={props.view.model} openSettings={props.openSettings} />
+          {@render figures()}
+          <InsightCards {appsById} {insights} {pickedBar} />
+          {@render apps()}
         </StackPanel>
       </ScrollViewer>
     {:else}
       <Grid class="body filled-body enter">
-        {@render overview()}
+        {@render figures()}
+        {@render apps()}
       </Grid>
     {/if}
   {/key}
 </Grid>
 
 <style>
-  /* The header and the figures stay put; only the app list scrolls, unless a week's report runs on below it */
+  /* The header stays put; a period with insights scrolls as a whole, any other keeps its figures and scrolls its app list */
   .screen-time {
     grid-template-rows: auto 1fr;
     row-gap: 16px;

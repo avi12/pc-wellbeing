@@ -6,7 +6,7 @@ import { ActionKind } from "#src/ui/view.ts";
 import type { ActionOf } from "#src/ui/view.ts";
 
 import type { Selection, WellbeingParts } from "./parts.ts";
-import { weekOfSelection } from "./screen-time-view.ts";
+import { periodOfSelection } from "./screen-time-view.ts";
 
 /** Applies the window's and the tray's actions to the parts and to what the window looks at */
 export function createActionHandler({
@@ -22,7 +22,7 @@ export function createActionHandler({
 }) {
   const {
     apps,
-    weekly,
+    insights,
     focus,
     installer,
     insightsSetting,
@@ -59,8 +59,8 @@ export function createActionHandler({
     },
     [ActionKind.REWRITE_SUMMARY]() {
       runQuietly(
-        weekly.rewriteSummary(
-          weekOfSelection({
+        insights.rewriteSummary(
+          periodOfSelection({
             selection,
             rules: weekRules,
             today: dayKeyOf(now())
@@ -69,7 +69,7 @@ export function createActionHandler({
       );
     },
     [ActionKind.INSTALL_MODEL]() {
-      runQuietly(weekly.installModel());
+      runQuietly(insights.installModel());
     },
     [ActionKind.CANCEL_INSTALL]() {
       installer.cancel();
@@ -88,17 +88,17 @@ export function createActionHandler({
     },
     [ActionKind.SET_INSIGHTS](action) {
       insightsSetting.set(action.isEnabled);
-      runQuietly(weekly.job.check());
+      runQuietly(insights.job.check());
     },
     [ActionKind.SET_AI_SUMMARIES](action) {
       aiSummaries.set(action.isOn);
       // A report waiting for a writer may have one now
-      runQuietly(weekly.job.check());
+      runQuietly(insights.job.check());
     },
     [ActionKind.SET_SUMMARY_SOURCE](action) {
       summarySource.set(action.source);
       // A report waiting for a writer may have one now
-      runQuietly(weekly.job.check());
+      runQuietly(insights.job.check());
     },
     [ActionKind.SET_AUTOSTART](action) {
       autostart.setEnabled(action.isEnabled);
