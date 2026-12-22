@@ -23,9 +23,8 @@ const SYSTEM_SURFACES: ReadonlySet<string> = new Set([
 /** The id an app is stored under: its executable's name, which stays the same when an update moves the app to a new folder */
 export function appIdOf({ executablePath, className }: Pick<FrontWindow, "executablePath" | "className">) {
   const name = path.win32.basename(executablePath).toLowerCase();
-  // The desktop and the taskbar are Explorer too
-  const isDesktop = name === EXPLORER && className !== EXPLORER_WINDOW_CLASS;
-  const isNoApp = name === "" || isDesktop || SYSTEM_SURFACES.has(name);
+  const isDesktopOrTaskbar = name === EXPLORER && className !== EXPLORER_WINDOW_CLASS;
+  const isNoApp = name === "" || isDesktopOrTaskbar || SYSTEM_SURFACES.has(name);
   if (isNoApp) {
     return null;
   }
