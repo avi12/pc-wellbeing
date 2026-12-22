@@ -127,23 +127,22 @@
     margin-inline: -24px;
   }
 
-  /* At rest the card shows through; while the header is held the rows pass under frosted glass, as under the calendar */
+  /* At rest the card shows through; while the header is held the rows pass under WinUI's in-app acrylic, frosted yet dense enough to read the title over */
   .head-ground {
     border-radius: 8px 8px 0 0;
     background-color: transparent;
-    backdrop-filter: blur(24px) saturate(150%);
   }
 
   @container scroll-state(stuck: top) {
     .head-ground {
-      background-color: var(--layer-fill-color-default);
+      background-color: var(--acrylic-in-app-fill-color-default);
     }
   }
 
   /* The space under the title belongs to the header, so a held header keeps it above the rows passing under */
   .head-words {
     gap: 16px;
-    padding-block: 24px 16px;
+    padding-block: 24px;
     padding-inline: 24px;
   }
 
