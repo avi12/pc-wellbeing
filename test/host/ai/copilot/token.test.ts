@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 
-import { encodeCommand, msalRuntimeCandidates } from "#src/host/ai/copilot/token.ts";
+import { copilotTokenSchema, encodeCommand, msalRuntimeCandidates } from "#src/host/ai/copilot/token.ts";
 
 test("an encoded command is UTF-16 little endian in base64", () => {
   assert.equal(encodeCommand("a"), "YQA=");
@@ -32,4 +32,11 @@ test("the variable that names msalruntime.dll wins", () => {
     }),
     ["D:\\msal.dll"]
   );
+});
+
+test("a token is what the helper printed, trimmed; blank or spaced output is no token", () => {
+  assert.equal(copilotTokenSchema.safeParse("  EwB4A.abc-_=\r\n").data, "EwB4A.abc-_=");
+  for (const printed of ["", "  \r\n", "two words"]) {
+    assert.equal(copilotTokenSchema.safeParse(printed).success, false);
+  }
 });

@@ -5,6 +5,7 @@ import path from "node:path";
 import { promisify } from "node:util";
 
 import { MINUTE_MS, SECOND_MS } from "#src/core/duration.ts";
+import { z } from "#src/core/zod.ts";
 
 // A token for the personal Microsoft account Windows is signed in to, from
 // Microsoft's msalruntime.dll (Git for Windows ships it), silently, through a
@@ -24,6 +25,11 @@ const POWERSHELL_FLAGS = ["-NoProfile", "-NonInteractive", "-ExecutionPolicy", "
 const TOKEN_LIFETIME_MS = 20 * MINUTE_MS;
 /** The helper waits 20 s for the sign-in, plus PowerShell's start */
 const TOKEN_TIME_LIMIT_MS = 45 * SECOND_MS;
+
+/** A token the hub takes: what the helper printed, trimmed, with no whitespace inside and never empty */
+export const copilotTokenSchema = z.string().trim().regex(/^\S+$/u).brand<"CopilotToken">();
+
+export type CopilotToken = z.infer<typeof copilotTokenSchema>;
 
 /** Where msalruntime.dll may be, in the order to look: the one the variable names, then Git for Windows' copies, newest layout first */
 export function msalRuntimeCandidates(env: Readonly<Record<string, string | undefined>>) {
@@ -62,14 +68,13 @@ async function windowsToken() {
       [MSAL_RUNTIME_VARIABLE]: dll
     }
   });
-  const token = stdout.trim();
-  return token === "" ? null : token;
+  return copilotTokenSchema.safeParse(stdout).data ?? null;
 }
 
 /** Hands out a token, minting one only when the cached one is stale; null when Windows gives none */
 export function createTokenSource(now: () => number) {
   let cached: {
-    token: string;
+    token: CopilotToken;
     minted: number;
   } | null = null;
   return {
