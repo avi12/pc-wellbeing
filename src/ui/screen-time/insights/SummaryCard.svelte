@@ -34,6 +34,8 @@
     })
   );
   const isFinished = $derived(!insights.isCurrent && !insights.isWriting);
+
+  const GET_MODEL_LABEL = "Get AI summaries";
 </script>
 
 <StackPanel class="panel" automationId={ScreenTimeId.SUMMARY}>
@@ -46,11 +48,11 @@
   {#if isFinished}
     <StackPanel class="footer">
       {#if isModelReady}
-        <Button automationId={ScreenTimeId.REWRITE} onclick={() => props.act({ kind: ActionKind.REWRITE_SUMMARY })}>
+        <Button automationId={ScreenTimeId.REWRITE} automationName={writeLabel} onclick={() => props.act({ kind: ActionKind.REWRITE_SUMMARY })}>
           <IconText glyph={Glyph.REWRITE}>{writeLabel}</IconText>
         </Button>
       {:else}
-        <Button automationId={ScreenTimeId.GET_MODEL} onclick={props.openSettings}><IconText glyph={Glyph.DOWNLOAD}>Get AI summaries</IconText></Button>
+        <Button automationId={ScreenTimeId.GET_MODEL} automationName={GET_MODEL_LABEL} onclick={props.openSettings}><IconText glyph={Glyph.DOWNLOAD}>{GET_MODEL_LABEL}</IconText></Button>
       {/if}
       <TextBlock class="quiet small footer-note">
         {#if insights.hasWriteFailed}

@@ -57,4 +57,23 @@
   .rest {
     background-color: var(--chart-rest);
   }
+
+  /* A contrast theme keeps only its own colors: the series take them, and the legend and each column's name still tell them apart */
+  @media (forced-colors: active) {
+    .first {
+      background-color: var(--accent-fill-color-default);
+    }
+
+    .second {
+      background-color: var(--text-fill-color-primary);
+    }
+
+    .third {
+      background-color: var(--text-fill-color-secondary);
+    }
+
+    .rest {
+      background-color: var(--text-fill-color-disabled);
+    }
+  }
 </style>
