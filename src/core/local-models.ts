@@ -1,5 +1,8 @@
 import { z } from "#src/core/zod.ts";
 
+/** A SHA-256 in lowercase hex, as `Hash.digest("hex")` writes it: the form every download here is checked against */
+export const sha256Schema = z.string().regex(/^[\da-f]{64}$/v);
+
 const BYTES_PER_GB = 1_000_000_000;
 const SIZE_DECIMALS = 1;
 
@@ -7,8 +10,7 @@ const SIZE_DECIMALS = 1;
 const remoteFileObject = z.object({
   url: z.url({ protocol: /^https$/u }),
   bytes: z.number().int().positive(),
-  /** Lowercase hex, as `Hash.digest("hex")` writes it */
-  sha256: z.string().regex(/^[\da-f]{64}$/u)
+  sha256: sha256Schema
 });
 
 /** A file to download, checked and frozen */

@@ -1,5 +1,6 @@
 import path from "node:path";
 
+import { sha256Schema } from "./local-models.ts";
 import { EXECUTABLE_NAME, PRODUCT_ID, SOURCE_REPOSITORY } from "./product.ts";
 
 /** The base name of each release's zip and of its setup program */
@@ -59,7 +60,6 @@ export function installationOf(appFolder: string) {
     : undefined;
 }
 
-const SHA256_HEX = /^[\da-f]{64}$/v;
 // A zip beside the feed: no folder, and no leading dot, so no way out of the downloads folder
 const PLAIN_ZIP = /^[\w\-][\w.\-]*\.zip$/v;
 
@@ -76,7 +76,7 @@ interface FeedRelease {
  * a lower-case SHA-256 the download is checked against. A release without one is never offered
  */
 export function isSoundRelease({ file, sha256, size }: FeedRelease) {
-  return PLAIN_ZIP.test(file) && SHA256_HEX.test(sha256) && Number.isSafeInteger(size) && size > 0;
+  return PLAIN_ZIP.test(file) && sha256Schema.safeParse(sha256).success && Number.isSafeInteger(size) && size > 0;
 }
 
 /** The release worth downloading: a sound one that is not a version which already failed to start here */
