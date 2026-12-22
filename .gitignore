@@ -4,6 +4,8 @@ node_modules
 # Build output: the app (winui.config.ts outDirectory) and the release zip and setup
 dist-app
 /release
+# What winapp restore generates from winapp.yaml
+.winapp
 
 # Tool caches
 .fallow

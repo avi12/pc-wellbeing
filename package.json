@@ -23,6 +23,7 @@
     "check": "winui check && tsc --noEmit && svelte-check --tsconfig ./tsconfig.json --fail-on-warnings",
     "lint": "avi12-lint --fix && bun run check && fallow",
     "lint:verify": "avi12-lint && bun run check && fallow",
+    "restore": "winapp restore",
     "release": "node --disable-warning=ExperimentalWarning scripts/release.ts",
     "test": "node --disable-warning=ExperimentalWarning --test \"test/**/*.test.ts\"",
     "verify:shot": "pwsh -NoProfile -File scripts/verify/shot.ps1",

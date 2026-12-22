@@ -36,6 +36,11 @@ jobs:
           bun run lint:verify
           bun run test
 
+      # The release ships the Windows App SDK inside the app, from the runtime package winapp.yaml names
+      - name: Restore the Windows App SDK
+        working-directory: app
+        run: bun run restore
+
       # Writes release/upload: PcWellbeing-Setup-<version>.exe, pc-wellbeing-<version>.zip and releases.json.
       # The script stops when the tag is not v plus package.json's version
       - name: Build the release
