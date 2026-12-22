@@ -25,6 +25,8 @@
     "lint:verify": "avi12-lint && bun run check && fallow",
     "release": "node --disable-warning=ExperimentalWarning scripts/release.ts",
     "test": "node --disable-warning=ExperimentalWarning --test \"test/**/*.test.ts\"",
+    "verify:shot": "pwsh -NoProfile -File scripts/verify/shot.ps1",
+    "verify:uia": "pwsh -NoProfile -File scripts/verify/uia.ps1",
     "hooks:install": "simple-git-hooks"
   },
   "dependencies": {
