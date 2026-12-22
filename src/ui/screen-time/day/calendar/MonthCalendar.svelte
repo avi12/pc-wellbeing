@@ -12,7 +12,7 @@
   import DayGrid from "#src/ui/screen-time/day/calendar/DayGrid.svelte";
   import PickerGrid from "#src/ui/screen-time/day/calendar/PickerGrid.svelte";
   import { Glyph } from "#src/ui/shared/glyphs.ts";
-  import IconText from "#src/ui/shared/IconText.svelte";
+  import IconText from "#src/ui/shared/controls/IconText.svelte";
   import { dateLabel, shortDateLabel } from "#src/ui/text/dates.ts";
   import { ActionKind } from "#src/ui/view.ts";
   import type { Act, ViewState } from "#src/ui/view.ts";

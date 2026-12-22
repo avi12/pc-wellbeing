@@ -7,7 +7,7 @@
   import { appRulesSchema } from "#src/core/limits/app-rules.ts";
   import type { AppRuleChanges, AppRules } from "#src/core/limits/app-rules.ts";
   import { z } from "#src/core/zod.ts";
-  import AppIcon from "#src/ui/shared/AppIcon.svelte";
+  import AppIcon from "#src/ui/shared/controls/AppIcon.svelte";
   import { newPickAt } from "#src/ui/shared/pick.ts";
   import { perDayLabel } from "#src/ui/text/amounts.ts";
   import { ActionKind } from "#src/ui/view.ts";

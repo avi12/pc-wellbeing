@@ -7,7 +7,7 @@
   import { BROWSABLE_SPANS, hasExtra, Span, SpanExtra } from "#src/core/usage/span/spans.ts";
   import type { DayKey } from "#src/core/usage/week.ts";
   import MonthCalendar from "#src/ui/screen-time/day/calendar/MonthCalendar.svelte";
-  import IconText from "#src/ui/shared/IconText.svelte";
+  import IconText from "#src/ui/shared/controls/IconText.svelte";
   import { currentLabel, nextLabel, periodLabel, periodTitle, previousLabel, spanName } from "#src/ui/text/periods.ts";
   import { ActionKind } from "#src/ui/view.ts";
   import type { Act, ViewState } from "#src/ui/view.ts";

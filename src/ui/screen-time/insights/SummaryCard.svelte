@@ -6,7 +6,7 @@
   import { MODEL_STATUSES, ModelStatus } from "#src/core/model-status.ts";
   import type { ModelState } from "#src/core/model-status.ts";
   import SummaryWords from "#src/ui/screen-time/insights/SummaryWords.svelte";
-  import IconText from "#src/ui/shared/IconText.svelte";
+  import IconText from "#src/ui/shared/controls/IconText.svelte";
   import { installLabelOf } from "#src/ui/text/kinds/model-status-words.ts";
   import { ActionKind } from "#src/ui/view.ts";
   import type { Act, InsightsView } from "#src/ui/view.ts";

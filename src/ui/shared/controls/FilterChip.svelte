@@ -1,6 +1,6 @@
 <script lang="ts">
   import { Glyph } from "#src/ui/shared/glyphs.ts";
-  import IconText from "#src/ui/shared/IconText.svelte";
+  import IconText from "#src/ui/shared/controls/IconText.svelte";
   import { Button } from "winui-svelte/components";
 
   interface Props {

@@ -2,8 +2,8 @@
   import { AutomationHeadingLevel } from "winui-svelte/enums";
   import { Glyph } from "#src/ui/shared/glyphs.ts";
   import { AppsId } from "#src/ui/apps/automation-ids.ts";
-  import Switch from "#src/ui/shared/Switch.svelte";
-  import IconText from "#src/ui/shared/IconText.svelte";
+  import Switch from "#src/ui/shared/controls/Switch.svelte";
+  import IconText from "#src/ui/shared/controls/IconText.svelte";
   import AppRow from "#src/ui/apps/AppRow.svelte";
   import { noMatchLabel, searchApps } from "#src/ui/shared/search/app-search.ts";
   import { Page, PAGE_DETAILS } from "#src/ui/shell/pages.ts";
