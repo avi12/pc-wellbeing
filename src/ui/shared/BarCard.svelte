@@ -10,7 +10,7 @@
   import type { Snippet } from "svelte";
   import { flip } from "svelte/animate";
   import { fade } from "svelte/transition";
-  import { Button, Grid, ProgressBar, ScrollViewer, StackPanel, TextBlock } from "winui-svelte/components";
+  import { Border, Button, Grid, ProgressBar, ScrollViewer, StackPanel, TextBlock } from "winui-svelte/components";
 
   interface Bar extends Pick<AppView, "icon" | "id" | "name"> {
     amount: number;
@@ -50,12 +50,19 @@
 </script>
 
 <Grid style:grid-column={props.column ?? 1} style:grid-row={props.row ?? 1} class="panel card">
-  <TextBlock class="quiet small strong">{@render props.caption()}</TextBlock>
-  <Grid class="title-row">
-    <TextBlock class="card-title" {@attach liveRegion({ priority: LivePriority.POLITE })} automationHeadingLevel={AutomationHeadingLevel.Level2}>{@render props.title()}</TextBlock>
-    {#if props.action}
-      <StackPanel class="action">{@render props.action()}</StackPanel>
-    {/if}
+  <!-- The header holds at the top of the page while a long list scrolls under it, on a ground as opaque as the card looks -->
+  <Grid class="head">
+    <Border class="head-ground" />
+    <Border class="head-tint" />
+    <StackPanel class="head-words">
+      <TextBlock class="quiet small strong">{@render props.caption()}</TextBlock>
+      <Grid class="title-row">
+        <TextBlock class="card-title" {@attach liveRegion({ priority: LivePriority.POLITE })} automationHeadingLevel={AutomationHeadingLevel.Level2}>{@render props.title()}</TextBlock>
+        {#if props.action}
+          <StackPanel class="action">{@render props.action()}</StackPanel>
+        {/if}
+      </Grid>
+    </StackPanel>
   </Grid>
   <!-- Only the bars scroll, when the card is given less height than they need -->
   <ScrollViewer class="bars" horizontalScrollBarVisibility="Disabled" horizontalScrollMode="Disabled">
@@ -100,12 +107,38 @@
 
 <style>
   .card {
-    grid-template-rows: auto auto 1fr;
+    grid-template-rows: auto 1fr;
+  }
+
+  /* Reaches over the card's padding, so nothing scrolls past above or beside it */
+  .head {
+    position: sticky;
+    top: 0;
+    margin-top: -24px;
+    margin-inline: -24px;
+  }
+
+  .head-ground,
+  .head-tint {
+    border-radius: 8px 8px 0 0;
+  }
+
+  .head-ground {
+    background-color: var(--solid-background-fill-color-base);
+  }
+
+  .head-tint {
+    background-color: var(--card-background-fill-color-default);
+  }
+
+  .head-words {
+    gap: 16px;
+    padding-top: 24px;
+    padding-inline: 24px;
   }
 
   .title-row {
     grid-template-columns: 1fr auto;
-    grid-row: 2;
   }
 
   .action {
@@ -115,7 +148,7 @@
 
   /* The scroll bar sits in the card's right padding, so it never covers the amounts */
   .bars {
-    grid-row: 3;
+    grid-row: 2;
     margin-right: -16px;
   }
 
