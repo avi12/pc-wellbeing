@@ -1,5 +1,6 @@
 # Builds the setup program and the update feed for a version tag and attaches them to its GitHub release.
 # Installed copies read releases.json from the newest release, so a tag is all it takes to ship an update.
+# The feed lists each zip's size and SHA-256; a copy deletes a download that does not match them.
 #
 # package.json links winui-svelte from a sibling checkout (link:../winui-svelte), so this job checks both
 # repositories out side by side and builds winui-svelte first. Pin WINUI_SVELTE_REF to the commit or tag the
@@ -76,3 +77,9 @@ jobs:
             gh release create $env:GITHUB_REF_NAME --title $env:GITHUB_REF_NAME --generate-notes
           }
           gh release upload $env:GITHUB_REF_NAME @files --clobber
+
+      # Reads the release back as an installed copy would: the feed lists this version with its size and SHA-256,
+      # the zip matches them, and the latest release's feed is this one. A failure here means no copy updates
+      - name: Check the published update
+        working-directory: app
+        run: node --disable-warning=ExperimentalWarning scripts/release/verify-published.ts
