@@ -13,6 +13,6 @@
     "svelte.config.js",
     "winui.config.ts"
   ],
-  // winui-svelte loads the first, stylelint the second
-  "ignoreDependencies": ["@microsoft/dynwinrt", "postcss-html"]
+  // winui-svelte loads the first and, when it builds a release, the third; stylelint loads the second
+  "ignoreDependencies": ["@microsoft/dynwinrt", "postcss-html", "@microsoft/winappcli"]
 }
