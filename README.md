@@ -11,14 +11,14 @@ A native Windows app (WinUI 3), written in Svelte 5 with [winui-svelte](https://
 
 Android phones come with Digital Wellbeing: a dashboard of screen time, timers that pause an app once its daily time is up, and a focus mode that keeps distracting apps away. Windows has nothing like it for desktop apps. PC Wellbeing brings the same ideas to the PC.
 
-|                           | Android's Digital Wellbeing           | PC Wellbeing                                                                   |
-| ------------------------- | ------------------------------------- | ------------------------------------------------------------------------------ |
-| Screen time               | Per app, per day                      | Per app, per day and per hour, from the app in front                           |
-| Unlocks and notifications | Counted                               | Counted (when a notification came, never what it said)                         |
-| App timers                | Pause the app for the rest of the day | Minimize the app and say why, until the day ends                               |
-| Focus mode                | Pauses chosen apps                    | Keeps chosen apps minimized while it is on                                     |
-| Weekly view               | A chart of the week                   | A weekly report with trends against the week before and an optional AI summary |
-| Where data lives          | On the phone                          | On the PC, in one SQLite file                                                  |
+|                           | Android's Digital Wellbeing           | PC Wellbeing                                                          |
+| ------------------------- | ------------------------------------- | --------------------------------------------------------------------- |
+| Screen time               | Per app, per day                      | Per app, per day and per hour, from the app in front                  |
+| Unlocks and notifications | Counted                               | Counted (when a notification came, never what it said)                |
+| App timers                | Pause the app for the rest of the day | Minimize the app and say why, until the day ends                      |
+| Focus mode                | Pauses chosen apps                    | Keeps chosen apps minimized while it is on                            |
+| Weekly view               | A chart of the week                   | A weekly report with trends against the week before and an AI summary |
+| Where data lives          | On the phone                          | On the PC, in one SQLite file                                         |
 
 It is an independent project, not affiliated with Google or Microsoft.
 
@@ -27,7 +27,7 @@ It is an independent project, not affiliated with Google or Microsoft.
 - **Screen time by day, week, month or year**: totals, a daily average and a comparison with the period before, a chart to narrow the app list, and a heat-map calendar to jump to any day
 - **Insights for every period**: the apps you spent the most time in and opened most, patterns such as spikes and streaks, and a suggestion; a weekly report notification
 - **Apps and limits from anywhere**: click an app in Screen time to jump to its row in Apps and limits
-- **AI summary, opt in**: a few sentences about any finished period, written by a local Gemma model (downloaded on request and run with llama.cpp on your PC) or by Microsoft Copilot through the account Windows is signed in to
+- **AI summary, on by default**: a few sentences about each finished period, written on their own by a local Gemma model (downloaded automatically in the background, about 3.4 GB, never over a metered connection, and run with llama.cpp on your PC) or by Microsoft Copilot through the account Windows is signed in to. Turn it off in Settings
 - **App timers**: a daily limit per app; when it is reached, the app is minimized with a notice
 - **Focus mode**: chosen apps stay minimized while it is on, from the app or the tray
 - **Locale aware**: dates, times and the first day of the week follow Windows' region settings, and follow a change while it runs
@@ -45,7 +45,7 @@ Everything is recorded and kept on your PC, in `%LOCALAPPDATA%\PcWellbeing`. Not
 | When the PC was unlocked                     | Anything while the PC is locked           |
 | When a notification came                     | What a notification said                  |
 
-- The local AI summary runs on your PC; the model and llama.cpp are downloaded only when you turn it on
+- The local AI summary runs on your PC; the model and llama.cpp download automatically once (only the files come in, nothing about your usage goes out), and not while AI summaries are off or Copilot writes them
 - With Copilot chosen, the week's numbers (app names and times) are sent to Microsoft to write the summary
 - Uninstalling removes the app; the usage data stays in its folder until you delete it
 
@@ -118,4 +118,4 @@ See [CONTRIBUTING.md](CONTRIBUTING.md).
 
 PC Wellbeing is free software under the [GNU General Public License v3.0 or later](LICENSE).
 
-It uses [winui-svelte](https://github.com/avi12/winui-svelte) (Apache-2.0), [Svelte](https://svelte.dev) (MIT) and [zod](https://zod.dev) (MIT). The optional local summary downloads [llama.cpp](https://github.com/ggml-org/llama.cpp) (MIT) and a [Gemma](https://ai.google.dev/gemma) model, which is provided under Google's [Gemma Terms of Use](https://ai.google.dev/gemma/terms); it is fetched by you, on request, and not redistributed here.
+It uses [winui-svelte](https://github.com/avi12/winui-svelte) (Apache-2.0), [Svelte](https://svelte.dev) (MIT) and [zod](https://zod.dev) (MIT). The optional local summary downloads [llama.cpp](https://github.com/ggml-org/llama.cpp) (MIT) and a [Gemma](https://ai.google.dev/gemma) model, which is provided under Google's [Gemma Terms of Use](https://ai.google.dev/gemma/terms); it is fetched straight from its publisher onto your PC, and not redistributed here.
