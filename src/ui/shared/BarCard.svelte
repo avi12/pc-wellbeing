@@ -39,8 +39,6 @@
     empty?: Snippet;
     /** Turns each bar into a button that opens its app; plain bars without it */
     opener?: BarOpener;
-    /** Holds the header at the top of the page while a list longer than the window scrolls under it */
-    isHeaderHeld?: boolean;
   }
 
   const props: Props = $props();
@@ -48,40 +46,38 @@
 </script>
 
 <Grid class="panel card">
-  {#if props.isHeaderHeld}
-    <Grid class="head held-head">
+  <Grid class="hold-span">
+    <Grid class="head">
       <Border class="head-ground" />
       {@render headWords()}
     </Grid>
-  {:else}
-    <Grid class="head">{@render headWords()}</Grid>
-  {/if}
-  <!-- Only the bars scroll, when the card is given less height than they need -->
-  <ScrollViewer class="bars" horizontalScrollMode="Disabled">
-    <StackPanel class="bar-list">
-      {#each props.bars as bar (bar.id)}
-        <border transition:fade={ROW_FADE} animate:flip={ROW_GLIDE}>
-          {#if props.opener}
-            {@const opener = props.opener}
-            <Button
-              class="bar-button"
-              automationId={automationIdOf({ prefix: opener.idPrefix, key: bar.id })}
-              automationName={opener.name(bar.name)}
-              onclick={() => opener.open(bar.id)}
-              resources={SUBTLE_HOVER}
-              toolTip={opener.name(bar.name)}
-            >
+    <!-- Only the bars scroll, when the card is given less height than they need -->
+    <ScrollViewer class="bars" horizontalScrollMode="Disabled">
+      <StackPanel class="bar-list">
+        {#each props.bars as bar (bar.id)}
+          <border transition:fade={ROW_FADE} animate:flip={ROW_GLIDE}>
+            {#if props.opener}
+              {@const opener = props.opener}
+              <Button
+                class="bar-button"
+                automationId={automationIdOf({ prefix: opener.idPrefix, key: bar.id })}
+                automationName={opener.name(bar.name)}
+                onclick={() => opener.open(bar.id)}
+                resources={SUBTLE_HOVER}
+                toolTip={opener.name(bar.name)}
+              >
+                {@render barRow(bar)}
+              </Button>
+            {:else}
               {@render barRow(bar)}
-            </Button>
-          {:else}
-            {@render barRow(bar)}
-          {/if}
-        </border>
-      {:else}
-        {@render props.empty?.()}
-      {/each}
-    </StackPanel>
-  </ScrollViewer>
+            {/if}
+          </border>
+        {:else}
+          {@render props.empty?.()}
+        {/each}
+      </StackPanel>
+    </ScrollViewer>
+  </Grid>
 </Grid>
 
 {#snippet headWords()}
@@ -110,21 +106,23 @@
 {/snippet}
 
 <style>
-  .card {
+  /*
+   * A held header travels no further than its parent's box. That box ends one row short of the list, so the
+   * header steps aside with the card while the last row is still in view instead of covering it, and a list of
+   * one row never holds its header at all. The bars reach back over that row's height to draw in full.
+   */
+  .hold-span {
     grid-template-rows: auto 1fr;
+    margin-bottom: 48px;
   }
 
   /* Reaches over the card's padding, so nothing scrolls past above or beside a held header */
   .head {
-    margin-top: -24px;
-    margin-inline: -24px;
-  }
-
-  /* Only a long list holds its header: on a short card a held header would cover the little the card shows */
-  .held-head {
     container-type: scroll-state;
     position: sticky;
     top: 0;
+    margin-top: -24px;
+    margin-inline: -24px;
   }
 
   /* At rest the card shows through; while the header is held the rows pass under frosted glass, as under the calendar */
@@ -161,6 +159,7 @@
     grid-row: 2;
     overflow-x: hidden;
     margin-right: -16px;
+    margin-bottom: -48px;
   }
 
   .bar-list {
