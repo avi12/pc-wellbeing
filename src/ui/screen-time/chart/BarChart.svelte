@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { KeyboardNavigationMode, XYFocusKeyboardNavigationMode } from "winui-svelte/enums";
   import { automationIdOf } from "#src/ui/shared/automation-id.ts";
   import { BarLook } from "#src/ui/screen-time/chart/bar-look.ts";
   import ChartBar from "#src/ui/screen-time/chart/ChartBar.svelte";
@@ -45,7 +46,7 @@
 </script>
 
 <StackPanel>
-  <StackPanel class="bars">
+  <StackPanel class="bars" tabFocusNavigation={KeyboardNavigationMode.Once} xYFocusKeyboardNavigation={XYFocusKeyboardNavigationMode.Enabled}>
     {#each props.bars as bar, iBar (iBar)}
       <ChartBar
         automationId={automationIdOf({ prefix: props.idPrefix, key: iBar })}

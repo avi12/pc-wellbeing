@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { KeyboardNavigationMode, XYFocusKeyboardNavigationMode } from "winui-svelte/enums";
   import { automationIdOf } from "#src/ui/shared/automation-id.ts";
   import { CalendarIdPrefix } from "#src/ui/screen-time/day/calendar/calendar-mode.ts";
   import { DAYS_PER_WEEK } from "#src/core/usage/week.ts";
@@ -24,7 +25,7 @@
   const firstWeek = $derived(props.days.slice(0, DAYS_PER_WEEK));
 </script>
 
-<Grid class="days">
+<Grid class="days" tabFocusNavigation={KeyboardNavigationMode.Once} xYFocusKeyboardNavigation={XYFocusKeyboardNavigationMode.Enabled}>
   {#each firstWeek as day, iDay (day)}
     <TextBlock style:grid-column={iDay + 1} class="weekday">{weekdayLabel(day)}</TextBlock>
   {/each}

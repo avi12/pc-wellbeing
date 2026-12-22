@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { KeyboardNavigationMode, XYFocusKeyboardNavigationMode } from "winui-svelte/enums";
   import { automationIdOf } from "#src/ui/shared/automation-id.ts";
   import { ScreenTimeIdPrefix } from "#src/ui/screen-time/automation-ids.ts";
   import { shortDuration } from "#src/core/duration.ts";
@@ -79,7 +80,7 @@
 {/snippet}
 
 <StackPanel class="chart">
-  <Grid class="days">
+  <Grid class="days" tabFocusNavigation={KeyboardNavigationMode.Once} xYFocusKeyboardNavigation={XYFocusKeyboardNavigationMode.Enabled}>
     {#each report.days as day, iDay (day.day)}
       {#if day.milliseconds > 0}
         <Button
