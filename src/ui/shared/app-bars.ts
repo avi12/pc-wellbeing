@@ -5,10 +5,10 @@ import type { AppView } from "#src/ui/view.ts";
 /** The smallest scale a bar chart gets, so an empty or idle one still divides by something */
 const MIN_LONGEST = 1;
 
-/** The known apps by id */
+/** The apps the host knows, looked up by the id a usage record carries */
 export type AppsById = ReadonlyMap<AppId, AppView>;
 
-/** Indexes the apps by id */
+/** Builds the lookup that turns a report's app ids back into names and icons */
 export function appsByIdOf(apps: readonly AppView[]) {
   return new Map<AppId, AppView>(apps.map(app => [app.id, app]));
 }
