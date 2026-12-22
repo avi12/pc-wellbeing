@@ -244,10 +244,9 @@
 
   /* The flyout's frame casts no shadow: on HDR screens it showed as a pale glow round the calendar */
 
-  /* Without the shadow the frame's edge carries the boundary: a strong stroke on a solid ground, so the page never shows through */
+  /* Without the shadow the frame's edge carries the boundary: a strong stroke round the flyout's own acrylic */
   .calendar-frame {
     border: 1px solid var(--control-strong-stroke-color-default);
-    background-color: var(--solid-background-fill-color-tertiary);
     box-shadow: none;
   }
 </style>
