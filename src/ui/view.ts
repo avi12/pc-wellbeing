@@ -39,8 +39,7 @@ export const ActionKind = {
   SET_AUTOSTART: "setAutostart",
   SET_AUTO_UPDATE: "setAutoUpdate",
   CHECK_FOR_UPDATE: "checkForUpdate",
-  RESTART_TO_UPDATE: "restartToUpdate",
-  QUIT: "quit"
+  RESTART_TO_UPDATE: "restartToUpdate"
 } as const;
 
 /** What the window asks of the host */
@@ -96,8 +95,7 @@ export const actionSchema = z.discriminatedUnion("kind", [
     isOn: z.boolean()
   }),
   z.object({ kind: z.literal(ActionKind.CHECK_FOR_UPDATE) }),
-  z.object({ kind: z.literal(ActionKind.RESTART_TO_UPDATE) }),
-  z.object({ kind: z.literal(ActionKind.QUIT) })
+  z.object({ kind: z.literal(ActionKind.RESTART_TO_UPDATE) })
 ]);
 
 export type Action = z.infer<typeof actionSchema>;

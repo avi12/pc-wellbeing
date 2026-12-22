@@ -122,8 +122,7 @@ export function createActionHandler({
 
       updates.requestRestart();
       quit();
-    },
-    [ActionKind.QUIT]: quit
+    }
   };
 
   return <Kind extends ActionKind>(action: ActionOf<Kind>) => {

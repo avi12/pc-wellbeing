@@ -8,6 +8,5 @@ export const SettingsId = {
   CANCEL_MODEL: "cancel-model",
   AUTO_UPDATE: "auto-update",
   CHECK_FOR_UPDATE: "check-for-update",
-  RESTART_TO_UPDATE: "restart-to-update",
-  QUIT: "quit"
+  RESTART_TO_UPDATE: "restart-to-update"
 } as const;

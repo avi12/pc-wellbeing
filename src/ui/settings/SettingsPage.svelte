@@ -14,9 +14,8 @@
   import { ActionKind } from "#src/ui/view.ts";
   import type { Act, ViewState } from "#src/ui/view.ts";
   import type { FluentGlyphName } from "winui-svelte/components";
-  import { Button, StackPanel, TextBlock } from "winui-svelte/components";
+  import { StackPanel, TextBlock } from "winui-svelte/components";
   import { SettingsCard, SettingsExpander } from "winui-svelte/settings";
-  import { exitApplication } from "winui-svelte/window";
 
   const AI_HEADER = "AI summaries";
 
@@ -101,24 +100,11 @@
     <UpdateCard act={props.act} update={props.view.update} />
   </StackPanel>
 
-  <StackPanel class="group">
-    <TextBlock class="quiet">
-      Only which app was in front and when, unlocks, and when notifications came are kept, on this PC.
-      Window titles, web addresses and the text of notifications are never read.
-      Closing this window keeps measuring; quitting stops it.
-    </TextBlock>
-    <StackPanel class="quit">
-      <Button
-        automationId={SettingsId.QUIT}
-        onclick={async () => {
-          await props.act({ kind: ActionKind.QUIT });
-          exitApplication();
-        }}
-      >
-        Quit {PRODUCT_NAME}
-      </Button>
-    </StackPanel>
-  </StackPanel>
+  <TextBlock class="quiet">
+    Only which app was in front and when, unlocks, and when notifications came are kept, on this PC.
+    Window titles, web addresses and the text of notifications are never read.
+    Closing this window keeps measuring. To stop it, right-click the {PRODUCT_NAME} icon by the clock and pick Quit.
+  </TextBlock>
 </StackPanel>
 
 <style>
@@ -128,10 +114,5 @@
 
   .group {
     gap: 4px;
-  }
-
-  .quit {
-    flex-direction: row;
-    margin-top: 8px;
   }
 </style>
