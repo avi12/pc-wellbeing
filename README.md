@@ -61,19 +61,11 @@ Requires Windows 10 1809 or newer, or Windows 11, on x64.
 
 You need [Bun](https://bun.sh) 1.4.5 or newer and [Node.js](https://nodejs.org) 26 (the app runs on Node, for Temporal and `node:sqlite`).
 
-PC Wellbeing depends on [winui-svelte](https://github.com/avi12/winui-svelte), linked from a sibling folder (`link:../winui-svelte` in `package.json`), so clone both side by side and build winui-svelte first:
+PC Wellbeing is built on [winui-svelte](https://www.npmjs.com/package/winui-svelte), installed from npm:
 
 ```sh
-git clone https://github.com/avi12/winui-svelte
-git clone <this repository> pc-wellbeing
-
-cd winui-svelte
-pnpm install
-pnpm restore
-pnpm build
-pnpm build:native:x64
-
-cd ../pc-wellbeing
+git clone https://github.com/avi12/pc-wellbeing
+cd pc-wellbeing
 bun install
 bun run dev
 ```

@@ -1,10 +1,6 @@
 # Builds the setup program and the update feed for a version tag and attaches them to its GitHub release.
 # Installed copies read releases.json from the newest release, so a tag is all it takes to ship an update.
 # The feed lists each zip's size and SHA-256; a copy deletes a download that does not match them.
-#
-# package.json links winui-svelte from a sibling checkout (link:../winui-svelte), so this job checks both
-# repositories out side by side and builds winui-svelte first. Pin WINUI_SVELTE_REF to the commit or tag the
-# release was tested with.
 name: Release
 
 on:
@@ -15,9 +11,6 @@ on:
 permissions:
   contents: write
 
-env:
-  WINUI_SVELTE_REF: d73bb88d8b60eab873033fa192c2411464609ea0
-
 jobs:
   release:
     runs-on: windows-latest
@@ -26,28 +19,12 @@ jobs:
       - uses: actions/checkout@v4
         with:
           path: app
-      - uses: actions/checkout@v4
-        with:
-          repository: avi12/winui-svelte
-          ref: ${{ env.WINUI_SVELTE_REF }}
-          path: winui-svelte
-      - uses: pnpm/action-setup@v4
-        with:
-          package_json_file: winui-svelte/package.json
       - uses: oven-sh/setup-bun@v2
         with:
           bun-version-file: app/package.json
       - uses: actions/setup-node@v4
         with:
           node-version: 26
-
-      - name: Build winui-svelte
-        working-directory: winui-svelte
-        run: |
-          pnpm install --frozen-lockfile
-          pnpm restore
-          pnpm build
-          pnpm build:native:x64
 
       - name: Install the app's dependencies
         working-directory: app
