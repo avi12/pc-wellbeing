@@ -4,7 +4,7 @@
   import { shortDuration } from "#src/core/duration.ts";
   import type { DayKey } from "#src/core/usage/week.ts";
   import CalendarHeader from "#src/ui/screen-time/day/calendar/CalendarHeader.svelte";
-  import CalendarLegend from "#src/ui/screen-time/day/calendar/CalendarLegend.svelte";
+  import CalendarLegend from "#src/ui/screen-time/day/calendar/heat/CalendarLegend.svelte";
   import { dayCellsOf, monthCellsOf, yearCellsOf } from "#src/ui/screen-time/day/calendar/calendar-cells.ts";
   import { CalendarId, CalendarIdPrefix, CalendarMode, Slide } from "#src/ui/screen-time/day/calendar/calendar-mode.ts";
   import { CALENDAR_MODES, monthOfYear } from "#src/ui/screen-time/day/calendar/calendar-modes.ts";

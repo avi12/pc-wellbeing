@@ -43,7 +43,7 @@
     <TextBlock class="title title-text" automationId={CalendarId.TITLE}>{@render props.children()}</TextBlock>
   {/if}
   <Button
-    style:grid-column={3} automationId={CalendarId.NEXT} automationName={props.nextLabel} isEnabled={props.canGoOn} onclick={() => {
+    class="next" automationId={CalendarId.NEXT} automationName={props.nextLabel} isEnabled={props.canGoOn} onclick={() => {
       if (props.canGoOn) {
         props.onstep(1);
       }
@@ -63,6 +63,10 @@
     grid-column: 2;
     align-self: center;
     justify-self: center;
+  }
+
+  .next {
+    grid-column: 3;
   }
 
   .title-button {

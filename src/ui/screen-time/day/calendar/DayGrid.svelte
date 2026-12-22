@@ -1,18 +1,16 @@
 <script lang="ts">
   import { KeyboardNavigationMode, XYFocusKeyboardNavigationMode } from "winui-svelte/enums";
   import { automationIdOf } from "#src/ui/shared/automation-id.ts";
-  import { CalendarIdPrefix } from "#src/ui/screen-time/day/calendar/calendar-mode.ts";
+  import { CalendarIdPrefix, CellSize } from "#src/ui/screen-time/day/calendar/calendar-mode.ts";
   import { DAYS_PER_WEEK } from "#src/core/usage/week.ts";
   import type { DayKey } from "#src/core/usage/week.ts";
   import type { CalendarCell } from "#src/ui/screen-time/day/calendar/calendar-mode.ts";
-  import HeatCell from "#src/ui/screen-time/day/calendar/HeatCell.svelte";
+  import HeatCell from "#src/ui/screen-time/day/calendar/heat/HeatCell.svelte";
   import { weekdayLabel } from "#src/ui/text/dates.ts";
   import { Grid, TextBlock } from "winui-svelte/components";
 
   /** The grid row of the first week, under the weekday names */
   const FIRST_WEEK_ROW = 2;
-  const CELL_WIDTH = 44;
-  const CELL_HEIGHT = 40;
 
   interface Props {
     /** The days of the month's whole weeks, in the region's week order */
@@ -33,7 +31,7 @@
     {@const cell = props.cells.get(day)}
     {#if cell}
       <Grid style:grid-column={(iDay % DAYS_PER_WEEK) + 1} style:grid-row={Math.floor(iDay / DAYS_PER_WEEK) + FIRST_WEEK_ROW}>
-        <HeatCell automationId={automationIdOf({ prefix: CalendarIdPrefix.DAY, key: day })} {cell} height={CELL_HEIGHT} width={CELL_WIDTH} />
+        <HeatCell automationId={automationIdOf({ prefix: CalendarIdPrefix.DAY, key: day })} {cell} size={CellSize.DAY} />
       </Grid>
     {/if}
   {/each}

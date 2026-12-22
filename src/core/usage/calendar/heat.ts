@@ -1,4 +1,4 @@
-/** The shares of a full cell each heat level is drawn at, from the faintest to the busiest; defined once for cells and legend */
+/** The share of the longest cell each heat level reaches up to, from the faintest to the busiest; heat.css in the calendar draws each level at its share */
 export const HEAT_STOPS = [0.1, 0.3, 0.55, 0.8, 1] as const;
 
 /** Above this share a cell is dark enough that its words go on the accent's text colour */

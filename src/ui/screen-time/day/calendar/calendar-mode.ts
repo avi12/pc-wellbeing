@@ -22,6 +22,14 @@ export const CalendarIdPrefix = {
   YEAR: "calendar-year"
 } as const;
 
+/** How big a heat cell is: a day of a month, or a month or a year in a picker; the sizes live in HeatCell's style */
+export const CellSize = {
+  DAY: "day",
+  PICK: "pick"
+} as const;
+
+export type CellSize = (typeof CellSize)[keyof typeof CellSize];
+
 /** Which way new content slides in: from the side stepped to, or not at all when the mode changes */
 export const Slide = {
   FROM_LEFT: "fromLeft",

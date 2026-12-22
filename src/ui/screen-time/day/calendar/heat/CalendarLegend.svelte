@@ -1,8 +1,8 @@
 <script lang="ts">
+  import "./heat.css";
   import { MOST_TIME_LABEL } from "#src/ui/text/calendar-words.ts";
   import { Glyph } from "#src/ui/shared/glyphs.ts";
   import { shortDuration } from "#src/core/duration.ts";
-  import { HEAT_STOPS } from "#src/core/usage/calendar/heat.ts";
   import { Border, FontIcon, Grid, StackPanel, TextBlock } from "winui-svelte/components";
 
   interface Props {
@@ -21,9 +21,12 @@
     {#if hasLongest}
       <TextBlock class="quiet small tabular">{shortDuration(0)}</TextBlock>
     {/if}
-    {#each HEAT_STOPS as stop (stop)}
-      <Border style:opacity={stop} class="swatch" />
-    {/each}
+    <!-- One swatch per level of heat.css -->
+    <Border class="swatch heat-1" />
+    <Border class="swatch heat-2" />
+    <Border class="swatch heat-3" />
+    <Border class="swatch heat-4" />
+    <Border class="swatch heat-5" />
     {#if hasLongest}
       <TextBlock class="quiet small tabular">{shortDuration(props.longest)}</TextBlock>
     {/if}
