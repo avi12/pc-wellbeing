@@ -14,13 +14,12 @@ export default defineBackground({
   async main({ isDev }) {
     const args = process.argv.slice(FIRST_ARGUMENT);
     // An uninstall, the setup's first start, or an old shortcut handing over to a newer version
-    if (
-      await runInstallSteps({
-        args,
-        appFolder: import.meta.dirname,
-        isDev
-      })
-    ) {
+    const isInstallStepLaunch = await runInstallSteps({
+      args,
+      appFolder: import.meta.dirname,
+      isDev
+    });
+    if (isInstallStepLaunch) {
       process.exit(0);
     }
 

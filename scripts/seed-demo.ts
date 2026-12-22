@@ -131,10 +131,9 @@ function eventsOf(daysAgo: number) {
   // Every open becomes a stretch of the app's time, and the stretches take turns through the day
   const stretches = APPS.flatMap(({ id, weekday, weekend, opens, growth }, i) => {
     const factor = isRising ? growth : 1;
-    // A wobble that is the same on every run
-    const wobble = 1 + Math.sin(daysAgo * (i + 1)) / SEEDED_DAYS;
-    const count = Math.max(Math.round(opens * factor * wobble), 1);
-    const milliseconds = (isWeekend ? weekend : weekday) * factor * wobble * HOUR_MS;
+    const repeatableWobble = 1 + Math.sin(daysAgo * (i + 1)) / SEEDED_DAYS;
+    const count = Math.max(Math.round(opens * factor * repeatableWobble), 1);
+    const milliseconds = (isWeekend ? weekend : weekday) * factor * repeatableWobble * HOUR_MS;
     return Array.from({ length: count }, (_, turn) => ({
       id,
       milliseconds: Math.round(milliseconds / count),
