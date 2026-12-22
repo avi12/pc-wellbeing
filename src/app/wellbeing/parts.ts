@@ -1,5 +1,6 @@
 import type { Focus } from "#src/app/limits/focus.ts";
 import type { WeeklyReports } from "#src/app/report/weekly-reports.ts";
+import type { AutoUpdate } from "#src/app/update/auto-update.ts";
 import type { UsageHistory } from "#src/app/usage/usage-history.ts";
 import type { LocaleName } from "#src/core/display-locale.ts";
 import type { Span } from "#src/core/usage/span/spans.ts";
@@ -24,6 +25,7 @@ export interface WellbeingParts {
   weekRules: WeekRules;
   installer: ModelInstaller;
   autostart: Autostart;
+  updates: AutoUpdate;
   now(): Temporal.ZonedDateTime;
 }
 

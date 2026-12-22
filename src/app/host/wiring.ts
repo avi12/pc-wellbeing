@@ -156,6 +156,7 @@ export function wireHost({
     weekRules: rules,
     installer,
     autostart,
+    updates,
     now
   };
   const wellbeing = createWellbeing({

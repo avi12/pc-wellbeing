@@ -35,6 +35,7 @@ export function createViewBuilder({
     displayLocale,
     weekRules,
     autostart,
+    updates,
     now
   } = parts;
 
@@ -102,7 +103,8 @@ export function createViewBuilder({
       isAiSummaryOn: aiSummaries.isOn(),
       summarySource: summarySource.get(),
       locale: displayLocale(),
-      isAutostartEnabled: autostart.isEnabled()
+      isAutostartEnabled: autostart.isEnabled(),
+      update: updates.state()
     } satisfies ViewState;
   }
 

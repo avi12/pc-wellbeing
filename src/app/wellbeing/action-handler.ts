@@ -20,8 +20,19 @@ export function createActionHandler({
   quit(): void;
   onError(error: unknown): void;
 }) {
-  const { apps, weekly, focus, installer, insightsSetting, aiSummaries, summarySource, autostart, weekRules, now } =
-    parts;
+  const {
+    apps,
+    weekly,
+    focus,
+    installer,
+    insightsSetting,
+    aiSummaries,
+    summarySource,
+    autostart,
+    updates,
+    weekRules,
+    now
+  } = parts;
 
   function runQuietly(work: Promise<void>) {
     work.catch(onError);
@@ -91,6 +102,20 @@ export function createActionHandler({
     },
     [ActionKind.SET_AUTOSTART](action) {
       autostart.setEnabled(action.isEnabled);
+    },
+    [ActionKind.SET_AUTO_UPDATE](action) {
+      updates.setOn(action.isOn);
+    },
+    [ActionKind.CHECK_FOR_UPDATE]() {
+      updates.checkNow();
+    },
+    [ActionKind.RESTART_TO_UPDATE]() {
+      if (!updates.isReady()) {
+        return;
+      }
+
+      updates.requestRestart();
+      quit();
     },
     [ActionKind.QUIT]: quit
   };

@@ -8,6 +8,7 @@
   import { SUMMARY_SOURCES } from "#src/core/insights/summary-source.ts";
   import { PRODUCT_NAME } from "#src/core/product.ts";
   import ModelCard from "#src/ui/settings/ModelCard.svelte";
+  import UpdateCard from "#src/ui/settings/UpdateCard.svelte";
   import SummarySourceCard from "#src/ui/settings/SummarySourceCard.svelte";
   import { Page, PAGE_DETAILS } from "#src/ui/shell/pages.ts";
   import { ActionKind } from "#src/ui/view.ts";
@@ -97,6 +98,7 @@
         {/if}
       {/snippet}
     </SettingsExpander>
+    <UpdateCard act={props.act} update={props.view.update} />
   </StackPanel>
 
   <StackPanel class="group">

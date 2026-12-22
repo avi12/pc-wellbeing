@@ -11,6 +11,7 @@ export const Glyph = {
   AI_SUMMARIES: "Robot",
   WRITER: "Edit",
   DOWNLOAD: "Download",
+  UPDATE: "Sync",
   REWRITE: "Refresh",
   OPEN_ELSEWHERE: "OpenInNewWindow",
   SCREEN_TIME: "Clock",

@@ -10,6 +10,7 @@ import type { Summary } from "#src/core/insights/summary.ts";
 import { appRuleChangesSchema } from "#src/core/limits/app-rules.ts";
 import type { ModelState } from "#src/core/model-status.ts";
 import type { Report } from "#src/core/report/report.ts";
+import type { UpdateState } from "#src/core/update-status.ts";
 import { appIdSchema } from "#src/core/usage/app-id.ts";
 import { appSchema } from "#src/core/usage/app.ts";
 import { spanSchema } from "#src/core/usage/span/spans.ts";
@@ -37,6 +38,9 @@ export const ActionKind = {
   SET_AI_SUMMARIES: "setAiSummaries",
   SET_SUMMARY_SOURCE: "setSummarySource",
   SET_AUTOSTART: "setAutostart",
+  SET_AUTO_UPDATE: "setAutoUpdate",
+  CHECK_FOR_UPDATE: "checkForUpdate",
+  RESTART_TO_UPDATE: "restartToUpdate",
   QUIT: "quit"
 } as const;
 
@@ -87,6 +91,12 @@ export const actionSchema = z.discriminatedUnion("kind", [
     kind: z.literal(ActionKind.SET_AUTOSTART),
     isEnabled: z.boolean()
   }),
+  z.object({
+    kind: z.literal(ActionKind.SET_AUTO_UPDATE),
+    isOn: z.boolean()
+  }),
+  z.object({ kind: z.literal(ActionKind.CHECK_FOR_UPDATE) }),
+  z.object({ kind: z.literal(ActionKind.RESTART_TO_UPDATE) }),
   z.object({ kind: z.literal(ActionKind.QUIT) })
 ]);
 
@@ -156,4 +166,6 @@ export interface ViewState {
   readonly isAiSummaryOn: boolean;
   readonly summarySource: SummarySource;
   readonly isAutostartEnabled: boolean;
+  /** Where keeping the app current stands */
+  readonly update: UpdateState;
 }
