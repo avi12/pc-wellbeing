@@ -116,7 +116,7 @@ const day = dayKeySchema.parse(text); // never `text as DayKey`
 ## Files and folders
 
 - A file over about 400 lines is split by concern; a folder over about 8 to 10 files is grouped into subfolders by concern
-- Under `bun run dev`, moving a Svelte component loses its styles in the open window until the next start, so ask Avi before moving components
+- Under `bun run dev`, moving a Svelte component or renaming its classes can leave the open window without its styles (seen on `BarCard`'s sticky header). Check with `bun run verify:shot` and put it back if it breaks; ask Avi before moving components
 
 ## Git
 
