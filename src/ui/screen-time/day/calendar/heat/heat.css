@@ -1,18 +1,18 @@
 /* The accent each heat level is drawn at, from the faintest to the busiest: the shares of HEAT_STOPS, one class per level, for cells and legend */
 .heat-1 {
-  opacity: 0.1;
-}
-
-.heat-2 {
   opacity: 0.3;
 }
 
+.heat-2 {
+  opacity: 0.48;
+}
+
 .heat-3 {
-  opacity: 0.55;
+  opacity: 0.65;
 }
 
 .heat-4 {
-  opacity: 0.8;
+  opacity: 0.82;
 }
 
 .heat-5 {
