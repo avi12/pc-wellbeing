@@ -160,6 +160,7 @@
     <FontIcon class="opener-icon" glyph={Glyph.CALENDAR} />
   </StackPanel>
   {#snippet flyout()}
+    <!-- The frame carries the boundary, see .calendar-frame -->
     <Flyout flyoutPresenterStyle="calendar-frame" placement={FlyoutPlacementMode.BottomEdgeAlignedRight} bind:open={isOpen}>
       {#if isBuilt}
         <StackPanel class="calendar">
@@ -242,7 +243,11 @@
   }
 
   /* The flyout's frame casts no shadow: on HDR screens it showed as a pale glow round the calendar */
+
+  /* Without the shadow the frame's edge carries the boundary: a strong stroke on a solid ground, so the page never shows through */
   .calendar-frame {
+    border: 1px solid var(--control-strong-stroke-color-default);
+    background-color: var(--solid-background-fill-color-tertiary);
     box-shadow: none;
   }
 </style>
