@@ -24,11 +24,10 @@ const appRowSchema = seenAppSchema
     hasReminders: flagSchema
   })
   .transform(
-    ({ limitMinutes, isDistracting, hasReminders, category, ...app }) =>
+    ({ limitMinutes, isDistracting, hasReminders, category: pickedCategory, ...app }) =>
       ({
         ...app,
-        // The one the user picked, or else the best guess
-        category: category ?? guessCategory(app.path),
+        category: pickedCategory ?? guessCategory(app.path),
         rules: {
           limitMinutes,
           isDistracting,

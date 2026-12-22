@@ -8,7 +8,7 @@ import type { DataFolder } from "./data-folder.ts";
 
 const FILE_NAME = "usage.db";
 
-/** The database's tables */
+/** The name sqlite knows each table by; each store here owns one table's queries */
 export const Table = {
   APPS: "apps",
   EVENTS: "events",

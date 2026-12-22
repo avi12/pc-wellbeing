@@ -11,31 +11,39 @@ import { z } from "#src/core/zod.ts";
 
 import { Table } from "./database.ts";
 
+const storedWordsSchema = z.object({
+  headline: z.string().nullable(),
+  text: z.string().nullable(),
+  source: z.string().nullable()
+});
+
+/** A row's summary; null when the words never came or no longer read as a summary */
+function summaryOfRow({ headline, text, source }: z.infer<typeof storedWordsSchema>) {
+  const isUnwritten = headline === null || text === null;
+  if (isUnwritten) {
+    return null;
+  }
+
+  return writtenSummarySchema
+    .nullable()
+    .catch(null)
+    .parse({
+      headline,
+      text,
+      source: summarySourceSchema.nullable().catch(null).parse(source)
+    });
+}
+
 const reportsSchema = z.array(
-  z
-    .object({
+  storedWordsSchema
+    .extend({
       span: spanSchema,
-      first: dayKeySchema,
-      headline: z.string().nullable(),
-      text: z.string().nullable(),
-      source: z.string().nullable()
+      first: dayKeySchema
     })
-    // A period whose words never came, or no longer read as a summary, has none
-    .transform(({ span, first, headline, text, source }) => ({
+    .transform(({ span, first, ...words }) => ({
       span,
       first,
-      summary: writtenSummarySchema
-        .nullable()
-        .catch(null)
-        .parse(
-          headline === null || text === null
-            ? null
-            : {
-                headline,
-                text,
-                source: summarySourceSchema.nullable().catch(null).parse(source)
-              }
-        )
+      summary: summaryOfRow(words)
     }))
 );
 
