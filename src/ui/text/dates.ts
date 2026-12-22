@@ -84,6 +84,11 @@ export function weekdayLabel(dayKey: DayKey) {
   return formats().weekday.format(plainDateOf(dayKey));
 }
 
+/** "Sunday", the name of the day before `dayKey` */
+export function dayBeforeLabel(dayKey: DayKey) {
+  return formats().longWeekday.format(plainDateOf(dayKey).subtract({ days: 1 }));
+}
+
 /** "Monday 9:00 AM" */
 export function reportTimeLabel(isoTime: IsoTime) {
   return formats().reportTime.format(Temporal.Instant.from(isoTime));

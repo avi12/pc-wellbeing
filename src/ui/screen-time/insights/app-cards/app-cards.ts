@@ -31,7 +31,7 @@ function periodTimeCard({ report, appsById }: CardSource) {
         appsById,
         appId: top.appId
       }),
-      span: report.period.span
+      period: report.period
     }),
     bars: report.topByTime.map(app =>
       appBar({

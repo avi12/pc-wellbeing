@@ -7,6 +7,7 @@ import type { DayKey } from "#src/core/usage/week.ts";
 import { comparedLabel, sameAsLabel } from "#src/ui/text/amounts.ts";
 import {
   dateLabel,
+  dayBeforeLabel,
   dayLabel,
   dayOfMonthLabel,
   monthLabel,
@@ -36,6 +37,8 @@ interface SpanWords {
   readonly current: string;
   /** The period before the current one: "last week" */
   readonly lastOne: string;
+  /** The period before a past one that starts on `first`: "Sunday", "the week before" */
+  before(first: DayKey): string;
   /** What Previous reads from the current period, when it has a name of its own: "Yesterday" */
   readonly previousFromCurrent: string | null;
   /** A period by its dates: "Dec 7 – Dec 13" */
@@ -58,6 +61,7 @@ const SPAN_WORDS = {
     unit: "day",
     current: TODAY_LABEL,
     lastOne: "yesterday",
+    before: dayBeforeLabel,
     previousFromCurrent: YESTERDAY_LABEL,
     label: ({ first }) => dateLabel(first),
     shortLabel: dayOfMonthLabel,
@@ -72,6 +76,7 @@ const SPAN_WORDS = {
     unit: "week",
     current: THIS_WEEK,
     lastOne: "last week",
+    before: () => "the week before",
     previousFromCurrent: null,
     label: rangeLabel,
     shortLabel: dayOfMonthLabel,
@@ -82,6 +87,7 @@ const SPAN_WORDS = {
     unit: "month",
     current: "This month",
     lastOne: "last month",
+    before: () => "the month before",
     previousFromCurrent: null,
     label: ({ first }) => monthLabel(first),
     shortLabel: shortMonthLabel,
@@ -92,6 +98,7 @@ const SPAN_WORDS = {
     unit: "year",
     current: "This year",
     lastOne: "last year",
+    before: () => "the year before",
     previousFromCurrent: null,
     label: ({ first }) => yearLabel(first),
     shortLabel: yearLabel,
@@ -102,6 +109,7 @@ const SPAN_WORDS = {
     unit: "block of years",
     current: "These years",
     lastOne: "the years before",
+    before: () => "the years before",
     previousFromCurrent: null,
     label: yearsLabel,
     shortLabel: yearLabel,
@@ -119,19 +127,16 @@ export function currentLabel(span: Span) {
   return SPAN_WORDS[span].current;
 }
 
-/** "the week before", or "last week" from the current week */
-function beforeName({ span, isCurrent }: { span: Span; isCurrent: boolean }) {
-  if (isCurrent) {
-    return SPAN_WORDS[span].lastOne;
-  }
-
-  return `the ${SPAN_WORDS[span].unit} before`;
+/** "Sunday" or "the week before", or "last week" from the current week */
+function beforeName({ period, isCurrent }: { period: Period; isCurrent: boolean }) {
+  const words = SPAN_WORDS[period.span];
+  return isCurrent ? words.lastOne : words.before(period.first);
 }
 
-/** "the week before": what a period's insights are set against */
-export function insightsBeforeLabel(span: Span) {
+/** "Sunday" or "the week before": what a past period's insights are set against */
+export function insightsBeforeLabel(period: Period) {
   return beforeName({
-    span,
+    period,
     isCurrent: false
   });
 }
@@ -233,7 +238,7 @@ export function figureChangeOf({
   }
 
   const before = beforeName({
-    span: period.span,
+    period,
     isCurrent
   });
   if (measured.isSame) {

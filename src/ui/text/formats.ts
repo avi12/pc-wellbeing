@@ -13,6 +13,7 @@ function formatsIn(locale: string) {
       day: "numeric"
     }),
     weekday: new Intl.DateTimeFormat(locale, { weekday: "short" }),
+    longWeekday: new Intl.DateTimeFormat(locale, { weekday: "long" }),
     longDay: new Intl.DateTimeFormat(locale, {
       weekday: "long",
       month: "short",
