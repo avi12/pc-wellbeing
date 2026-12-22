@@ -62,13 +62,15 @@
     await channel.send(action);
   }
 
-  let lastFocusRequest = 0;
-  let lastScreenTimeRequest = 0;
+  // The first count seen is where this window starts, not a request: a window rebuilt while the app runs (a span
+  // switch, a live update) would otherwise answer an old request again and jump to the front or to a page
+  let lastFocusRequest: number | undefined;
+  let lastScreenTimeRequest: number | undefined;
 
   // A clicked weekly report notice asks for the screen time page, which shows its week
   $effect(() => {
-    const request = view?.screenTimeRequest ?? 0;
-    const isNewRequest = request !== lastScreenTimeRequest;
+    const request = view?.screenTimeRequest;
+    const isNewRequest = lastScreenTimeRequest !== undefined && request !== lastScreenTimeRequest;
     lastScreenTimeRequest = request;
 
     if (isNewRequest) {
@@ -77,8 +79,8 @@
   });
 
   $effect(() => {
-    const request = view?.focusRequest ?? 0;
-    const isNewRequest = request !== lastFocusRequest;
+    const request = view?.focusRequest;
+    const isNewRequest = lastFocusRequest !== undefined && request !== lastFocusRequest;
     lastFocusRequest = request;
 
     if (isNewRequest) {
